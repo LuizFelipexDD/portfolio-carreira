@@ -60,3 +60,34 @@ export const api = {
 
 /** Item da Lixeira (GET /api/trash). */
 export type TrashItem = { kind: string; id: number; title: string; deletedAt: string };
+
+// Ticket 102 · PDI. Progresso, atrasada e ordem já vêm prontos do core.
+export type PdiTerm = "short" | "medium" | "long";
+export type PdiStatus = "todo" | "doing" | "done";
+export type PdiAction = {
+  id: number;
+  term: PdiTerm;
+  title: string;
+  dueDate: string | null;
+  status: PdiStatus;
+  overdue: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+export type PdiBlock = { term: PdiTerm; goal: string | null; progress: number | null; actions: PdiAction[] };
+export type Pdi = { blocks: PdiBlock[] };
+
+/** Gravação em JSON; o DELETE leva {} porque o servidor exige content-type JSON (ADR 0005). */
+const write = <T>(method: "POST" | "PUT" | "DELETE", path: string, body: unknown = {}) =>
+  request<T>(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+export const pdiApi = {
+  get: () => request<Pdi>("/api/pdi"),
+  setGoal: (term: PdiTerm, goal: string) =>
+    write<{ term: PdiTerm; goal: string | null }>("PUT", `/api/pdi/goals/${term}`, { goal }),
+  createAction: (input: { term: PdiTerm; title: string; dueDate: string }) =>
+    write<PdiAction>("POST", "/api/pdi/actions", input),
+  updateAction: (id: number, patch: { title?: string; dueDate?: string; status?: PdiStatus }) =>
+    write<PdiAction>("PUT", `/api/pdi/actions/${id}`, patch),
+  removeAction: (id: number) => write<null>("DELETE", `/api/pdi/actions/${id}`),
+};

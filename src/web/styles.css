@@ -404,6 +404,128 @@ input {
 .lnk {
   font: inherit;
   font-size: var(--fs-14);
+
+/* Ticket 102 · Tela PDI (protótipo C, SYSTEM.md "Bloco do PDI") */
+.pdi-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-18);
+  margin-top: var(--sp-16);
+}
+.pdi-lane {
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--sp-18);
+  min-width: 0;
+}
+.pdi-when {
+  font-size: var(--fs-12);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  color: var(--acc-d);
+  font-weight: var(--fw-bold);
+}
+.pdi-obj {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-8);
+  align-items: flex-start;
+}
+.pdi-goal {
+  font: var(--fw-semibold) var(--fs-19) / var(--lh-title) var(--serif);
+  margin: var(--sp-4) 0;
+  overflow-wrap: anywhere;
+}
+.pdi-question,
+.pdi-none {
+  margin: var(--sp-6) 0;
+}
+.pdi-none {
+  margin: var(--sp-12) 0;
+}
+.pdi-count {
+  margin: var(--sp-8) 0 0;
+}
+.pdi-bar {
+  height: var(--bar-h-lane);
+  background: var(--track);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  margin: var(--sp-8) 0 var(--sp-14);
+}
+.pdi-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+.pdi-act {
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-card-sm);
+  padding: var(--sp-12);
+  margin-bottom: var(--sp-10);
+  background: var(--white);
+}
+.pdi-act.late {
+  border-left: var(--sp-4) solid var(--err);
+}
+.pdi-act-title {
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+.pdi-act-row {
+  display: flex;
+  gap: var(--sp-8);
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--fs-13);
+  color: var(--muted);
+  margin: var(--sp-4) 0 var(--sp-8);
+}
+.pdi-late {
+  background: var(--err-w);
+  color: var(--err);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-8);
+}
+.pdi-seg {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: flex;
+  border: var(--bw) solid var(--field-line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.pdi-seg button {
+  flex: 1;
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--ink);
+  border: 0;
+  background: var(--white);
+  padding: var(--sp-6) var(--sp-4);
+  cursor: pointer;
+  min-height: var(--hit-seg);
+  outline-offset: var(--focus-offset-inset);
+}
+.pdi-seg button + button {
+  border-left: var(--bw) solid var(--field-line);
+}
+.pdi-seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+.pdi-act-buttons {
+  display: flex;
+  gap: var(--sp-8);
+  margin-top: var(--sp-8);
+}
+.pdi-btn {
+  font: inherit;
+  font-size: var(--fs-13);
+  flex: none;
   border: var(--bw) solid var(--field-line);
   background: var(--white);
   color: var(--ink);
@@ -460,11 +582,79 @@ input {
   display: flex;
 }
 .cf-scrim {
+
+  padding: var(--sp-4) var(--sp-12);
+  min-height: var(--hit-xs);
+  cursor: pointer;
+}
+.pdi-btn:hover {
+  background: var(--acc-w);
+}
+.pdi-btn.del {
+  color: var(--err);
+}
+.pdi-add {
+  font: inherit;
+  width: 100%;
+  border: var(--bw) dashed var(--line-hover);
+  background: transparent;
+  border-radius: var(--r-card-sm);
+  padding: var(--sp-10);
+  cursor: pointer;
+  color: var(--muted);
+  min-height: var(--hit-md);
+}
+.pdi-add:hover {
+  background: var(--acc-w);
+  color: var(--ink);
+}
+.pdi-label {
+  margin: var(--sp-6) 0 var(--sp-4);
+  font-size: var(--fs-14);
+}
+.pdi-label label {
+  font-weight: var(--fw-semibold);
+}
+.pdi-goal-form textarea {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: var(--sp-60);
+  margin-top: var(--sp-6);
+  border: var(--bw) solid var(--field-line);
+  background: var(--white);
+  border-radius: var(--r-field);
+  padding: var(--field-pad);
+  resize: vertical;
+}
+.pdi-fa {
+  display: flex;
+  gap: var(--sp-10);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: var(--sp-6);
+}
+.pdi-save {
+  padding: var(--sp-8) var(--sp-18);
+  min-height: var(--hit-md);
+}
+.pdi-cf {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-16);
+  z-index: var(--z-drawer);
+}
+.pdi-cf-scrim {
   position: absolute;
   inset: 0;
   background: var(--scrim);
 }
 .cf .box {
+
+.pdi-cf-box {
   position: relative;
   background: var(--paper);
   border-radius: var(--r-card);
@@ -486,6 +676,16 @@ input {
 }
 .ghost,
 .danger {
+
+.pdi-cf-box p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pdi-cf-box .pdi-fa {
+  margin-top: var(--sp-18);
+}
+.pdi-ghost,
+.pdi-danger {
   font: inherit;
   font-weight: var(--fw-semibold);
   border-radius: var(--r-pill);
@@ -494,11 +694,15 @@ input {
   min-height: var(--hit-lg);
 }
 .ghost {
+
+.pdi-ghost {
   border: var(--bw) solid var(--field-line);
   background: var(--white);
   color: var(--ink);
 }
 .danger {
+
+.pdi-danger {
   border: 0;
   background: var(--err);
   color: var(--white);
@@ -511,6 +715,14 @@ input {
     width: 100%;
   }
   .fa > button {
+
+@media (max-width: 1000px) {
+  .pdi-lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .pdi-cf-box .pdi-fa > button {
     flex: 1;
   }
 }

@@ -4,12 +4,13 @@ import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { Deliveries } from "./Deliveries.tsx";
 import { greetingDate } from "./format.ts";
 import { Panel } from "./Panel.tsx";
+import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
 import { Trash } from "./Trash.tsx";
 
-type View = "painel" | "entregas" | "lixeira";
+type View = "painel" | "entregas" | "lixeira" | "pdi";
 
-const VIEWS: Record<string, View> = { "#entregas": "entregas", "#lixeira": "lixeira" };
+const VIEWS: Record<string, View> = { "#entregas": "entregas", "#lixeira": "lixeira", "#pdi": "pdi" };
 const readView = (): View => VIEWS[location.hash] ?? "painel";
 const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : "Não foi possível carregar os dados.");
 
@@ -197,6 +198,13 @@ export function App() {
     showToast(edited ? "Entrega atualizada." : `Entrega “${delivery.title}” salva em ${seconds}s`);
   }
 
+  // Aviso das telas que gravam por conta própria (PDI, ticket 102).
+  const notify = useCallback((text: string) => {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 3500);
+  }, []);
+
   const year = dashboard?.year ?? new Date().getFullYear();
 
   return (
@@ -232,6 +240,9 @@ export function App() {
               <a href="#painel" aria-current={view === "painel" ? "page" : undefined}>
                 Painel
               </a>
+              <a href="#pdi" aria-current={view === "pdi" ? "page" : undefined}>
+                PDI
+              </a>
             </div>
             <div className="g">
               <span className="gl">Registros</span>
@@ -247,7 +258,9 @@ export function App() {
           </nav>
         </header>
         <main id="conteudo" tabIndex={-1}>
-          {view === "painel" ? (
+          {view === "pdi" ? (
+            <PdiView onToast={notify} />
+          ) : view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} />
           ) : view === "lixeira" ? (
             <Trash items={trashItems} error={trashError} busyKey={restoring} onRestore={restore} />
