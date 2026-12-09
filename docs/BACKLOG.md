@@ -8,7 +8,7 @@
 | 101 | Editar e apagar Entrega, com a Lixeira | AFK | sim | nada | feito (main f315958) |
 | 102 | Tela PDI: 3 blocos, objetivo e Ações | AFK | sim | nada | feito (main 71006ab) |
 | 103 | PDI no Painel: barra Curto/Médio/Longo e o que fazer | AFK | não | 102 | feito (main e64e2c1) |
-| 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | em validação (ensaio pronto) |
+| 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | aguardando "ok" e execução do usuário |
 
 ## Ideias futuras
 - Pequenas melhorias do M1: centralizar formatação de data/prazo e recarregar lista com foco se o checklist falhar.
