@@ -26,6 +26,7 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force \
 COPY src/core src/core
 COPY src/server src/server
 COPY src/cli src/cli
+COPY src/mcp src/mcp
 COPY --from=build /app/dist/web dist/web
 RUN mkdir -p /data /backups && chown -R node:node /data /backups
 USER node
