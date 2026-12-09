@@ -67,14 +67,21 @@ export async function buildApp({
 
   // ADR 0007: com migração pendente num banco com dados, a cópia vem antes. Se ela falhar, não liga.
   let opened: Awaited<ReturnType<typeof openPortfolioForServer>>;
+  const openedAt = now();
   try {
-    opened = await openPortfolioForServer({ dataDir, backupDir, now: now(), timeZone: zone });
+    opened = await openPortfolioForServer({ dataDir, backupDir, now: openedAt, timeZone: zone });
   } catch (error) {
     app.log.error(error instanceof Error ? error.message : String(error));
     throw error;
   }
   const { portfolio, preMigrationBackup } = opened;
+  // Ticket 101, risco 5: a Lixeira só esvazia depois de uma cópia que deu certo nesta partida,
+  // para que o item apagado de vez sempre exista em pelo menos uma cópia. Sem cópia, nada sai.
+  let backupOk = false;
+  let backupAt = openedAt;
   if (preMigrationBackup) {
+    // A cópia de antes da migração já vale como a desta partida (ADR 0007), também para a Lixeira.
+    backupOk = true;
     app.log.info(`Cópia feita antes de atualizar o banco: ${preMigrationBackup.name}`);
     if (preMigrationBackup.cleanupError)
       app.log.warn(
@@ -83,12 +90,10 @@ export async function buildApp({
   }
 
   // Backup na partida (spec M0, decisão 8). Se falhar, o sistema liga mesmo assim e avisa no log.
-  // A cópia de antes da migração já vale como a desta partida (ADR 0007).
   if (backupDir !== undefined && !preMigrationBackup) {
-    const startedAt = now();
-    let backupOk = false;
+    backupAt = now();
     try {
-      const { name, cleanupError } = await portfolio.backup(backupDir, { now: startedAt });
+      const { name, cleanupError } = await portfolio.backup(backupDir, { now: backupAt });
       backupOk = true;
       app.log.info(`Backup feito: ${name}`);
       // A cópia está feita; só a remoção das antigas falhou.
@@ -97,10 +102,8 @@ export async function buildApp({
     } catch (error) {
       app.log.warn(`Não consegui fazer o backup: ${error instanceof Error ? error.message : String(error)}`);
     }
-    // Ticket 101, risco 5: a Lixeira só esvazia depois de uma cópia que deu certo nesta partida,
-    // para que o item apagado de vez sempre exista em pelo menos uma cópia. Sem cópia, nada sai.
-    if (backupOk) purgeTrash(portfolio, startedAt, app.log);
   }
+  if (backupOk) purgeTrash(portfolio, backupAt, app.log);
 
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const allowedOrigins = new Set([...allowedHosts].map((host) => `http://${host}`));
