@@ -16,6 +16,7 @@ export const PDI_MESSAGES = {
   dueDateRequired: "Escolha o prazo.",
   statusInvalid: "Escolha a situação: A fazer, Em andamento ou Feita.",
   goalTooLong: "Use no máximo 500 caracteres no objetivo.",
+  goalNotText: "Escreva o objetivo como texto.",
 } as const;
 
 /** Ação do PDI (GLOSSARY). overdue: prazo antes de hoje e ainda não Feita. */
@@ -30,8 +31,15 @@ export type PdiAction = {
   updatedAt: string;
 };
 
-/** progress: feitas ÷ total do bloco, de 0 a 1; null sem Ações. */
-export type PdiBlock = { term: PdiTerm; goal: string | null; progress: number | null; actions: PdiAction[] };
+/** progress: feitas ÷ total do bloco, de 0 a 1; null sem Ações. done e total só vêm quando o bloco tem Ações. */
+export type PdiBlock = {
+  term: PdiTerm;
+  goal: string | null;
+  progress: number | null;
+  done?: number;
+  total?: number;
+  actions: PdiAction[];
+};
 export type Pdi = { blocks: PdiBlock[] };
 
 const Term = z.enum(PDI_TERMS, { error: PDI_MESSAGES.termInvalid });
@@ -48,7 +56,7 @@ const Status = z.enum(PDI_STATUSES, { error: PDI_MESSAGES.statusInvalid });
 const ActionInput = z.object({ term: Term, title: Title, dueDate: DueDate });
 const ActionPatch = z.object({ title: Title.optional(), dueDate: DueDate.optional(), status: Status.optional() });
 const Goal = z
-  .string()
+  .string({ error: PDI_MESSAGES.goalNotText })
   .nullish()
   .transform((goal) => goal?.trim() || null)
   .refine((goal) => goal === null || visibleLength(goal) <= 500, { error: PDI_MESSAGES.goalTooLong });
@@ -95,8 +103,12 @@ const toAction = (row: ActionRow, today: string): PdiAction => ({
   updatedAt: row.updated_at,
 });
 
-const progressOf = (actions: PdiAction[]): number | null =>
-  actions.length === 0 ? null : actions.filter((a) => a.status === "done").length / actions.length;
+/** Contas do bloco. Sem Ações: só progress null (o bloco vazio não ganha done nem total). */
+const countsOf = (actions: PdiAction[]): Pick<PdiBlock, "progress" | "done" | "total"> => {
+  if (actions.length === 0) return { progress: null };
+  const done = actions.filter((a) => a.status === "done").length;
+  return { progress: done / actions.length, done, total: actions.length };
+};
 
 const asObject = (input: unknown): object =>
   typeof input === "object" && input !== null && !Array.isArray(input) ? input : {};
@@ -158,7 +170,7 @@ export function createPdi(db: Database.Database, options: { today?: () => string
       return {
         blocks: PDI_TERMS.map((term) => {
           const mine = actions.filter((a) => a.term === term);
-          return { term, goal: goals?.[GOAL_COLUMN[term]] ?? null, progress: progressOf(mine), actions: mine };
+          return { term, goal: goals?.[GOAL_COLUMN[term]] ?? null, ...countsOf(mine), actions: mine };
         }),
       };
     },

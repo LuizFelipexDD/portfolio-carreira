@@ -37,7 +37,7 @@ const EXAMPLES = [
   "Apresentei o resultado do trimestre para a diretoria (exemplo)",
 ];
 
-const portfolio = openPortfolio({ dataDir: DEV_DIR });
+const portfolio = openPortfolio({ dataDir: DEV_DIR, migration: "apply" });
 try {
   if (portfolio.deliveries.list().some((e) => e.title.includes("(exemplo)"))) {
     console.log("Exemplos já existem. Nada foi gravado.");

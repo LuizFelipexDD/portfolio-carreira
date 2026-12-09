@@ -48,8 +48,8 @@ const asObject = (input: unknown): object =>
 const yearRange = (year: number) => ({ from: `${year}-01-01`, to: `${year}-12-31` });
 
 /**
- * Quem pode migrar (ADR 0007). "apply": migra tudo (testes do core e seed.ts, só de dev).
- * "new-database-only": só um banco novo (versão 0); banco com dados atrás do código é recusado (MCP e CLI).
+ * Quem pode migrar (ADR 0007). "apply": migra tudo sem cópia; só quem pede (seed.ts de dev e testes).
+ * "new-database-only": só um banco novo (versão 0); banco com dados atrás do código é recusado. É o padrão.
  * O servidor usa openPortfolioForServer, que faz a cópia antes.
  */
 export type MigrationPolicy = "apply" | "new-database-only";
@@ -62,7 +62,7 @@ export type OpenOptions = {
 };
 
 /** Abre o Portfólio de Carreira na pasta de dados. Único ponto que toca no banco (ARCHITECTURE, regra 1). */
-export function openPortfolio({ dataDir, migration = "apply", timeZone }: OpenOptions) {
+export function openPortfolio({ dataDir, migration = "new-database-only", timeZone }: OpenOptions) {
   const db = openDatabase(dataDir);
   try {
     const { current, latest, pending } = schemaStatus(db);

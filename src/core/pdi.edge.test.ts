@@ -119,4 +119,19 @@ describe("102 · Bordas da validação do PDI", () => {
       fieldsOf(() => p.pdi.actions.create({ term: "short", title: "a".repeat(201), dueDate: "2027-01-15" }))?.title,
     ).toBe("Use no máximo 200 caracteres no título.");
   });
+
+  it("Objetivo que não é texto recebe mensagem em português", () => {
+    expect(fieldsOf(() => p.pdi.setGoal("short", 42))?.goal).toBe("Escreva o objetivo como texto.");
+  });
+
+  it("O bloco traz done e total prontos; o bloco vazio não traz", () => {
+    const a = p.pdi.actions.create({ term: "medium", title: "Curso", dueDate: "2027-01-15" });
+    p.pdi.actions.create({ term: "medium", title: "Mentoria", dueDate: "2027-02-15" });
+    p.pdi.actions.update(a.id, { status: "done" });
+
+    const [short, medium] = p.pdi.get().blocks;
+    expect(medium).toMatchObject({ done: 1, total: 2, progress: 0.5 });
+    expect(short).not.toHaveProperty("done");
+    expect(short).not.toHaveProperty("total");
+  });
 });
