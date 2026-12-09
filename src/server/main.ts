@@ -1,0 +1,25 @@
+import { resolve } from "node:path";
+import { buildApp } from "./app.ts";
+
+// Configuração por variáveis de ambiente (.env.example). No Docker: DATA_DIR=/data, LISTEN_PORT=3000, LISTEN_HOST=0.0.0.0.
+const appPort = Number(process.env.APP_PORT ?? 3210);
+const listenPort = Number(process.env.LISTEN_PORT ?? appPort);
+const listenHost = process.env.LISTEN_HOST ?? "localhost";
+const dataDir = resolve(process.env.DATA_DIR ?? ".data-dev");
+
+const app = await buildApp({ dataDir, port: appPort, logger: true });
+
+const shutdown = async () => {
+  await app.close();
+  process.exit(0);
+};
+process.once("SIGINT", shutdown);
+process.once("SIGTERM", shutdown);
+
+try {
+  await app.listen({ port: listenPort, host: listenHost });
+  app.log.info(`Portfólio de Carreira em http://localhost:${appPort}`);
+} catch (error) {
+  app.log.error(error);
+  process.exit(1);
+}
