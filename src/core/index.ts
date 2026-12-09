@@ -32,7 +32,9 @@ const toDelivery = (row: DeliveryRow): Delivery => ({
   updatedAt: row.updated_at,
 });
 
-const asObject = (input: unknown): object => (typeof input === "object" && input !== null ? input : {});
+/** Qualquer coisa que não seja um objeto simples (array, texto, null) vira {}, e cai nas mensagens em português dos campos. */
+const asObject = (input: unknown): object =>
+  typeof input === "object" && input !== null && !Array.isArray(input) ? input : {};
 
 /** Intervalo AAAA-MM-DD do ano, para filtrar por date (texto ordenável). */
 const yearRange = (year: number) => ({ from: `${year}-01-01`, to: `${year}-12-31` });
