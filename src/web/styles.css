@@ -292,15 +292,15 @@ input {
   border: var(--bw) solid var(--field-line);
   background: var(--white);
   border-radius: var(--r-field);
-  padding: 11px 13px;
+  padding: var(--field-pad);
 }
 .big {
   font-size: var(--fs-19);
-  padding: 13px var(--sp-14);
+  padding: var(--field-pad-big-y) var(--sp-14);
 }
 .two {
   display: grid;
-  grid-template-columns: 170px 1fr;
+  grid-template-columns: var(--date-w) 1fr;
   gap: var(--sp-12);
   align-items: end;
 }

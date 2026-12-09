@@ -139,6 +139,11 @@
   --page-pad-phone: 14px;
   --aside-w: 340px;
   --drawer-w: 560px;
+  --date-w: 170px;       /* campo "Quando?" ao lado da dica, na gaveta */
+
+  /* ---------- Campos (valores do protótipo C) ---------- */
+  --field-pad: 11px 13px;     /* campos de texto e data */
+  --field-pad-big-y: 13px;    /* campo grande "O que você entregou?" (altura) */
   --month-min-h: 112px;
 
   /* ---------- Movimento ---------- */
