@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import fastifyStatic from "@fastify/static";
-import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyReply, type FastifyRequest, type FastifyServerOptions } from "fastify";
 import { isValidationError, openPortfolio, parseYear } from "../core/index.ts";
 
 const DEFAULT_WEB_DIR = fileURLToPath(new URL("../../dist/web/", import.meta.url));
@@ -12,7 +12,12 @@ export type AppOptions = {
   /** Porta que o navegador usa (APP_PORT). É a base das checagens de Host e Origin (ADR 0005). */
   port: number;
   webDir?: string;
-  logger?: boolean;
+  /** true/false ou as opções do logger do Fastify (o teste passa { level, stream }). */
+  logger?: FastifyServerOptions["logger"];
+  /** Pasta dos backups (BACKUP_DIR). Com ela, a partida faz um backup (ADR 0003). Sem ela, não. */
+  backupDir?: string;
+  /** Relógio do backup da partida. Padrão: agora. */
+  now?: () => Date;
   /** Fuso do "ano atual" do Painel. Padrão: TZ do processo. */
   timeZone?: string;
 };
@@ -31,10 +36,28 @@ function forbidden(reply: FastifyReply) {
 }
 
 /** Monta o servidor sem chamar listen (o teste usa app.inject). */
-export async function buildApp({ dataDir, port, webDir = DEFAULT_WEB_DIR, logger = false, timeZone }: AppOptions) {
+export async function buildApp({
+  dataDir,
+  port,
+  webDir = DEFAULT_WEB_DIR,
+  logger = false,
+  timeZone,
+  backupDir,
+  now = () => new Date(),
+}: AppOptions) {
   const portfolio = openPortfolio({ dataDir });
   const app = Fastify({ logger, bodyLimit: 64 * 1024 });
   const zone = timeZone ?? process.env.TZ;
+
+  // Backup na partida (spec M0, decisão 8). Se falhar, o sistema liga mesmo assim e avisa no log.
+  if (backupDir !== undefined) {
+    try {
+      const { name } = await portfolio.backup(backupDir, { now: now() });
+      app.log.info(`Backup feito: ${name}`);
+    } catch (error) {
+      app.log.warn(`Não consegui fazer o backup: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
 
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const allowedOrigins = new Set([...allowedHosts].map((host) => `http://${host}`));
