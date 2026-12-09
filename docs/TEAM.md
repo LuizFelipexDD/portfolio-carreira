@@ -21,6 +21,14 @@ Primeira linha: `PRONTO`, `BLOQUEADO` ou `PRECISA DE DECISÃO`. Depois: o que fo
 - Integração na branch principal só pelo PM, depois do Reviewer aprovar e do Tester dar PASS.
 - Nenhum push para repositório remoto sem ordem do PM, que a obtém do usuário.
 
+## Arquivos só dentro do projeto (regra do usuário, 2026-12-09)
+Nas palavras do usuário: "Não criarem backups fora da pasta do projeto. Use o git (commits ou branches) para guardar versões."
+- Nada de cópias, backups, experimentos ou pastas temporárias fora de `C:\PortifolioCarreira`: nem `%TEMP%`, nem o espaço de trabalho pessoal do agente, nem outra pasta.
+- Para guardar uma versão ou testar uma ideia, use o git: um commit na sua branch ou uma branch de experimento (`exp/NNN-slug`). Nunca copie arquivos para guardar versões.
+- Pastas temporárias de teste (dados, backups, Dockerfile de experimento, montagem de `/backups` em container) ficam em `.tmp/<agente>-<ticket>/`, dentro do projeto e fora do git. Apague ao terminar.
+- `backups/` é só dos backups reais do usuário: nenhum agente grava ali.
+- Recursos do Docker com nome temporário (container, volume, imagem) continuam permitidos e devem ser apagados ao terminar.
+
 ## Portas sem volta
 Sempre pedir o "ok" do usuário, por meio do PM, antes de: apagar ou migrar dados sem backup; mudar login e permissões; publicar algo na internet; gastar dinheiro; usar credenciais reais; instalar software fora do projeto; mexer fora da pasta do projeto.
 

@@ -1,3 +1,26 @@
 # Changelog
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
+
+## 2026-12-09 · Ticket 003 · Cópia de segurança automática
+- Cada vez que o sistema liga, ele guarda uma cópia das suas Entregas na pasta `backups` do projeto, com data e hora de Brasília no nome (ex.: `2026-12-09_135216`).
+- Ficam as 30 cópias mais recentes; as mais antigas saem sozinhas. A cópia que acabou de ser feita nunca é apagada, nem se o relógio do computador voltar no tempo.
+- Só as pastas de cópia do próprio sistema são apagadas; outros arquivos nessa pasta ficam intactos.
+- Se a pasta não puder ser gravada, o sistema liga mesmo assim e avisa no registro.
+- Há um comando para fazer uma cópia na hora, explicado no README. A conexão da IA não faz cópias.
+- Os testes e o uso de desenvolvimento gravam numa pasta só deles: nunca empurram suas cópias reais para fora das 30.
+- Para quem já tiver um arquivo `.env`: a variável da pasta de cópias passou a se chamar `BACKUP_HOST_DIR` (antes `BACKUP_DIR`). Hoje ninguém tem esse arquivo.
+- Ainda não usado no seu computador de verdade: o primeiro uso é o ticket 004.
+
+## 2026-12-09 · Ticket 002 · A IA lista as Entregas
+- O Claude Code (e depois o Claude Desktop) pode pedir a lista das suas Entregas, da mais recente para a mais antiga, com título e data, e filtrar por ano.
+- A IA só lê: não cria, não muda e não apaga nada nesta versão. O que está na Lixeira não aparece.
+- O README traz o comando para conectar; a conexão de verdade acontece no primeiro uso (ticket 004).
+
+## 2026-12-09 · Ticket 001 · Registrar e listar Entregas
+- Você registra uma Entrega (título e data) pelo botão "+ Registrar" e ela aparece na lista, da mais recente para a mais antiga.
+- O contador de Entregas do Painel sobe; os outros 3 contadores mostram "—" até as próximas partes.
+- Título vazio mostra um aviso e não salva nada; o título aceita até 200 caracteres.
+- As Entregas continuam salvas depois de desligar e ligar de novo.
+- Só o seu próprio computador acessa o sistema; pedidos vindos de outros sites são recusados.
+- Ainda não usado no seu computador de verdade: o primeiro uso é o ticket 004.
