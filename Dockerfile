@@ -15,7 +15,9 @@ RUN npm run build
 
 # 2) Imagem final: só dependências de produção, o código e a tela compilada.
 FROM node:24-bookworm-slim
+# TZ: nome das pastas de backup e "ano atual" em hora de Brasília; o compose pode trocar.
 ENV NODE_ENV=production \
+    TZ=America/Sao_Paulo \
     DATA_DIR=/data \
     BACKUP_DIR=/backups \
     LISTEN_PORT=3000 \
