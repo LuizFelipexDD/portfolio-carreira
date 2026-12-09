@@ -17,13 +17,24 @@ export function isCalendarDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+const graphemes = new Intl.Segmenter("pt-BR", { granularity: "grapheme" });
+
+/** Conta caracteres como a pessoa vê: um emoji, mesmo composto, conta 1. */
+export function visibleLength(value: string): number {
+  let count = 0;
+  for (const _ of graphemes.segment(value)) count++;
+  return count;
+}
+
+const TITLE_MAX = 200;
+
 export const DeliveryInput = z.object({
   date: z.string({ error: MESSAGES.dateRequired }).refine(isCalendarDate, { error: MESSAGES.dateRequired }),
   title: z
     .string({ error: MESSAGES.titleRequired })
     .trim()
     .min(1, { error: MESSAGES.titleRequired })
-    .max(200, { error: MESSAGES.titleTooLong }),
+    .refine((title) => visibleLength(title) <= TITLE_MAX, { error: MESSAGES.titleTooLong }),
 });
 
 export type DeliveryInput = z.infer<typeof DeliveryInput>;
