@@ -17,6 +17,7 @@ RUN npm run build
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production \
     DATA_DIR=/data \
+    BACKUP_DIR=/backups \
     LISTEN_PORT=3000 \
     LISTEN_HOST=0.0.0.0
 WORKDIR /app
