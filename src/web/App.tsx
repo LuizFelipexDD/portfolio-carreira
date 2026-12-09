@@ -28,20 +28,32 @@ export function App() {
   const [deleting, setDeleting] = useState(false);
   const [trashItems, setTrashItems] = useState<TrashItem[] | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
+  const [trashError, setTrashError] = useState<string | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const pendingFocus = useRef<(() => void) | null>(null);
+  const pendingFocus = useRef<{ list: "deliveries" | "trash"; run: () => void } | null>(null);
+
+  // A Lixeira carrega à parte: se só ela falhar, o Painel e as Entregas seguem normais.
+  const loadTrash = useCallback(async () => {
+    try {
+      setTrashItems(await api.trash());
+      setTrashError(null);
+    } catch (err) {
+      setTrashError(messageOf(err));
+    }
+  }, []);
 
   const load = useCallback(async () => {
+    const trash = loadTrash();
     try {
-      const [dash, list, trash] = await Promise.all([api.dashboard(), api.deliveries(), api.trash()]);
+      const [dash, list] = await Promise.all([api.dashboard(), api.deliveries()]);
       setDashboard(dash);
       setDeliveries(list);
-      setTrashItems(trash);
       setLoadError(null);
     } catch (err) {
       setLoadError(messageOf(err));
     }
-  }, []);
+    await trash;
+  }, [loadTrash]);
 
   useEffect(() => {
     load();
@@ -72,13 +84,19 @@ export function App() {
     wasOpen.current = drawerOpen;
   }, [drawerOpen]);
 
-  // Foco depois de apagar ou restaurar: espera a lista nova aparecer na tela.
-  useEffect(() => {
-    if (deliveries === null && trashItems === null) return;
-    const focus = pendingFocus.current;
+  // Foco depois de apagar ou restaurar: espera a lista nova daquela tela (as duas listas chegam em tempos diferentes).
+  const runPendingFocus = useCallback((list: "deliveries" | "trash") => {
+    const pending = pendingFocus.current;
+    if (pending?.list !== list) return;
     pendingFocus.current = null;
-    focus?.();
-  }, [deliveries, trashItems]);
+    pending.run();
+  }, []);
+  useEffect(() => {
+    if (deliveries !== null) runPendingFocus("deliveries");
+  }, [deliveries, runPendingFocus]);
+  useEffect(() => {
+    if (trashItems !== null) runPendingFocus("trash");
+  }, [trashItems, runPendingFocus]);
 
   function showToast(text: string) {
     setToast(text);
@@ -87,10 +105,13 @@ export function App() {
   }
 
   /** Depois da lista nova: foca o mesmo lugar da lista (o item seguinte) ou, sem itens, o título da tela. */
-  function focusNext(selector: string, index: number, fallbackId: string) {
-    pendingFocus.current = () => {
-      const all = document.querySelectorAll<HTMLElement>(selector);
-      (all[index] ?? all[all.length - 1] ?? document.getElementById(fallbackId))?.focus();
+  function focusNext(list: "deliveries" | "trash", selector: string, index: number, fallbackId: string) {
+    pendingFocus.current = {
+      list,
+      run: () => {
+        const all = document.querySelectorAll<HTMLElement>(selector);
+        (all[index] ?? all[all.length - 1] ?? document.getElementById(fallbackId))?.focus();
+      },
     };
   }
 
@@ -100,11 +121,19 @@ export function App() {
     setDrawerOpen(true);
   }
 
-  const cancelDelete = useCallback(() => {
-    setToDelete(null);
-    returnFocus.current?.focus();
-    returnFocus.current = null;
-  }, []);
+  // Ao cancelar (Esc, Cancelar ou clique fora), o foco volta ao "Apagar" depois que a página deixa de ser inert.
+  const wasDeleteOpen = useRef(false);
+  useEffect(() => {
+    const open = toDelete !== null;
+    if (wasDeleteOpen.current && !open) {
+      const back = returnFocus.current;
+      returnFocus.current = null;
+      if (back?.isConnected) back.focus();
+    }
+    wasDeleteOpen.current = open;
+  }, [toDelete]);
+
+  const cancelDelete = useCallback(() => setToDelete(null), []);
 
   function askDelete(delivery: Delivery) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -121,7 +150,7 @@ export function App() {
       await api.deleteDelivery(target.id);
       setToDelete(null);
       returnFocus.current = null;
-      focusNext("[data-del]", Math.max(index, 0), "h-entregas");
+      focusNext("deliveries", "[data-del]", Math.max(index, 0), "h-entregas");
       showToast(`Entrega “${target.title}” foi para a Lixeira por 30 dias.`);
       await load();
     } catch (err) {
@@ -140,7 +169,7 @@ export function App() {
     setRestoring(key);
     try {
       await api.restore(item);
-      focusNext("[data-rest]", Math.max(index, 0), "h-lixeira");
+      focusNext("trash", "[data-rest]", Math.max(index, 0), "h-lixeira");
       showToast(`Entrega “${item.title}” restaurada.`);
     } catch (err) {
       showToast(messageOf(err));
@@ -221,7 +250,7 @@ export function App() {
           {view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} />
           ) : view === "lixeira" ? (
-            <Trash items={trashItems} error={loadError} busyKey={restoring} onRestore={restore} />
+            <Trash items={trashItems} error={trashError} busyKey={restoring} onRestore={restore} />
           ) : (
             <Deliveries deliveries={deliveries} error={loadError} onEdit={openEdit} onDelete={askDelete} />
           )}
