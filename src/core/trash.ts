@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import type { PdiTerm } from "./pdi.ts";
 
 /** Dias que um item fica na Lixeira antes de sair de vez (docs/PROJECT.md, ticket 101). */
 export const TRASH_RETENTION_DAYS = 30;
@@ -8,20 +9,26 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * Tipos que podem ir para a Lixeira. Cada tipo novo entra com uma linha.
  * A tabela precisa ter id, title, updated_at e deleted_at. Os nomes vêm só daqui, nunca de fora.
+ * term: coluna do bloco do PDI, para o rótulo "Ação do PDI · Curto prazo" (NULL nos tipos sem bloco).
  */
-const TRASHABLE = [{ kind: "delivery", table: "delivery" }] as const;
+const TRASHABLE = [
+  { kind: "delivery", table: "delivery", term: "NULL" },
+  { kind: "pdi_action", table: "pdi_action", term: "term" },
+] as const;
 
 export type TrashKind = (typeof TRASHABLE)[number]["kind"];
 
-export type TrashItem = { kind: TrashKind; id: number; title: string; deletedAt: string };
+/** term só vem na Ação do PDI. */
+export type TrashItem = { kind: TrashKind; id: number; title: string; deletedAt: string; term?: PdiTerm };
 
-type TrashRow = { kind: TrashKind; id: number; title: string; deleted_at: string };
+type TrashRow = { kind: TrashKind; id: number; title: string; deleted_at: string; term: PdiTerm | null };
 
 /** Lixeira genérica (ADR 0002): listar, restaurar e apagar de vez. Só purge usa DELETE. */
 export function createTrash(db: Database.Database) {
   const listAll = db.prepare<[], TrashRow>(
     `${TRASHABLE.map(
-      ({ kind, table }) => `SELECT '${kind}' AS kind, id, title, deleted_at FROM ${table} WHERE deleted_at IS NOT NULL`,
+      ({ kind, table, term }) =>
+        `SELECT '${kind}' AS kind, id, title, deleted_at, ${term} AS term FROM ${table} WHERE deleted_at IS NOT NULL`,
     ).join(" UNION ALL ")} ORDER BY deleted_at DESC, id DESC`,
   );
 
@@ -44,7 +51,13 @@ export function createTrash(db: Database.Database) {
   return {
     /** Itens apagados, do mais novo para o mais antigo. */
     list(): TrashItem[] {
-      return listAll.all().map((row) => ({ kind: row.kind, id: row.id, title: row.title, deletedAt: row.deleted_at }));
+      return listAll.all().map((row) => ({
+        kind: row.kind,
+        id: row.id,
+        title: row.title,
+        deletedAt: row.deleted_at,
+        ...(row.term === null ? {} : { term: row.term }),
+      }));
     },
 
     /** Tira o item da Lixeira. Só limpa deleted_at (e updated_at). false se o item não está lá. */
