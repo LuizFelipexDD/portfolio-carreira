@@ -1,10 +1,12 @@
 import { type BackupResult, backupDatabase } from "./backup.ts";
 import { openDatabase } from "./db.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
+import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
 export { isValidationError, ValidationError } from "./errors.ts";
 export { MESSAGES } from "./schemas.ts";
+export { TRASH_RETENTION_DAYS, type TrashItem, type TrashKind } from "./trash.ts";
 
 /** Valida um ano vindo de fora (ex.: ?year= da URL). Lança ValidationError em fields.year. */
 export const parseYear = (value: unknown): number => parse(Year, value, "year");
@@ -63,6 +65,10 @@ export function openPortfolio({ dataDir }: { dataDir: string }) {
   const markDeleted = db.prepare<[string, string, number]>(
     "UPDATE delivery SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL",
   );
+  const updateActive = db.prepare<[string, string, string, number], DeliveryRow>(
+    `UPDATE delivery SET date = ?, title = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL
+     RETURNING id, date, title, created_at, updated_at`,
+  );
 
   const deliveries = {
     create(input: unknown): Delivery {
@@ -84,10 +90,20 @@ export function openPortfolio({ dataDir }: { dataDir: string }) {
       const now = new Date().toISOString();
       return markDeleted.run(now, now, id).changes > 0;
     },
+
+    /** Edita título e data. null se a Entrega não existe ou está na Lixeira (só leitura). */
+    update(id: number, input: unknown): Delivery | null {
+      const { date, title } = parse(DeliveryInput, asObject(input));
+      const row = updateActive.get(date, title, new Date().toISOString(), id);
+      return row ? toDelivery(row) : null;
+    },
   };
 
   return {
     deliveries,
+
+    /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
+    trash: createTrash(db),
 
     dashboard(year: number): Dashboard {
       const { from, to } = yearRange(parse(Year, year, "year"));
