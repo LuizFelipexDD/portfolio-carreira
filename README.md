@@ -20,7 +20,7 @@ Depois abra http://localhost:3210.
 
 ## Cópias de segurança
 
-Toda vez que o sistema liga, ele grava uma cópia em `backups\` (ou na pasta de `BACKUP_DIR` no `.env`). Cada cópia é uma pasta `AAAA-MM-DD_HHMMSS` com `portfolio.db` e `manifest.json`. Ficam as 30 mais recentes; as mais antigas o próprio sistema apaga. Outras pastas e arquivos que você puser lá não são tocados.
+Toda vez que o sistema liga, ele grava uma cópia em `backups\` (ou na pasta de `BACKUP_HOST_DIR` no `.env`). O nome usa a hora de Brasília (troque com `TZ` no `.env`). Cada cópia é uma pasta `AAAA-MM-DD_HHMMSS` com `portfolio.db` e `manifest.json`. Ficam as 30 mais recentes; as mais antigas o próprio sistema apaga. Outras pastas e arquivos que você puser lá não são tocados.
 
 Fazer uma cópia agora, com o sistema rodando:
 
@@ -48,9 +48,11 @@ Precisa do Node 24 e do Microsoft Edge (para os testes de tela).
 npm install        # instala e liga o gancho de pre-commit
 npm run dev        # compila a tela e sobe em http://localhost:3210 (dados em ./.data-dev)
 npm run seed       # grava 5 Entregas "(exemplo)" em ./.data-dev
-npm run backup     # cópia de ./.data-dev em ./backups (ou DATA_DIR e BACKUP_DIR do .env)
+npm run backup     # cópia de ./.data-dev em ./.data-dev/backups
 npm run check      # formato, lint, tipos e testes
-npm run test:e2e   # testes de tela no Edge
+npm run test:e2e   # testes de tela no Edge (dados e backups numa pasta temporária)
 ```
+
+Em desenvolvimento, as cópias vão para `<DATA_DIR>/backups` (`./.data-dev/backups`), nunca para `./backups`, que guarda as cópias reais do Docker. Para outra pasta, defina `BACKUP_DIR` (vazio conta como não definido).
 
 Mudou o código? Pare com Ctrl+C e rode `npm run dev` de novo.
