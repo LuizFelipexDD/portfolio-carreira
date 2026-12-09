@@ -35,4 +35,28 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(input),
     }),
+
+  // Ticket 101: editar, apagar e Lixeira. DELETE e restaurar mandam JSON {} por causa do gancho do ADR 0005.
+  updateDelivery: (id: number, input: { date: string; title: string }) =>
+    request<Delivery>(`/api/deliveries/${id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    }),
+  deleteDelivery: (id: number) =>
+    request<null>(`/api/deliveries/${id}`, {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }),
+  trash: () => request<TrashItem[]>("/api/trash"),
+  restore: (item: Pick<TrashItem, "kind" | "id">) =>
+    request<null>(`/api/trash/${encodeURIComponent(item.kind)}/${item.id}/restore`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }),
 };
+
+/** Item da Lixeira (GET /api/trash). */
+export type TrashItem = { kind: string; id: number; title: string; deletedAt: string };

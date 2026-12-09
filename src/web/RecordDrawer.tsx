@@ -5,11 +5,13 @@ import { todayIso } from "./format.ts";
 type Props = {
   open: boolean;
   onClose: () => void;
-  onSaved: (delivery: Delivery, seconds: number) => void;
+  onSaved: (delivery: Delivery, seconds: number, edited: boolean) => void;
+  /** Ticket 101: com uma Entrega, a gaveta vira "Editar Entrega", já preenchida. */
+  editing?: Delivery | null;
 };
 
-/** Gaveta "Nova Entrega": só os obrigatórios no M0 (título e data). */
-export function RecordDrawer({ open, onClose, onSaved }: Props) {
+/** Gaveta "Nova Entrega" ou "Editar Entrega": só os obrigatórios (título e data). */
+export function RecordDrawer({ open, onClose, onSaved, editing = null }: Props) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayIso);
   const [error, setError] = useState("");
@@ -24,16 +26,28 @@ export function RecordDrawer({ open, onClose, onSaved }: Props) {
     titleRef.current?.focus();
   }, [open]);
 
+  // Editar: preenche com a Entrega escolhida já no mesmo render em que a gaveta abre (sem esperar um efeito).
+  // Ao sair da edição, volta ao formulário em branco.
+  const [shown, setShown] = useState(editing);
+  if (editing !== shown) {
+    setShown(editing);
+    setTitle(editing?.title ?? "");
+    setDate(editing?.date ?? todayIso());
+    setError("");
+  }
+
   async function save(event?: FormEvent) {
     event?.preventDefault();
     if (saving) return;
     setSaving(true);
     try {
-      const saved = await api.createDelivery({ title, date });
+      const saved = editing
+        ? await api.updateDelivery(editing.id, { title, date })
+        : await api.createDelivery({ title, date });
       setTitle("");
       setDate(todayIso());
       setError("");
-      onSaved(saved, Math.round((Date.now() - openedAt.current) / 1000));
+      onSaved(saved, Math.round((Date.now() - openedAt.current) / 1000), editing !== null);
     } catch (err) {
       // A regra mora no core: a tela mostra a mesma mensagem que a API devolve.
       if (err instanceof ApiError && err.fields.title) {
@@ -62,7 +76,7 @@ export function RecordDrawer({ open, onClose, onSaved }: Props) {
       <div className="scrim" onClick={onClose} aria-hidden="true" />
       <div className="drawer" inert={!open} role="dialog" aria-modal="true" aria-labelledby="d-title">
         <div className="dh">
-          <h2 id="d-title">Nova Entrega</h2>
+          <h2 id="d-title">{editing ? "Editar Entrega" : "Nova Entrega"}</h2>
           <button className="x" type="button" onClick={onClose} aria-label="Fechar">
             ×
           </button>
@@ -97,7 +111,11 @@ export function RecordDrawer({ open, onClose, onSaved }: Props) {
                 onChange={(e) => setDate(e.target.value)}
               />
             </div>
-            <div className="meta hint">Já vem com a data de hoje. Com título e data você já pode salvar.</div>
+            <div className="meta hint">
+              {editing
+                ? "Mude o que precisar e salve."
+                : "Já vem com a data de hoje. Com título e data você já pode salvar."}
+            </div>
           </div>
           <div className="err" role="alert">
             {error}
@@ -106,7 +124,7 @@ export function RecordDrawer({ open, onClose, onSaved }: Props) {
         <div className="df">
           <span className="meta">Ctrl+Enter também salva.</span>
           <button className="save" type="submit" form="f-ent" disabled={saving}>
-            Salvar Entrega
+            {editing ? "Salvar alterações" : "Salvar Entrega"}
           </button>
         </div>
       </div>

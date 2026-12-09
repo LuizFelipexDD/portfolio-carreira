@@ -19,3 +19,16 @@ export function greetingDate(date = new Date()): string {
 
 /** "20 de nov. de 2026" a partir de AAAA-MM-DD (sem mudar o dia por causa do fuso). */
 export const deliveryDate = (iso: string) => shortDate.format(new Date(`${iso}T00:00:00Z`));
+
+// Ticket 101 · Lixeira
+const numericDate = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Mesmo prazo do core (TRASH_RETENTION_DAYS). */
+const TRASH_DAYS = 30;
+
+/** "09/12/2026" a partir de um instante ISO, no fuso do navegador. */
+export const shortNumericDate = (isoInstant: string) => numericDate.format(new Date(isoInstant));
+
+/** Dias inteiros que faltam até o item sair de vez (arredonda para cima; 0 ou menos: já pode sair). */
+export const daysLeftInTrash = (deletedAt: string, now = Date.now()) =>
+  Math.ceil((Date.parse(deletedAt) + TRASH_DAYS * DAY_MS - now) / DAY_MS);
