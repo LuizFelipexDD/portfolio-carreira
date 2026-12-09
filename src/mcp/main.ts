@@ -2,11 +2,18 @@
 // no Docker, DATA_DIR=/data. O stdout é do protocolo; qualquer aviso vai para o stderr.
 import { resolve } from "node:path";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { openPortfolio } from "../core/index.ts";
+import { openPortfolio, type Portfolio } from "../core/index.ts";
 import { createMcpServer } from "./server.ts";
 
 const dataDir = resolve(process.env.DATA_DIR ?? ".data-dev");
-const portfolio = openPortfolio({ dataDir });
+// Só o servidor migra um banco com dados (ADR 0007): aqui, banco atrás do código é recusado sem mudar nada.
+let portfolio: Portfolio;
+try {
+  portfolio = openPortfolio({ dataDir, migration: "new-database-only" });
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
 const server = createMcpServer({ portfolio });
 
 let closing = false;

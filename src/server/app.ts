@@ -7,7 +7,8 @@ import Fastify, {
   type FastifyRequest,
   type FastifyServerOptions,
 } from "fastify";
-import { isValidationError, openPortfolio, type Portfolio, parseYear } from "../core/index.ts";
+import { isValidationError, openPortfolioForServer, type Portfolio, parseYear } from "../core/index.ts";
+import { registerPdiRoutes } from "./pdi.ts";
 import { registerTrashRoutes } from "./trash.ts";
 
 const DEFAULT_WEB_DIR = fileURLToPath(new URL("../../dist/web/", import.meta.url));
@@ -61,12 +62,29 @@ export async function buildApp({
   backupDir,
   now = () => new Date(),
 }: AppOptions) {
-  const portfolio = openPortfolio({ dataDir });
   const app = Fastify({ logger, bodyLimit: 64 * 1024 });
   const zone = timeZone ?? process.env.TZ;
 
+  // ADR 0007: com migração pendente num banco com dados, a cópia vem antes. Se ela falhar, não liga.
+  let opened: Awaited<ReturnType<typeof openPortfolioForServer>>;
+  try {
+    opened = await openPortfolioForServer({ dataDir, backupDir, now: now(), timeZone: zone });
+  } catch (error) {
+    app.log.error(error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+  const { portfolio, preMigrationBackup } = opened;
+  if (preMigrationBackup) {
+    app.log.info(`Cópia feita antes de atualizar o banco: ${preMigrationBackup.name}`);
+    if (preMigrationBackup.cleanupError)
+      app.log.warn(
+        `Cópia feita, mas não consegui apagar as cópias antigas: ${preMigrationBackup.cleanupError.message}`,
+      );
+  }
+
   // Backup na partida (spec M0, decisão 8). Se falhar, o sistema liga mesmo assim e avisa no log.
-  if (backupDir !== undefined) {
+  // A cópia de antes da migração já vale como a desta partida (ADR 0007).
+  if (backupDir !== undefined && !preMigrationBackup) {
     const startedAt = now();
     let backupOk = false;
     try {
@@ -138,6 +156,7 @@ export async function buildApp({
 
   // Ticket 101: editar, apagar para a Lixeira e restaurar.
   registerTrashRoutes(app, portfolio);
+  registerPdiRoutes(app, portfolio);
 
   app.setNotFoundHandler((request, reply) => {
     if (request.url.startsWith("/api/"))

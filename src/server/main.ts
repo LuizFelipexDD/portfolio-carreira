@@ -11,7 +11,8 @@ const dataDir = resolve(process.env.DATA_DIR ?? ".data-dev");
 // Fora do Docker (sem BACKUP_DIR ou com ele vazio): <DATA_DIR>/backups, nunca ./backups.
 const backupDir = backupDirFor(process.env.BACKUP_DIR, dataDir);
 
-const app = await buildApp({ dataDir, port: appPort, logger: true, backupDir });
+// Se a cópia de antes de migrar (ou a migração) falhar, o buildApp já registrou o motivo: sai sem ligar (ADR 0007).
+const app = await buildApp({ dataDir, port: appPort, logger: true, backupDir }).catch(() => process.exit(1));
 
 const shutdown = async () => {
   await app.close();
