@@ -2,7 +2,7 @@ import { type BackupResult, backupDatabase } from "./backup.ts";
 import { openDatabase } from "./db.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 
-export type { BackupResult } from "./backup.ts";
+export { type BackupResult, backupDirFor } from "./backup.ts";
 export { isValidationError, ValidationError } from "./errors.ts";
 export { MESSAGES } from "./schemas.ts";
 

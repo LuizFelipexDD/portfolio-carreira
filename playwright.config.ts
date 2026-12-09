@@ -40,6 +40,12 @@ export default defineConfig({
     url: `http://localhost:${E2E_PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { DATA_DIR: e2eDataDir, APP_PORT: String(E2E_PORT), TZ: "America/Sao_Paulo" },
+    // BACKUP_DIR dentro da pasta temporária: o backup da partida nunca cai em ./backups (backups reais).
+    env: {
+      DATA_DIR: e2eDataDir,
+      BACKUP_DIR: join(e2eDataDir, "backups"),
+      APP_PORT: String(E2E_PORT),
+      TZ: "America/Sao_Paulo",
+    },
   },
 });

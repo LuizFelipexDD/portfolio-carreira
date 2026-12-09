@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { backupDirFor } from "../core/index.ts";
 import { buildApp } from "./app.ts";
 
 // Configuração por variáveis de ambiente (.env.example).
@@ -7,7 +8,8 @@ const appPort = Number(process.env.APP_PORT ?? 3210);
 const listenPort = Number(process.env.LISTEN_PORT ?? appPort);
 const listenHost = process.env.LISTEN_HOST ?? "localhost";
 const dataDir = resolve(process.env.DATA_DIR ?? ".data-dev");
-const backupDir = resolve(process.env.BACKUP_DIR ?? "backups");
+// Fora do Docker (sem BACKUP_DIR ou com ele vazio): <DATA_DIR>/backups, nunca ./backups.
+const backupDir = backupDirFor(process.env.BACKUP_DIR, dataDir);
 
 const app = await buildApp({ dataDir, port: appPort, logger: true, backupDir });
 

@@ -1,5 +1,5 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 
 /** Quantos backups ficam (ADR 0003). */
@@ -13,6 +13,13 @@ const BACKUP_NAME = /^\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/;
  * o backup vale, e quem chamou decide como avisar.
  */
 export type BackupResult = { name: string; path: string; cleanupError?: Error };
+
+/**
+ * Pasta dos backups: BACKUP_DIR só quando vier preenchido (no Docker, /backups); senão <dataDir>/backups.
+ * Assim o dev (.data-dev/backups), os testes e a CLI nunca caem em ./backups, a pasta dos backups reais.
+ */
+export const backupDirFor = (backupDirEnv: string | undefined, dataDir: string): string =>
+  backupDirEnv?.trim() ? resolve(backupDirEnv) : join(dataDir, "backups");
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
