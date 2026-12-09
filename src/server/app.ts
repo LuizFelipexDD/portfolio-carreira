@@ -1,8 +1,14 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import fastifyStatic from "@fastify/static";
-import Fastify, { type FastifyReply, type FastifyRequest, type FastifyServerOptions } from "fastify";
-import { isValidationError, openPortfolio, parseYear } from "../core/index.ts";
+import Fastify, {
+  type FastifyBaseLogger,
+  type FastifyReply,
+  type FastifyRequest,
+  type FastifyServerOptions,
+} from "fastify";
+import { isValidationError, openPortfolio, type Portfolio, parseYear } from "../core/index.ts";
+import { registerTrashRoutes } from "./trash.ts";
 
 const DEFAULT_WEB_DIR = fileURLToPath(new URL("../../dist/web/", import.meta.url));
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -35,6 +41,16 @@ function forbidden(reply: FastifyReply) {
   return reply.code(403).send({ code: "forbidden", message: "Pedido recusado: origem desconhecida." });
 }
 
+/** Apaga de vez o que passou de 30 dias na Lixeira. Uma falha aqui não impede o sistema de ligar. */
+function purgeTrash(portfolio: Portfolio, now: Date, log: FastifyBaseLogger) {
+  try {
+    const removed = portfolio.trash.purge(now);
+    if (removed > 0) log.info(`Lixeira: ${removed} item(ns) com mais de 30 dias saíram de vez.`);
+  } catch (error) {
+    log.warn(`Não consegui esvaziar a Lixeira: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 /** Monta o servidor sem chamar listen (o teste usa app.inject). */
 export async function buildApp({
   dataDir,
@@ -51,8 +67,11 @@ export async function buildApp({
 
   // Backup na partida (spec M0, decisão 8). Se falhar, o sistema liga mesmo assim e avisa no log.
   if (backupDir !== undefined) {
+    const startedAt = now();
+    let backupOk = false;
     try {
-      const { name, cleanupError } = await portfolio.backup(backupDir, { now: now() });
+      const { name, cleanupError } = await portfolio.backup(backupDir, { now: startedAt });
+      backupOk = true;
       app.log.info(`Backup feito: ${name}`);
       // A cópia está feita; só a remoção das antigas falhou.
       if (cleanupError)
@@ -60,6 +79,9 @@ export async function buildApp({
     } catch (error) {
       app.log.warn(`Não consegui fazer o backup: ${error instanceof Error ? error.message : String(error)}`);
     }
+    // Ticket 101, risco 5: a Lixeira só esvazia depois de uma cópia que deu certo nesta partida,
+    // para que o item apagado de vez sempre exista em pelo menos uma cópia. Sem cópia, nada sai.
+    if (backupOk) purgeTrash(portfolio, startedAt, app.log);
   }
 
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
@@ -113,6 +135,9 @@ export async function buildApp({
     const chosen = year === undefined ? currentYear(zone) : parseYear(year);
     return { year: chosen, ...portfolio.dashboard(chosen) };
   });
+
+  // Ticket 101: editar, apagar para a Lixeira e restaurar.
+  registerTrashRoutes(app, portfolio);
 
   app.setNotFoundHandler((request, reply) => {
     if (request.url.startsWith("/api/"))
