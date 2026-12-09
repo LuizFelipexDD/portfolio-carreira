@@ -31,7 +31,7 @@ async function openDrawer(page: Page) {
 }
 
 test.describe("001 · Tela", () => {
-  test("Critério 1 · Dado o Painel aberto, quando clico \"+ Registrar\", escrevo um título e salvo com a data de hoje, então vejo o aviso e a Entrega na lista", async ({
+  test('Critério 1 · Dado o Painel aberto, quando clico "+ Registrar", escrevo um título e salvo com a data de hoje, então vejo o aviso e a Entrega na lista', async ({
     page,
   }) => {
     const title = unique("Deploy do serviço de pagamentos");
@@ -97,7 +97,11 @@ test.describe("001 · Tela", () => {
     await expect(deliveries).toContainText(exactNumber(before));
 
     // Os outros 3 contadores não têm dado no M0: mostram "—", nunca um número inventado.
-    for (const name of [/Progresso do PDI/, new RegExp(`Feedbacks em ${year}`), new RegExp(`Cursos concluídos em ${year}`)]) {
+    for (const name of [
+      /Progresso do PDI/,
+      new RegExp(`Feedbacks em ${year}`),
+      new RegExp(`Cursos concluídos em ${year}`),
+    ]) {
       await expect(counter(page, name)).toContainText("—");
       await expect(counter(page, name)).not.toContainText(anyCount);
     }

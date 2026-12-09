@@ -77,7 +77,9 @@ describe("001 · Core", () => {
     it("Dado título com 201 caracteres, quando crio, então é recusado; com 200, é aceito", async () => {
       const p = await open();
 
-      await expect(async () => p.deliveries.create({ date: "2026-12-09", title: "a".repeat(201) })).rejects.toMatchObject({
+      await expect(async () =>
+        p.deliveries.create({ date: "2026-12-09", title: "a".repeat(201) }),
+      ).rejects.toMatchObject({
         code: "validation",
         fields: { title: expect.any(String) },
       });
