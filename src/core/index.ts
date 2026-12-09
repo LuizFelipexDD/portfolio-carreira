@@ -1,10 +1,14 @@
+import type Database from "better-sqlite3";
 import { type BackupResult, backupDatabase } from "./backup.ts";
-import { openDatabase } from "./db.ts";
+import { migrate, openDatabase, schemaStatus } from "./db.ts";
+import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
+import { createPdi, localToday } from "./pdi.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
-export { isValidationError, ValidationError } from "./errors.ts";
+export { isValidationError, MigrationBackupError, SchemaBehindError, ValidationError } from "./errors.ts";
+export { PDI_MESSAGES, PDI_STATUSES, PDI_TERMS, type Pdi, type PdiAction, type PdiBlock, type PdiTerm } from "./pdi.ts";
 export { MESSAGES } from "./schemas.ts";
 export { TRASH_RETENTION_DAYS, type TrashItem, type TrashKind } from "./trash.ts";
 
@@ -43,10 +47,71 @@ const asObject = (input: unknown): object =>
 /** Intervalo AAAA-MM-DD do ano, para filtrar por date (texto ordenável). */
 const yearRange = (year: number) => ({ from: `${year}-01-01`, to: `${year}-12-31` });
 
-/** Abre o Portfólio de Carreira na pasta de dados. Único ponto que toca no banco (ARCHITECTURE, regra 1). */
-export function openPortfolio({ dataDir }: { dataDir: string }) {
-  const db = openDatabase(dataDir);
+/**
+ * Quem pode migrar (ADR 0007). "apply": migra tudo (testes do core e seed.ts, só de dev).
+ * "new-database-only": só um banco novo (versão 0); banco com dados atrás do código é recusado (MCP e CLI).
+ * O servidor usa openPortfolioForServer, que faz a cópia antes.
+ */
+export type MigrationPolicy = "apply" | "new-database-only";
 
+export type OpenOptions = {
+  dataDir: string;
+  migration?: MigrationPolicy;
+  /** Fuso do "hoje" que decide a Ação atrasada. Padrão: TZ do processo. */
+  timeZone?: string;
+};
+
+/** Abre o Portfólio de Carreira na pasta de dados. Único ponto que toca no banco (ARCHITECTURE, regra 1). */
+export function openPortfolio({ dataDir, migration = "apply", timeZone }: OpenOptions) {
+  const db = openDatabase(dataDir);
+  try {
+    const { current, latest, pending } = schemaStatus(db);
+    if (pending && current >= 1 && migration === "new-database-only") throw new SchemaBehindError(current, latest);
+    migrate(db);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  return portfolioOn(db, timeZone);
+}
+
+/**
+ * Abertura do servidor (ADR 0007): com o banco na versão ≥ 1 e migração pendente, faz a cópia antes,
+ * com a versão antiga no manifest, e só então migra. Se a cópia falhar, lança MigrationBackupError sem tocar no banco.
+ * preMigrationBackup: a cópia feita antes de migrar (vale como a cópia da partida), ou null.
+ */
+export async function openPortfolioForServer({
+  dataDir,
+  backupDir,
+  now,
+  timeZone,
+}: {
+  dataDir: string;
+  backupDir?: string;
+  now: Date;
+  timeZone?: string;
+}): Promise<{ portfolio: Portfolio; preMigrationBackup: BackupResult | null }> {
+  const db = openDatabase(dataDir);
+  let preMigrationBackup: BackupResult | null = null;
+  try {
+    const { current, pending } = schemaStatus(db);
+    if (pending && current >= 1) {
+      if (backupDir === undefined) throw new MigrationBackupError(new Error("não há pasta de backups definida."));
+      try {
+        preMigrationBackup = await backupDatabase(db, backupDir, now);
+      } catch (error) {
+        throw new MigrationBackupError(error);
+      }
+    }
+    migrate(db);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  return { portfolio: portfolioOn(db, timeZone), preMigrationBackup };
+}
+
+function portfolioOn(db: Database.Database, timeZone?: string) {
   const insert = db.prepare<[string, string, string, string], DeliveryRow>(
     `INSERT INTO delivery (date, title, created_at, updated_at) VALUES (?, ?, ?, ?)
      RETURNING id, date, title, created_at, updated_at`,
@@ -104,6 +169,8 @@ export function openPortfolio({ dataDir }: { dataDir: string }) {
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),
+    /** PDI com os 3 blocos e as Ações (ticket 102). */
+    pdi: createPdi(db, { today: () => localToday(timeZone) }),
 
     dashboard(year: number): Dashboard {
       const { from, to } = yearRange(parse(Year, year, "year"));
@@ -121,4 +188,4 @@ export function openPortfolio({ dataDir }: { dataDir: string }) {
   };
 }
 
-export type Portfolio = ReturnType<typeof openPortfolio>;
+export type Portfolio = ReturnType<typeof portfolioOn>;
