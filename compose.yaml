@@ -12,7 +12,8 @@ services:
       - "127.0.0.1:${APP_PORT:-3210}:3000"
     volumes:
       - portfolio-data:/data
-      - ${BACKUP_DIR:-./backups}:/backups
+      # Pasta do Windows dos backups reais. Dentro do container é sempre /backups (BACKUP_DIR do Dockerfile).
+      - ${BACKUP_HOST_DIR:-./backups}:/backups
     healthcheck:
       # O servidor só aceita Host localhost:<APP_PORT>, então o teste envia esse cabeçalho.
       test:
