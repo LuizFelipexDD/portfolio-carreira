@@ -404,6 +404,116 @@ input {
 .lnk {
   font: inherit;
   font-size: var(--fs-14);
+  border: var(--bw) solid var(--field-line);
+  background: var(--white);
+  color: var(--ink);
+  border-radius: var(--r-pill);
+  padding: var(--sp-6) var(--sp-14);
+  cursor: pointer;
+  min-height: var(--hit-sm);
+}
+.lnk:hover {
+  border-color: var(--line-hover);
+  background: var(--acc-w);
+}
+.lnk.del {
+  color: var(--err);
+}
+.lnk:disabled {
+  cursor: progress;
+}
+.tipo {
+  align-self: flex-start;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-8);
+  white-space: nowrap;
+  background: var(--track);
+  color: var(--ink);
+}
+.soon {
+  color: var(--err);
+  font-weight: var(--fw-semibold);
+}
+.empty-box {
+  background: var(--paper);
+  border: var(--bw) dashed var(--line-hover);
+  border-radius: var(--r-card);
+  padding: var(--sp-32) var(--sp-24);
+  text-align: center;
+  margin-top: var(--sp-16);
+}
+.empty-box p {
+  margin: var(--sp-4) 0;
+}
+.cf {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-16);
+  z-index: calc(var(--z-drawer) + 1);
+}
+.cf.open {
+  display: flex;
+}
+.cf-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+.cf .box {
+  position: relative;
+  background: var(--paper);
+  border-radius: var(--r-card);
+  max-width: 440px;
+  width: 100%;
+  padding: var(--sp-22) var(--sp-24);
+  box-shadow: var(--shadow-drawer);
+}
+.cf p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fa {
+  display: flex;
+  gap: var(--sp-10);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: var(--sp-18);
+}
+.ghost,
+.danger {
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-pill);
+  padding: var(--sp-12) var(--sp-22);
+  cursor: pointer;
+  min-height: var(--hit-lg);
+}
+.ghost {
+  border: var(--bw) solid var(--field-line);
+  background: var(--white);
+  color: var(--ink);
+}
+.danger {
+  border: 0;
+  background: var(--err);
+  color: var(--white);
+}
+@media (max-width: 600px) {
+  .entry:has(> .acts) {
+    flex-wrap: wrap;
+  }
+  .entry .acts {
+    width: 100%;
+  }
+  .fa > button {
+    flex: 1;
+  }
+}
 
 /* Ticket 102 · Tela PDI (protótipo C, SYSTEM.md "Bloco do PDI") */
 .pdi-lanes {
@@ -530,59 +640,6 @@ input {
   background: var(--white);
   color: var(--ink);
   border-radius: var(--r-pill);
-  padding: var(--sp-6) var(--sp-14);
-  cursor: pointer;
-  min-height: var(--hit-sm);
-}
-.lnk:hover {
-  border-color: var(--line-hover);
-  background: var(--acc-w);
-}
-.lnk.del {
-  color: var(--err);
-}
-.lnk:disabled {
-  cursor: progress;
-}
-.tipo {
-  align-self: flex-start;
-  font-size: var(--fs-12);
-  font-weight: var(--fw-semibold);
-  border-radius: var(--r-pill);
-  padding: var(--sp-2) var(--sp-8);
-  white-space: nowrap;
-  background: var(--track);
-  color: var(--ink);
-}
-.soon {
-  color: var(--err);
-  font-weight: var(--fw-semibold);
-}
-.empty-box {
-  background: var(--paper);
-  border: var(--bw) dashed var(--line-hover);
-  border-radius: var(--r-card);
-  padding: var(--sp-32) var(--sp-24);
-  text-align: center;
-  margin-top: var(--sp-16);
-}
-.empty-box p {
-  margin: var(--sp-4) 0;
-}
-.cf {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-16);
-  z-index: calc(var(--z-drawer) + 1);
-}
-.cf.open {
-  display: flex;
-}
-.cf-scrim {
-
   padding: var(--sp-4) var(--sp-12);
   min-height: var(--hit-xs);
   cursor: pointer;
@@ -652,8 +709,6 @@ input {
   inset: 0;
   background: var(--scrim);
 }
-.cf .box {
-
 .pdi-cf-box {
   position: relative;
   background: var(--paper);
@@ -663,20 +718,6 @@ input {
   padding: var(--sp-22) var(--sp-24);
   box-shadow: var(--shadow-drawer);
 }
-.cf p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.fa {
-  display: flex;
-  gap: var(--sp-10);
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  margin-top: var(--sp-18);
-}
-.ghost,
-.danger {
-
 .pdi-cf-box p {
   margin: 0;
   overflow-wrap: anywhere;
@@ -693,29 +734,16 @@ input {
   cursor: pointer;
   min-height: var(--hit-lg);
 }
-.ghost {
-
 .pdi-ghost {
   border: var(--bw) solid var(--field-line);
   background: var(--white);
   color: var(--ink);
 }
-.danger {
-
 .pdi-danger {
   border: 0;
   background: var(--err);
   color: var(--white);
 }
-@media (max-width: 600px) {
-  .entry:has(> .acts) {
-    flex-wrap: wrap;
-  }
-  .entry .acts {
-    width: 100%;
-  }
-  .fa > button {
-
 @media (max-width: 1000px) {
   .pdi-lanes {
     grid-template-columns: minmax(0, 1fr);
