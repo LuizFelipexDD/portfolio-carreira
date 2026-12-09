@@ -30,4 +30,4 @@ npm run check      # formato, lint, tipos e testes
 npm run test:e2e   # testes de tela no Edge
 ```
 
-O servidor reinicia sozinho quando `src/server` ou `src/core` mudam. Mudou a tela (`src/web`)? Rode `npm run dev` de novo.
+Mudou o código? Pare com Ctrl+C e rode `npm run dev` de novo.

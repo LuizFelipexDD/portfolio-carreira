@@ -9,7 +9,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "dev": "vite build && node --env-file-if-exists=.env --watch-path=src/server --watch-path=src/core src/server/main.ts",
+    "dev": "vite build && node --env-file-if-exists=.env src/server/main.ts",
     "build": "vite build",
     "start": "node src/server/main.ts",
     "format": "biome format --write .",
