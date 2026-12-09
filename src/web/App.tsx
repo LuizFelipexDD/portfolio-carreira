@@ -20,6 +20,8 @@ export function App() {
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Confirmação de apagar Ação aberta (ticket 102): o topo e o menu também ficam inert.
+  const [pdiModal, setPdiModal] = useState(false);
   const [toast, setToast] = useState("");
   const recButton = useRef<HTMLButtonElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -213,13 +215,13 @@ export function App() {
       <button
         className="skip"
         type="button"
-        inert={modalOpen}
+        inert={modalOpen || pdiModal}
         onClick={() => document.getElementById("conteudo")?.focus()}
       >
         Pular para o conteúdo
       </button>
       <div className="wrap" inert={modalOpen}>
-        <header>
+        <header inert={pdiModal}>
           <div className="top">
             <div>
               <p className="title">Portfólio de Carreira</p>
@@ -259,7 +261,7 @@ export function App() {
         </header>
         <main id="conteudo" tabIndex={-1}>
           {view === "pdi" ? (
-            <PdiView onToast={notify} />
+            <PdiView onToast={notify} onModalChange={setPdiModal} />
           ) : view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} />
           ) : view === "lixeira" ? (

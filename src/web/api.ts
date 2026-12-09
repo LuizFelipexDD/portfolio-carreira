@@ -74,7 +74,15 @@ export type PdiAction = {
   createdAt: string;
   updatedAt: string;
 };
-export type PdiBlock = { term: PdiTerm; goal: string | null; progress: number | null; actions: PdiAction[] };
+/** done e total só vêm quando o bloco tem Ações. */
+export type PdiBlock = {
+  term: PdiTerm;
+  goal: string | null;
+  progress: number | null;
+  done?: number;
+  total?: number;
+  actions: PdiAction[];
+};
 export type Pdi = { blocks: PdiBlock[] };
 
 /** Gravação em JSON; o DELETE leva {} porque o servidor exige content-type JSON (ADR 0005). */

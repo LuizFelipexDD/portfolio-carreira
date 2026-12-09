@@ -41,17 +41,29 @@ const fieldsOf = (err: unknown): Record<string, string | undefined> =>
 
 type Editing = { kind: "goal"; term: PdiTerm } | { kind: "action"; term: PdiTerm; id: number | null } | null;
 
-type Props = { onToast: (text: string) => void };
+/** onModalChange: avisa o App quando a confirmação abre ou fecha, para o topo e o menu também ficarem inert. */
+type Props = { onToast: (text: string) => void; onModalChange?: (open: boolean) => void };
 
-export function PdiView({ onToast }: Props) {
+export function PdiView({ onToast, onModalChange }: Props) {
   const [pdi, setPdi] = useState<Pdi | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
-  const [toDelete, setToDelete] = useState<PdiAction | null>(null);
+  const [toDelete, setToDeleteState] = useState<PdiAction | null>(null);
   const [busy, setBusy] = useState(false);
   const root = useRef<HTMLElement>(null);
   /** Para onde o foco vai depois da próxima renderização (seletor dentro da tela). */
   const focusNext = useRef<string | null>(null);
+
+  // Mesma renderização para a tela e o App: o foco só volta quando nada mais está inert.
+  const setToDelete = useCallback(
+    (action: PdiAction | null) => {
+      setToDeleteState(action);
+      onModalChange?.(action !== null);
+    },
+    [onModalChange],
+  );
+
+  useEffect(() => () => onModalChange?.(false), [onModalChange]);
 
   const load = useCallback(async () => {
     try {
@@ -73,10 +85,8 @@ export function PdiView({ onToast }: Props) {
   useEffect(() => {
     if (!focusNext.current) return;
     const target = root.current?.querySelector<HTMLElement>(focusNext.current);
-    if (target) {
-      target.focus();
-      focusNext.current = null;
-    }
+    target?.focus();
+    if (target && document.activeElement === target) focusNext.current = null;
   });
 
   const stopEditing = (focus: string) => {
@@ -126,11 +136,9 @@ export function PdiView({ onToast }: Props) {
   }
 
   const cancelDelete = useCallback(() => {
-    setToDelete((current) => {
-      if (current) focusNext.current = `[data-del="${current.id}"]`;
-      return null;
-    });
-  }, []);
+    if (toDelete) focusNext.current = `[data-del="${toDelete.id}"]`;
+    setToDelete(null);
+  }, [toDelete, setToDelete]);
 
   async function confirmDelete() {
     if (!toDelete) return;
@@ -161,7 +169,7 @@ export function PdiView({ onToast }: Props) {
         <p className="meta">
           {empty
             ? "Comece escrevendo onde você quer chegar em cada prazo. Depois, as Ações para chegar lá."
-            : "Da esquerda para a direita, do mais próximo ao mais distante."}
+            : "Do curto ao longo prazo, do mais próximo ao mais distante."}
         </p>
         {loadError ? (
           <p className="err-box">{loadError}</p>
@@ -207,12 +215,12 @@ type BlockProps = {
 };
 
 function Block({ block, editing, onEdit, onCancel, onSaveGoal, onSaveAction, onStatus, onDelete }: BlockProps) {
-  const { term, goal, progress, actions } = block;
+  const { term, goal, progress, done = 0, total = 0, actions } = block;
   const info = TERMS[term];
   const labelId = `pdi-lane-${term}`;
   const editingGoal = editing?.kind === "goal" && editing.term === term;
   const editingId = editing?.kind === "action" && editing.term === term ? editing.id : undefined;
-  const done = actions.filter((a) => a.status === "done").length;
+
   const percent = progress === null ? 0 : Math.round(progress * 100);
 
   return (
@@ -253,7 +261,7 @@ function Block({ block, editing, onEdit, onCancel, onSaveGoal, onSaveAction, onS
       {actions.length > 0 ? (
         <>
           <p className="meta pdi-count">
-            {done} de {actions.length} ações feitas ({percent}%)
+            {done} de {total} {total === 1 ? "ação feita" : "ações feitas"} ({percent}%)
           </p>
           <div
             className="pdi-bar"
