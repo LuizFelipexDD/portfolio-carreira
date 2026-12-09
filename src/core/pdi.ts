@@ -42,6 +42,21 @@ export type PdiBlock = {
 };
 export type Pdi = { blocks: PdiBlock[] };
 
+/** Quantas Ações não feitas o checklist "O que fazer" do Painel mostra (SYSTEM.md). */
+export const PDI_TODO_LIMIT = 6;
+
+/**
+ * PDI no Painel (ticket 103): as contas de cada bloco, sem as Ações, e o checklist "O que fazer".
+ * todo: até PDI_TODO_LIMIT Ações não feitas de todos os blocos, do prazo mais próximo ao mais distante.
+ * pendingCount: todas as não feitas; actionCount: todas as Ações (0 mostra o convite para abrir o PDI).
+ */
+export type PdiSummary = {
+  blocks: Pick<PdiBlock, "term" | "progress" | "done" | "total">[];
+  todo: PdiAction[];
+  pendingCount: number;
+  actionCount: number;
+};
+
 const Term = z.enum(PDI_TERMS, { error: PDI_MESSAGES.termInvalid });
 const Title = z
   .string({ error: PDI_MESSAGES.titleRequired })
@@ -172,6 +187,19 @@ export function createPdi(db: Database.Database, options: { today?: () => string
           const mine = actions.filter((a) => a.term === term);
           return { term, goal: goals?.[GOAL_COLUMN[term]] ?? null, ...countsOf(mine), actions: mine };
         }),
+      };
+    },
+
+    /** Resumo para o Painel. A ordem do checklist é a mesma dos blocos: prazo, sem prazo por último, depois id. */
+    summary(options: { today?: string } = {}): PdiSummary {
+      const day = options.today ?? today();
+      const actions = listActions.all(PDI_ID).map((row) => toAction(row, day));
+      const pending = actions.filter((a) => a.status !== "done");
+      return {
+        blocks: PDI_TERMS.map((term) => ({ term, ...countsOf(actions.filter((a) => a.term === term)) })),
+        todo: pending.slice(0, PDI_TODO_LIMIT),
+        pendingCount: pending.length,
+        actionCount: actions.length,
       };
     },
 

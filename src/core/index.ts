@@ -2,13 +2,23 @@ import type Database from "better-sqlite3";
 import { type BackupResult, backupDatabase } from "./backup.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
-import { createPdi, localToday } from "./pdi.ts";
+import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
 export { isValidationError, MigrationBackupError, SchemaBehindError, ValidationError } from "./errors.ts";
-export { PDI_MESSAGES, PDI_STATUSES, PDI_TERMS, type Pdi, type PdiAction, type PdiBlock, type PdiTerm } from "./pdi.ts";
+export {
+  PDI_MESSAGES,
+  PDI_STATUSES,
+  PDI_TERMS,
+  PDI_TODO_LIMIT,
+  type Pdi,
+  type PdiAction,
+  type PdiBlock,
+  type PdiSummary,
+  type PdiTerm,
+} from "./pdi.ts";
 export { MESSAGES } from "./schemas.ts";
 export { TRASH_RETENTION_DAYS, type TrashItem, type TrashKind } from "./trash.ts";
 
@@ -24,8 +34,10 @@ export type Delivery = {
   updatedAt: string;
 };
 
+/** pdi não segue o ano: é o PDI ativo de agora (ticket 103). Fica fora de counters de propósito. */
 export type Dashboard = {
   counters: { deliveries: number };
+  pdi: PdiSummary;
 };
 
 export type ListOptions = { year?: number };
@@ -164,17 +176,19 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
     },
   };
 
+  const pdi = createPdi(db, { today: () => localToday(timeZone) });
+
   return {
     deliveries,
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),
     /** PDI com os 3 blocos e as Ações (ticket 102). */
-    pdi: createPdi(db, { today: () => localToday(timeZone) }),
+    pdi,
 
     dashboard(year: number): Dashboard {
       const { from, to } = yearRange(parse(Year, year, "year"));
-      return { counters: { deliveries: countByYear.get(from, to)?.n ?? 0 } };
+      return { counters: { deliveries: countByYear.get(from, to)?.n ?? 0 }, pdi: pdi.summary() };
     },
 
     /** Backup em backupDir/AAAA-MM-DD_HHMMSS/ (ADR 0003). Mantém os 30 mais recentes. */
