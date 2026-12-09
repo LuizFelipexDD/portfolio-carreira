@@ -1,7 +1,7 @@
 // Tela PDI (ticket 102): 3 blocos com objetivo e Ações. Progresso, atrasada e ordem vêm prontos do core.
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, type Pdi, type PdiAction, type PdiBlock, type PdiStatus, type PdiTerm, pdiApi } from "./api.ts";
-import { PdiConfirmDelete } from "./PdiConfirmDelete.tsx";
+import { ConfirmDelete } from "./ConfirmDelete.tsx";
 
 const TERMS: Record<PdiTerm, { name: string; range: string; question: string; word: string }> = {
   short: {
@@ -193,7 +193,7 @@ export function PdiView({ onToast, onModalChange }: Props) {
           </div>
         )}
       </div>
-      <PdiConfirmDelete
+      <ConfirmDelete
         target={toDelete && { what: "a Ação do PDI", title: toDelete.title }}
         busy={busy}
         onCancel={cancelDelete}

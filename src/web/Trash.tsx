@@ -1,8 +1,16 @@
 import type { TrashItem } from "./api.ts";
 import { daysLeftInTrash, shortNumericDate } from "./format.ts";
 
-/** Nome de cada tipo na etiqueta. Cada tipo novo da Lixeira entra com uma linha (o 102 acrescenta a Ação do PDI). */
-const KIND_LABEL: Record<string, string> = { delivery: "Entrega" };
+/** Nome de cada tipo na etiqueta. Cada tipo novo da Lixeira entra com uma linha. */
+const KIND_LABEL: Record<string, string> = { delivery: "Entrega", pdi_action: "Ação do PDI" };
+const TERM_LABEL: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
+
+/** "Entrega" ou "Ação do PDI · Curto prazo" (docs/design/SYSTEM.md). */
+function tagOf(item: TrashItem): string {
+  const kind = KIND_LABEL[item.kind] ?? item.kind;
+  const term = item.term ? TERM_LABEL[item.term] : undefined;
+  return term ? `${kind} · ${term}` : kind;
+}
 
 type Props = {
   items: TrashItem[] | null;
@@ -47,7 +55,7 @@ export function Trash({ items, error, busyKey, onRestore }: Props) {
             return (
               <li key={keyOf(item)} className="entry">
                 <div className="entry-body">
-                  <span className="tipo">{KIND_LABEL[item.kind] ?? item.kind}</span>
+                  <span className="tipo">{tagOf(item)}</span>
                   <span className="entry-title">{item.title}</span>
                   <span className="meta">
                     Apagada em {shortNumericDate(item.deletedAt)} ·{" "}

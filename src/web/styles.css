@@ -695,62 +695,8 @@ input {
   padding: var(--sp-8) var(--sp-18);
   min-height: var(--hit-md);
 }
-.pdi-cf {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-16);
-  z-index: var(--z-drawer);
-}
-.pdi-cf-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--scrim);
-}
-.pdi-cf-box {
-  position: relative;
-  background: var(--paper);
-  border-radius: var(--r-card);
-  max-width: 440px;
-  width: 100%;
-  padding: var(--sp-22) var(--sp-24);
-  box-shadow: var(--shadow-drawer);
-}
-.pdi-cf-box p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.pdi-cf-box .pdi-fa {
-  margin-top: var(--sp-18);
-}
-.pdi-ghost,
-.pdi-danger {
-  font: inherit;
-  font-weight: var(--fw-semibold);
-  border-radius: var(--r-pill);
-  padding: var(--sp-12) var(--sp-22);
-  cursor: pointer;
-  min-height: var(--hit-lg);
-}
-.pdi-ghost {
-  border: var(--bw) solid var(--field-line);
-  background: var(--white);
-  color: var(--ink);
-}
-.pdi-danger {
-  border: 0;
-  background: var(--err);
-  color: var(--white);
-}
 @media (max-width: 1000px) {
   .pdi-lanes {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .pdi-cf-box .pdi-fa > button {
-    flex: 1;
   }
 }

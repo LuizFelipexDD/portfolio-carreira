@@ -59,7 +59,8 @@ export const api = {
 };
 
 /** Item da Lixeira (GET /api/trash). */
-export type TrashItem = { kind: string; id: number; title: string; deletedAt: string };
+/** term só vem na Ação do PDI (o bloco, para a etiqueta). */
+export type TrashItem = { kind: string; id: number; title: string; deletedAt: string; term?: string };
 
 // Ticket 102 · PDI. Progresso, atrasada e ordem já vêm prontos do core.
 export type PdiTerm = "short" | "medium" | "long";

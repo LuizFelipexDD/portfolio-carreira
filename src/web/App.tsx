@@ -36,26 +36,31 @@ export function App() {
   const pendingFocus = useRef<{ list: "deliveries" | "trash"; run: () => void } | null>(null);
 
   // A Lixeira carrega à parte: se só ela falhar, o Painel e as Entregas seguem normais.
-  const loadTrash = useCallback(async () => {
+  const loadTrash = useCallback(async (): Promise<boolean> => {
     try {
       setTrashItems(await api.trash());
       setTrashError(null);
+      return true;
     } catch (err) {
       setTrashError(messageOf(err));
+      return false;
     }
   }, []);
 
-  const load = useCallback(async () => {
+  /** Devolve o que chegou: sem a lista nova, o foco pendente daquela tela não tem onde cair. */
+  const load = useCallback(async (): Promise<{ deliveries: boolean; trash: boolean }> => {
     const trash = loadTrash();
+    let deliveriesOk = false;
     try {
       const [dash, list] = await Promise.all([api.dashboard(), api.deliveries()]);
       setDashboard(dash);
       setDeliveries(list);
       setLoadError(null);
+      deliveriesOk = true;
     } catch (err) {
       setLoadError(messageOf(err));
     }
-    await trash;
+    return { deliveries: deliveriesOk, trash: await trash };
   }, [loadTrash]);
 
   useEffect(() => {
@@ -70,6 +75,11 @@ export function App() {
       removeEventListener("focus", onFocus);
     };
   }, [load]);
+
+  // Outras telas também mandam itens para a Lixeira (a Ação do PDI): ao abrir a Lixeira, busca de novo.
+  useEffect(() => {
+    if (view === "lixeira") loadTrash();
+  }, [view, loadTrash]);
 
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false);
@@ -101,10 +111,21 @@ export function App() {
     if (trashItems !== null) runPendingFocus("trash");
   }, [trashItems, runPendingFocus]);
 
-  function showToast(text: string) {
+  // Também é o aviso das telas que gravam por conta própria (PDI, ticket 102).
+  const showToast = useCallback((text: string) => {
     setToast(text);
     clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(""), 3500);
+  }, []);
+
+  /**
+   * Se a lista nova não chegou, o foco pendente não espera a próxima carga (que viria quando o usuário já está
+   * em outro lugar): vai já para o título da tela.
+   */
+  function settlePendingFocus(list: "deliveries" | "trash", loaded: boolean, fallbackId: string) {
+    if (loaded || pendingFocus.current?.list !== list) return;
+    pendingFocus.current = null;
+    document.getElementById(fallbackId)?.focus();
   }
 
   /** Depois da lista nova: foca o mesmo lugar da lista (o item seguinte) ou, sem itens, o título da tela. */
@@ -154,8 +175,8 @@ export function App() {
       setToDelete(null);
       returnFocus.current = null;
       focusNext("deliveries", "[data-del]", Math.max(index, 0), "h-entregas");
-      showToast(`Entrega “${target.title}” foi para a Lixeira por 30 dias.`);
-      await load();
+      showToast("Entrega apagada.");
+      settlePendingFocus("deliveries", (await load()).deliveries, "h-entregas");
     } catch (err) {
       setToDelete(null);
       showToast(messageOf(err));
@@ -173,12 +194,12 @@ export function App() {
     try {
       await api.restore(item);
       focusNext("trash", "[data-rest]", Math.max(index, 0), "h-lixeira");
-      showToast(`Entrega “${item.title}” restaurada.`);
+      showToast(item.kind === "pdi_action" ? "Ação restaurada." : "Entrega restaurada.");
     } catch (err) {
       showToast(messageOf(err));
     } finally {
       setRestoring(null);
-      await load();
+      settlePendingFocus("trash", (await load()).trash, "h-lixeira");
     }
   }
 
@@ -199,13 +220,6 @@ export function App() {
     // Ao editar, o título novo já aparece na lista; o aviso não o repete.
     showToast(edited ? "Entrega atualizada." : `Entrega “${delivery.title}” salva em ${seconds}s`);
   }
-
-  // Aviso das telas que gravam por conta própria (PDI, ticket 102).
-  const notify = useCallback((text: string) => {
-    setToast(text);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(""), 3500);
-  }, []);
 
   const year = dashboard?.year ?? new Date().getFullYear();
 
@@ -261,7 +275,7 @@ export function App() {
         </header>
         <main id="conteudo" tabIndex={-1}>
           {view === "pdi" ? (
-            <PdiView onToast={notify} onModalChange={setPdiModal} />
+            <PdiView onToast={showToast} onModalChange={setPdiModal} />
           ) : view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} />
           ) : view === "lixeira" ? (
