@@ -68,7 +68,7 @@ test.describe("102 · Ação do PDI pela Lixeira, teclado e 390 px", () => {
     await expect.poll(() => focusOnBody(page)).toBe(false);
     await expect.poll(() => focusedName(page)).toMatch(/^Restaurar |^Lixeira$/);
 
-    await page.getByRole("link", { name: "PDI" }).click();
+    await page.getByRole("link", { name: "PDI", exact: true }).click();
     await expect(page.getByRole("region", { name: MEDIUM }).getByText(title, { exact: true })).toBeVisible();
   });
 

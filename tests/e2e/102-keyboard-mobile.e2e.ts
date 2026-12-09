@@ -24,7 +24,7 @@ async function apiCreate(request: APIRequestContext, baseURL: string, term: stri
 
 async function openPdi(page: Page) {
   await page.goto("/");
-  await page.getByRole("link", { name: "PDI" }).click();
+  await page.getByRole("link", { name: "PDI", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Seu PDI" })).toBeVisible();
 }
 
