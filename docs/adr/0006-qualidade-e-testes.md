@@ -16,6 +16,7 @@ Decisão e motivo:
 - **Vitest** para os testes de regra, HTTP e MCP. **Playwright** com `channel: "msedge"`, usando o Edge do computador, para o teste de aceitação da tela: assim nenhum navegador é baixado.
 - **Gancho** em `.githooks/pre-commit` roda `npm run check` (format, lint, tipos e testes rápidos). O `npm install` liga o gancho pelo script `prepare` (`git config core.hooksPath .githooks`).
 - Scripts fixos no `package.json`: `dev`, `build`, `start`, `format`, `lint`, `typecheck`, `test`, `test:e2e`, `check`, `seed`.
+- **Dependências só de dev** (cobertas por este ADR, achado do Reviewer no ticket 001): `typescript`, `@types/*` (node, react, react-dom, better-sqlite3), `vite`, `vitest`, `@playwright/test` e `@biomejs/biome`. Servem só para checar, montar e testar; não entram na imagem (`npm ci --omit=dev`). Um `@types/*` novo para uma dependência já aceita não precisa de ADR.
 
 Consequências:
 - Os testes nunca tocam nos dados reais: usam banco em memória ou pasta temporária. A cópia de desenvolvimento usa `./.data-dev/` (fora do git).

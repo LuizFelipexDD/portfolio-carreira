@@ -25,12 +25,12 @@ Decisão e motivo:
 - **Claude Desktop:** em Configurações › Desenvolvedor › Editar configuração (caminho da documentação do MCP; como a versão é da Microsoft Store, o arquivo fica numa pasta própria do pacote, e é esse menu que abre o arquivo certo), acrescentar:
   ```json
   { "mcpServers": { "portfolio": {
-      "command": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "command": "C:\\Users\\<usuário>\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
       "args": ["exec", "-i", "portfolio-carreira", "node", "src/mcp/main.ts"] } } }
   ```
-  O caminho completo do `docker.exe` evita depender do PATH do Claude Desktop. Reiniciar o Claude Desktop depois.
+  O `docker.exe` fica em `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (corrigido em 2026-12-09; instalação por usuário). No JSON vai o caminho por extenso, porque o arquivo não expande `%LOCALAPPDATA%`. O caminho completo evita depender do PATH do Claude Desktop. Reiniciar o Claude Desktop depois.
 
 Consequências:
 - O container precisa estar ligado para a IA funcionar (`restart: unless-stopped` e Docker Desktop aberto). Se estiver desligado, o Claude mostra erro de conexão; o README diz como subir.
 - A tela não vê na hora o que a IA mudou: ela busca os dados de novo quando a janela volta ao foco. Sem WebSocket.
-- NÃO VERIFICADO até o Docker estar instalado: o caminho do `docker.exe`, o menu exato do Claude Desktop nesta versão e o `docker exec` rodando pelos dois clientes. O ticket HITL do M0 e o do M2 confirmam isso.
+- Verificado no M0: caminho do `docker.exe` e Claude Code conectado pelo `docker exec`. NÃO VERIFICADO: o menu exato do Claude Desktop nesta versão e a conexão real dele (ticket HITL do M2).

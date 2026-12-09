@@ -32,7 +32,8 @@ Princípios:
 | `--warn-w` | `#fbefd6` | Fundo da etiqueta Ponto de melhoria |
 | `--track` | `#efe6d8` | Parte vazia das barras de progresso |
 | `--field-line` | `#d6cab8` | Bordas de campos e seletores segmentados |
-| `--err` | `#a1281b` | Mensagens de erro |
+| `--err` | `#a1281b` | Mensagens de erro; etiqueta "Atrasada"; botão "Apagar"; "sai de vez" com 3 dias ou menos |
+| `--err-w` | `#fbe4e0` | Fundo da etiqueta "Atrasada" (M1) |
 | `--line-hover` | `#cdbfa9` | Borda no hover do mês; borda tracejada de "+ Nova Ação do PDI" |
 | `--scrim` | `rgba(42,38,34,.35)` | Fundo escurecido atrás da gaveta |
 | `--note-bg` / `--note-ink` | `#efe5d4` / `#5b4a2c` | Faixa "Dados de exemplo" (só em protótipo) |
@@ -50,6 +51,10 @@ Contraste medido (WCAG AA pede 4,5:1 para texto normal e 3:1 para elementos grá
 | Ponto de melhoria (`--warn` sobre `--warn-w`) | 5,20 |
 | erro sobre `--paper` | 7,29 |
 | barra `--ok` sobre trilho `#efe6d8` | 5,13 |
+| "Atrasada" (`--err` sobre `--err-w`) | 6,09 |
+| branco sobre `--err` (botão "Apagar" da confirmação) | 7,41 |
+| `--err` sobre `--white` / `--bg` (botão "Apagar" da lista, data atrasada no checklist) | 7,41 / 6,70 |
+| etiqueta de tipo (`--ink` sobre `--track`) | 12,14 |
 
 Regra: não use `--acc` como cor de texto pequeno em fundo `--acc-w`. Use `--acc-d`.
 
@@ -82,7 +87,7 @@ Feedback citado: itálico serifado 16px, entre aspas curvas.
 - Largura máxima do conteúdo: 1180px, margem lateral de 24px (14px no celular).
 - Espaço entre blocos do Painel: 28–32px. Entre cartões: 12px (meses) e 18px (PDI).
 - Raios: campos 10px · cartões de mês e de Ação 12–14px · cartões grandes 16px · botões, etiquetas e seletores 999px (pílula).
-- Sombra: só no botão principal (`0 2px 0 --acc-d`) e na gaveta. O resto usa borda `--line`.
+- Sombra: só no botão principal (`0 2px 0 --acc-d`), na gaveta **aberta** e na caixa de confirmação. **Gaveta fechada não tem sombra** (`box-shadow: none`), senão ela vaza na borda direita da tela (decisão M1). O resto usa borda `--line`.
 - Alvos de toque: botão principal com no mínimo 48px de altura, demais itens clicáveis com no mínimo 32px. Botão fechar com 44×44px.
 
 ## 4. Layout e responsividade
@@ -95,6 +100,8 @@ Feedback citado: itálico serifado 16px, entre aspas curvas.
 | Painel | Meses (4 colunas) + lateral de 340px | lateral vai para baixo | meses em 3 colunas |
 | PDI | 3 colunas (curto, médio, longo) | 1 coluna | 1 coluna |
 | Gaveta de registro | 560px à direita | igual | tela inteira |
+| Entregas e Lixeira | lista com os botões à direita de cada item | igual | botões descem para baixo do título |
+| Confirmação de apagar | caixa de 440px no centro | igual | caixa na largura da tela, botões dividem a linha |
 
 O celular está fora da primeira versão (PROJECT.md), mas a tela não pode quebrar numa janela estreita.
 
@@ -111,7 +118,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 ### Contador do Painel
 - Faixa única `--paper` com 4 células separadas por borda.
 - Número grande em serifa e legenda `--muted` abaixo ("Entregas registradas em 2026").
-- Os contadores de Entregas, Feedbacks e Cursos concluídos seguem o ano escolhido no Painel.
+- Os contadores de Entregas, Feedbacks e Cursos concluídos seguem o ano escolhido no Painel. No M1, Feedbacks e Cursos mostram "—" até existirem (Marco 2).
 
 ### Contador "Progresso do PDI" (ajustado a pedido do usuário em 2026-12-09)
 - Mostra o % do prazo escolhido e, ao lado, "N de M ações" em 14px `--muted`.
@@ -119,6 +126,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - **Barra horizontal**: 10px de altura, trilho `#efe6d8`, preenchimento `--ok`, cantos de pílula, `role="progressbar"` com `aria-valuenow`.
 - **Seletor de prazo**: 3 botões "Curto | Médio | Longo", com `aria-label` "Curto prazo", "Médio prazo" e "Longo prazo" e `aria-pressed`. Abre sempre em **Curto prazo** (decisão do PM).
 - O % conta só as Ações daquele prazo: feitas ÷ total do bloco. Marcar uma Ação no checklist atualiza a barra na hora.
+- **Prazo sem Ações:** o número vira "—", a barra some e no lugar dela aparece o link "Nenhuma Ação neste prazo · Abrir o PDI →". O seletor continua visível.
 - Não usar gráfico de pizza.
 
 ### Seletor segmentado (pílula)
@@ -134,20 +142,51 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - Mostra o mês (em maiúsculas), o total em serifa ("9 registros") e o detalhe "x entregas · x resultados / x feedbacks · x cursos".
 - O mês atual ganha o sufixo "· mês atual" em `--acc`.
 - Ao clicar, abre embaixo o detalhe do mês. O mês ativo fica com borda `--acc` e `aria-pressed`.
-- Mês sem registro: opacidade 0,75 e "0 registros".
+- Mês sem registro: "0 registros" e **borda tracejada `--line-hover`**, com o texto na cor normal. Sem opacidade (S1 resolvida no M1).
 
 ### Feedback na lista
 - Etiqueta de tipo, com texto sempre escrito: "Elogio" (`--ok` / `--ok-w`) ou "Ponto de melhoria" (`--warn` / `--warn-w`).
 - Depois vem a meta "data · de quem, contexto", a citação em itálico serifado e a Competência em `--muted`.
 
-### Checklist de Ações do PDI
+### Checklist "O que fazer" (lateral do Painel)
+- Título "O que fazer". Mostra só Ações **não feitas**, do prazo mais próximo ao mais distante, até 6. Acima de 6: "Mostrando 6 de N Ações pendentes." Abaixo, o link "Abrir o PDI →".
 - Checkbox de 22px na cor `--ok`, título da Ação e a meta "Curto prazo · até dd/mm/aaaa".
-- Ação feita: texto riscado em `--muted`.
+- **Ação atrasada** (prazo vencido e não Feita): etiqueta "Atrasada" antes da meta e a meta em `--err`. Ela aparece primeiro por ter o prazo mais antigo.
+- Marcar: a Ação vira Feita, sai da lista, a barra sobe na hora, aparece o aviso "Ação “X” marcada como Feita." e o foco vai para a próxima caixa da lista.
+- Vazio sem nenhuma Ação: "Seu PDI ainda não tem Ações. Abra o PDI e escreva a primeira." Tudo feito: "Nenhuma Ação pendente. Tudo em dia."
 
-### Bloco do PDI (tela PDI)
-- Rótulo do prazo em maiúsculas `--acc-d` ("CURTO PRAZO · ATÉ 6 MESES"), objetivo em serifa 19px e "N de M ações feitas (x%)".
-- Barra de 6px e cartões de Ação com prazo, Competência ligada e seletor de situação.
-- Ao final, o botão tracejado "+ Nova Ação do PDI".
+### Bloco do PDI (tela PDI, revisto no M1)
+- Rótulo do prazo em maiúsculas `--acc-d` ("CURTO PRAZO · ATÉ 6 MESES"), objetivo em serifa 19px com o botão "Editar" ao lado, e "N de M ações feitas (x%)" com a barra de 6px.
+- Subtítulo da tela: "x% concluído · da esquerda para a direita…". **Sem período do plano** e **sem Competência** na Ação (decisões do M1).
+- **Objetivo editável no próprio bloco:** "Editar" troca o título por um campo de texto com "Cancelar" e "Salvar objetivo". Sem objetivo: a pergunta "Onde você quer chegar em até 6 meses?" e o botão tracejado "+ Escrever o objetivo".
+- **Cartão de Ação:** título, "Prazo: dd/mm/aaaa", seletor de situação e os botões "Editar" e "Apagar". Ordenado por prazo.
+- **Ação atrasada:** borda esquerda de 4px `--err` e etiqueta "Atrasada" ao lado do prazo (nunca só a cor).
+- **Criar e editar Ação:** formulário no lugar do cartão, com "Ação" e "Prazo" (os dois obrigatórios), "Cancelar" e "Adicionar Ação" / "Salvar Ação". Erros: "Escreva um título para a Ação." e "Escolha o prazo.". Nova Ação nasce como A fazer.
+- Apagar Ação usa a Confirmação de apagar. Depois o foco vai para "+ Nova Ação do PDI" do mesmo bloco.
+- Bloco sem Ações: "Nenhuma Ação ainda. O que você vai fazer para chegar lá?" e, sem barra, o botão "+ Nova Ação do PDI". PDI todo vazio: o subtítulo vira "Comece escrevendo onde você quer chegar em cada prazo. Depois, as Ações para chegar lá."
+
+### Botão secundário (pílula com contorno)
+- "Editar", "Apagar", "Restaurar" e "Cancelar". Fundo branco, borda `--field-line`, texto 14px, altura mínima 36px (32px dentro do cartão de Ação). Hover: fundo `--acc-w`.
+- "Apagar" usa texto `--err`. O nome acessível repete o item: "Editar Entrega X", "Apagar Ação X", "Restaurar X" (começa pela palavra visível).
+
+### Lista de Entregas (tela Entregas)
+- Título "Entregas" e "N Entregas · da mais recente para a mais antiga". Agrupada por mês ("dezembro de 2026", h2), cada grupo num cartão `--paper`.
+- Linha: dia "07/12" em serifa `--muted`, título 17px 600, ferramentas em meta, e à direita "Editar" e "Apagar".
+- **Editar** abre a mesma gaveta já preenchida, com o título "Editar Entrega", sem o seletor de tipo, sem o relógio e com o botão "Salvar alterações". Aviso: "Entrega “X” atualizada." e o foco volta ao "Editar" dela.
+- Vazio: "Nenhuma Entrega ainda. Use + Registrar para guardar a primeira." em caixa tracejada.
+
+### Confirmação de apagar
+- Caixa `--paper` de 440px no centro, fundo escurecido, `role="alertdialog"`, `aria-modal`, rótulo e descrição ligados.
+- Título "Apagar a Entrega?" ou "Apagar a Ação do PDI?". Texto: "“X” vai para a Lixeira por 30 dias. Lá você pode restaurar."
+- Botões "Cancelar" (contorno, **recebe o foco**) e "Apagar" (fundo `--err`, texto branco, 48px). Esc, "Cancelar" ou clique fora fecham sem mudar nada.
+- Depois de apagar: aviso "Entrega “X” foi para a Lixeira por 30 dias." e o foco vai para o item seguinte da lista.
+
+### Lixeira (tela nova do M1)
+- Título "Lixeira" e "O que você apaga fica aqui por 30 dias. Depois disso sai de vez, sozinho."
+- Um cartão `--paper` com os itens, do apagado mais recente ao mais antigo. Cada item: etiqueta de tipo neutra ("Entrega" ou "Ação do PDI · Curto prazo", `--ink` sobre `--track`), título, "Apagada em dd/mm/aaaa · sai de vez em N dias" e o botão "Restaurar".
+- Com 3 dias ou menos, "sai de vez em N dias" (ou "sai de vez amanhã") fica em `--err` e negrito.
+- Restaurar: o item volta ao lugar de origem (Ação volta ao seu bloco), aviso "Entrega “X” restaurada." e foco no próximo "Restaurar".
+- Vazio: "A Lixeira está vazia. Quando você apagar uma Entrega ou uma Ação do PDI, ela fica aqui por 30 dias e pode ser restaurada."
 
 ### Gaveta de registro
 - Painel à direita (560px), fundo escurecido atrás, `role="dialog"` e `aria-modal`.
@@ -182,6 +221,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 5. **Erro**: mensagem em texto logo abaixo dos obrigatórios ("Escreva um título para a Entrega."), com o foco levado ao campo. Nada é apagado.
 6. **Sucesso**: a gaveta fecha, o Painel se atualiza e aparece o aviso com o tempo gasto.
 7. **Etiquetas** de Ferramentas e linguagens criam Competência técnica nova quando não existem (decisão do Brief).
+8. **Editar** usa a mesma gaveta preenchida (ver Lista de Entregas). **Apagar** sempre passa pela Confirmação de apagar e manda para a Lixeira.
 
 ## 7. Estados
 
@@ -204,6 +244,8 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - **Foco em grupos arredondados** (seletor Curto | Médio | Longo, situação da Ação): o anel fica por dentro do botão (`outline-offset: -3px`), porque o grupo corta o que passa da borda.
 - **HTML válido:** nada de `<div>` dentro de `<button>` (o cartão do mês usa `<span>` em bloco).
 - Todo campo tem `name` e `label`; botões com `touch-action: manipulation`; `<meta name="theme-color" content="#f7f3ec">`.
-- **Mês sem registros:** não usar opacidade para "apagar" o cartão. Com `opacity: .75` o texto `--muted` cai para 3,44:1 (abaixo de 4,5:1). Ver sugestão S1 em `docs/design/REVIEW-C.md`.
+- **Mês sem registros:** sem opacidade; borda tracejada e "0 registros" (S1 resolvida no M1).
+- **Foco depois de uma ação:** ao apagar, restaurar, marcar ou salvar, o foco vai para o item seguinte (ou para o título da tela, se a lista ficou vazia). Nunca deixar o foco no `<body>`.
+- **Confirmação de apagar:** abre com o foco em "Cancelar"; o resto da página fica `inert`, como na gaveta.
 - **Números grandes** (contadores, total do mês) com algarismos proporcionais; `tabular-nums` só em colunas que precisam alinhar (tabelas).
 - **No app real:** datas e números com `Intl.DateTimeFormat('pt-BR')` / `Intl.NumberFormat('pt-BR')`; avisar antes de sair com a gaveta preenchida e não salva; `translate="no"` em nomes de ferramentas (Python, AWS…).

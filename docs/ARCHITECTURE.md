@@ -101,7 +101,17 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 - [0004 · MCP e conexão do Claude](adr/0004-mcp-e-conexao-claude.md): stdio via `docker exec`, mesmo core, escopo de usuário no Claude Code.
 - [0005 · Segurança local](adr/0005-seguranca-local.md): só 127.0.0.1, checagem de Host e Origin, sem login.
 - [0006 · Qualidade e testes](adr/0006-qualidade-e-testes.md): Biome, tsc, Vitest, Playwright com Edge, gancho sem dependência.
+- [0007 · Evolução do banco](adr/0007-evolucao-do-banco.md): migrações só aditivas, cópia obrigatória antes, só o servidor migra.
 
-## Pré-requisitos no computador do usuário
+## Ambiente do usuário
 
-Verificado em 2026-12-09: Node 24.14, Git 2.53, Claude Code 2.1.337, Claude Desktop (Microsoft Store), WSL 2.6.3, virtualização ligada. Falta só o **Docker Desktop** (detalhes no retorno ao PM e em `docs/specs/proposta-tickets-M0-M2.md`).
+> Estado técnico do computador do usuário, mantido pelo Arquiteto. O `STATUS.md` só aponta para cá. Conferido em 2026-12-09 (fim do M0).
+
+- **Computador:** Windows 11 Home, 16 GB, WSL 2.6.3, virtualização ligada. Node 24.14, Git 2.53, Claude Code 2.1.337, Claude Desktop (Microsoft Store).
+- **Docker:** Docker Desktop 29.10.1, Compose v5.8.1, em `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (no PATH do usuário). Abre sozinho com o Windows (entrada Run do usuário). Contexto `desktop-linux`.
+- **Sistema real:** container `portfolio-carreira`, volume `portfolio-data`, cópias em `C:\PortifolioCarreira\backups`, endereço http://localhost:3210. Claude Code conectado pelo MCP `portfolio` (escopo de usuário). Agentes nunca mexem nesses nomes nem rodam compose up neles (TEAM.md, "Docker").
+- **Problemas conhecidos:**
+  - Janela "Docker Desktop - Filesharing": na 1ª vez que uma pasta do Windows é montada, o Docker pergunta se pode usá-la, e o comando fica parado, sem mensagem, até alguém clicar Yes. Pasta já liberada não pergunta de novo. Testes com `/backups` montado: reaproveite uma pasta em `.tmp/` já liberada.
+  - O motor do Docker parou uma vez ("missing shared directory"); reiniciar o Docker Desktop resolveu. Causa não investigada.
+  - Escrita simultânea pela tela e pela IA no mesmo banco: não testada (WAL, `busy_timeout` 5000). Hoje a IA só lê; testar antes de a IA gravar.
+  - Docker fechado: `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` (simulado). Abrir o Docker Desktop e esperar "Engine running".

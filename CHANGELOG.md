@@ -2,6 +2,12 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-09 · Ticket 004 · Primeiro uso no seu computador (Marco 0 fechado)
+- O sistema roda no seu computador pelo Docker, em http://localhost:3210.
+- Você registrou uma Entrega, desligou e ligou de novo, e ela continuou lá, com as cópias em `C:\PortifolioCarreira\backups`.
+- O Claude Code está conectado e respondeu "quais são minhas entregas?" com os seus dados.
+- O passo a passo ficou em `docs/roteiro-004.md`.
+
 ## 2026-12-09 · Ticket 003 · Cópia de segurança automática
 - Cada vez que o sistema liga, ele guarda uma cópia das suas Entregas na pasta `backups` do projeto, com data e hora de Brasília no nome (ex.: `2026-12-09_135216`).
 - Ficam as 30 cópias mais recentes; as mais antigas saem sozinhas. A cópia que acabou de ser feita nunca é apagada, nem se o relógio do computador voltar no tempo.
@@ -10,7 +16,6 @@ O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 - Há um comando para fazer uma cópia na hora, explicado no README. A conexão da IA não faz cópias.
 - Os testes e o uso de desenvolvimento gravam numa pasta só deles: nunca empurram suas cópias reais para fora das 30.
 - Para quem já tiver um arquivo `.env`: a variável da pasta de cópias passou a se chamar `BACKUP_HOST_DIR` (antes `BACKUP_DIR`). Hoje ninguém tem esse arquivo.
-- Ainda não usado no seu computador de verdade: o primeiro uso é o ticket 004.
 
 ## 2026-12-09 · Ticket 002 · A IA lista as Entregas
 - O Claude Code (e depois o Claude Desktop) pode pedir a lista das suas Entregas, da mais recente para a mais antiga, com título e data, e filtrar por ano.

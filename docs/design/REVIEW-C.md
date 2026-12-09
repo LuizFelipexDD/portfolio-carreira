@@ -35,7 +35,7 @@ Prova: fotos de tela antes e depois (Painel, PDI e gaveta; 1280px e 390px) compa
 
 | # | O quê | Por quê | Fonte |
 |---|---|---|---|
-| S1 | Mês sem registros: trocar `opacity: .75` por texto "0 registros" na cor normal e borda tracejada `--line-hover` | Com a opacidade, o texto `--muted` cai para **3,44:1** (abaixo de 4,5:1) e a marca "mês atual" para 3,16:1. Hoje não aparece porque os dados de exemplo não têm mês vazio, mas vai aparecer no app real. **Prioridade alta.** | web-design-guidelines + cálculo |
+| S1 | Mês sem registros: trocar `opacity: .75` por texto "0 registros" na cor normal e borda tracejada `--line-hover` | Com a opacidade, o texto `--muted` cai para **3,44:1** (abaixo de 4,5:1) e a marca "mês atual" para 3,16:1. Hoje não aparece porque os dados de exemplo não têm mês vazio, mas vai aparecer no app real. **Prioridade alta.** **RESOLVIDA no M1:** aplicada no protótipo C e no SYSTEM.md (veja com "Ver tudo vazio"). | web-design-guidelines + cálculo |
 | S2 | Trilho da barra do PDI em verde claro (`--ok-w` `#e5f1e8`) em vez de bege (`--track`) | A skill dataviz pede o trilho num tom mais claro da mesma cor do preenchimento, para a barra ser lida como uma peça só. Contraste do verde sobre o trilho atual: 5,13:1, então isto não é problema de acessibilidade. | dataviz |
 | S3 | Estado de hover nos botões de segmento (prazo do PDI, situação da Ação), nos tipos de registro, em ‹ › do ano e em "+ Nova Ação do PDI" | Hoje só o cursor muda. Sugestão: fundo `--acc-w` no hover, igual ao da navegação. | web-design-guidelines |
 | S4 | Botão de ano desabilitado (› em 2026) com aparência de desabilitado (texto `--muted`, cursor padrão) | Hoje parece clicável, mas não faz nada. | web-design-guidelines |

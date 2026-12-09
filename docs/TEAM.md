@@ -9,11 +9,36 @@ Todos os agentes leem este arquivo antes de qualquer tarefa.
 ## Quem faz o quê
 - Só o PM fala com o usuário. Os demais falam com o PM.
 - Só o FullStack altera o código da aplicação. O Tester altera apenas testes. Os demais escrevem só documentos.
-- Um escritor por vez na pasta do projeto. O PM controla a ordem.
 - Todo trabalho passa pelo PM: agentes não repassam tarefas entre si. Consultas curtas ao Arquiteto (ou ao PM, se for de requisito) são permitidas e não transferem a tarefa.
+- Dúvida de produto durante a construção: o PM decide (o usuário delegou) e registra em `docs/PROJECT.md`.
+
+## Fluxo v3 (combinado com o usuário em 2026-12-09)
+- Um pedido do usuário cobre um marco inteiro. O time segue sem esperar "continuar" e para só nas portas sem volta.
+- Por ticket: FullStack (código e testes juntos) → Reviewer e Tester **ao mesmo tempo** → no máximo 2 retrabalhos, com os achados juntos numa lista só. Em ticket de risco, o Tester escreve os testes de aceitação antes do código.
+- Designer só com tela nova. Arquiteto só com decisão técnica nova ou difícil de desfazer. Planejamento só do marco atual.
+- Rodam ao mesmo tempo quantos agentes tiverem trabalho independente. Cada agente faz uma tarefa por vez.
+
+## Trabalho em paralelo sem conflito
+- **Uma pasta de trabalho por ticket ativo.** Com um ticket só, use a pasta principal. Com dois ou mais ao mesmo tempo, o PM cria uma worktree por ticket: `git worktree add .tmp/wt/NNN -b feat/NNN-slug` (dentro do projeto e fora do git). Na worktree nova, rode `npm ci` antes de tudo. O PM a remove depois de integrar: `git worktree remove .tmp/wt/NNN`.
+- **Um escritor de código por pasta de trabalho.** Na validação, o Reviewer não commita nem altera arquivos (só escreve `docs/reviews/NNN.md`, e o PM commita). O Tester commita só testes e `docs/specs/tests/NNN.md`, sem trocar de branch.
+- **Uma porta de teste de tela por ticket ativo:** use a `E2E_PORT` da delegação (3301, 3302...). Dados e cópias de teste ficam na pasta de trabalho, em `.tmp/`.
+- Designer e Arquiteto escrevem só em `docs/design/`, `docs/adr/`, `docs/specs/` e `docs/ARCHITECTURE.md`, então podem rodar junto com a construção.
+
+## O que ler
+- Sempre: este arquivo e o ticket. Depois, só os arquivos da seção "O que ler" do ticket e o código que a tarefa toca.
+- Não releia todos os ADRs e documentos a cada tarefa: abra um só quando o assunto dele aparecer.
+
+## Ticket de risco
+É todo ticket que toca em dados reais do usuário, cópias de segurança, Docker do usuário, IA gravando dados ou migração. A seção "Riscos e cuidados" do ticket traz a regra que o código e os testes precisam seguir. O PM marca o ticket como de risco, o Arquiteto escreve a regra técnica, o FullStack segue, o Tester prova e o Reviewer confere.
+- O PM não revisa código nem investiga falhas técnicas: confere só os vereditos. Dúvida técnica sem dono vai para o Arquiteto.
+
+## Docker
+Durante os tickets, o time testa fora do Docker (`npm run dev` e testes). O build no Docker entra uma vez, no fim do marco, sempre com container e volume de nome temporário. O sistema real do usuário (container `portfolio-carreira`, volume `portfolio-data`, `backups/`) ninguém toca.
 
 ## Formato de retorno ao PM
 Primeira linha: `PRONTO`, `BLOQUEADO` ou `PRECISA DE DECISÃO`. Depois: o que foi feito, evidências (saídas de comandos, caminhos de arquivos), pendências, riscos e o que NÃO foi verificado.
+- No máximo 15 linhas, em português. Saídas longas vão para um arquivo em `.tmp/` ou `docs/`, e o relatório só cita o caminho.
+- Nunca encerre a vez com build, teste ou comando rodando ao fundo: espere terminar e entregue o retorno.
 
 ## Git
 - Uma branch por ticket: `feat/NNN-slug` ou `fix/NNN-slug`.
@@ -30,7 +55,7 @@ Nas palavras do usuário: "Não criarem backups fora da pasta do projeto. Use o 
 - Recursos do Docker com nome temporário (container, volume, imagem) continuam permitidos e devem ser apagados ao terminar.
 
 ## Portas sem volta
-Sempre pedir o "ok" do usuário, por meio do PM, antes de: apagar ou migrar dados sem backup; mudar login e permissões; publicar algo na internet; gastar dinheiro; usar credenciais reais; instalar software fora do projeto; mexer fora da pasta do projeto.
+Sempre pedir o "ok" do usuário, por meio do PM, antes de: apagar ou migrar dados sem backup; mudar login e permissões; publicar algo na internet; gastar dinheiro; usar credenciais reais; instalar software fora do projeto; mexer fora da pasta do projeto; mexer no container, no volume ou nas cópias reais do usuário.
 
 ## Evidência
 "Funciona" só com saída de teste, log ou captura. O que não foi verificado é marcado como NÃO VERIFICADO. Dúvida que você não consegue resolver: pergunte, não suponha.

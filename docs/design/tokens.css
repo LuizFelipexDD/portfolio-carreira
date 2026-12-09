@@ -41,7 +41,8 @@
   --ok-w: #e5f1e8;
   --warn: #8a5a00;        /* "Ponto de melhoria" */
   --warn-w: #fbefd6;
-  --err: #a1281b;         /* mensagem de erro do formulário */
+  --err: #a1281b;         /* erro do formulário, "Atrasada", "Apagar", "sai de vez em ≤ 3 dias" */
+  --err-w: #fbe4e0;       /* fundo da etiqueta "Atrasada" (--err sobre ele: 6,09:1) · M1 */
   --track: #efe6d8;       /* trilho das barras de progresso */
 
   /* ---------- Cores · aviso de protótipo ---------- */
@@ -117,7 +118,9 @@
 
   /* ---------- Sombras ---------- */
   --shadow-rec: 0 2px 0 var(--acc-d);              /* botão "+ Registrar" */
-  --shadow-drawer: -8px 0 30px rgba(0, 0, 0, .12); /* gaveta de registro */
+  --shadow-drawer: -8px 0 30px rgba(0, 0, 0, .12); /* gaveta ABERTA e caixa de confirmação.
+                                                      Gaveta fechada: box-shadow:none (senão a sombra
+                                                      vaza na borda direita da tela). Decisão M1. */
   --shadow-selected: inset 0 0 0 1px var(--acc);   /* mês selecionado (borda dupla) */
 
   /* ---------- Barras de progresso ---------- */
@@ -141,7 +144,9 @@
   --drawer-w: 560px;
   --date-w: 170px;       /* campo "Quando?" ao lado da dica, na gaveta */
 
-  /* ---------- Campos (valores do protótipo C) ---------- */
+  /* ---------- Campos (valores do protótipo C) ----------
+     --date-w, --field-pad e --field-pad-big-y: APROVADOS pelo Designer no M1
+     (iguais ao protótipo C; servem também aos campos da Ação do PDI e do objetivo). */
   --field-pad: 11px 13px;     /* campos de texto e data */
   --field-pad-big-y: 13px;    /* campo grande "O que você entregou?" (altura) */
   --month-min-h: 112px;
