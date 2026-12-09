@@ -52,8 +52,11 @@ export async function buildApp({
   // Backup na partida (spec M0, decisão 8). Se falhar, o sistema liga mesmo assim e avisa no log.
   if (backupDir !== undefined) {
     try {
-      const { name } = await portfolio.backup(backupDir, { now: now() });
+      const { name, cleanupError } = await portfolio.backup(backupDir, { now: now() });
       app.log.info(`Backup feito: ${name}`);
+      // A cópia está feita; só a remoção das antigas falhou.
+      if (cleanupError)
+        app.log.warn(`Backup feito, mas não consegui apagar as cópias antigas: ${cleanupError.message}`);
     } catch (error) {
       app.log.warn(`Não consegui fazer o backup: ${error instanceof Error ? error.message : String(error)}`);
     }

@@ -8,7 +8,11 @@ export const BACKUPS_KEPT = 30;
 /** Só pastas com este nome são backups do sistema; o resto da pasta nunca é tocado. */
 const BACKUP_NAME = /^\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/;
 
-export type BackupResult = { name: string; path: string };
+/**
+ * Cópia feita. cleanupError só aparece quando a cópia ficou pronta mas a limpeza dos antigos falhou:
+ * o backup vale, e quem chamou decide como avisar.
+ */
+export type BackupResult = { name: string; path: string; cleanupError?: Error };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -30,13 +34,16 @@ function createFolder(backupDir: string, stamp: string): BackupResult {
   }
 }
 
-/** Apaga os backups mais antigos, deixando os BACKUPS_KEPT mais recentes. */
-function prune(backupDir: string): void {
-  const backups = readdirSync(backupDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && BACKUP_NAME.test(entry.name))
+/**
+ * Apaga os backups mais antigos. A cópia recém-criada sempre fica (mesmo com o relógio voltando no tempo),
+ * junto com as BACKUPS_KEPT - 1 mais recentes entre as outras.
+ */
+function prune(backupDir: string, keep: string): void {
+  const others = readdirSync(backupDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && BACKUP_NAME.test(entry.name) && entry.name !== keep)
     .map((entry) => entry.name)
     .sort();
-  for (const name of backups.slice(0, Math.max(0, backups.length - BACKUPS_KEPT))) {
+  for (const name of others.slice(0, Math.max(0, others.length - (BACKUPS_KEPT - 1)))) {
     rmSync(join(backupDir, name), { recursive: true, force: true });
   }
 }
@@ -61,6 +68,10 @@ export async function backupDatabase(db: Database.Database, backupDir: string, n
     rmSync(result.path, { recursive: true, force: true });
     throw error;
   }
-  prune(backupDir);
+  try {
+    prune(backupDir, result.name);
+  } catch (error) {
+    return { ...result, cleanupError: error instanceof Error ? error : new Error(String(error)) };
+  }
   return result;
 }
