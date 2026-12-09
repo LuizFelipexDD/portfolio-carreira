@@ -162,6 +162,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - **Cartão de Ação:** título, "Prazo: dd/mm/aaaa", seletor de situação e os botões "Editar" e "Apagar". Ordenado por prazo.
 - **Ação atrasada:** borda esquerda de 4px `--err` e etiqueta "Atrasada" ao lado do prazo (nunca só a cor).
 - **Criar e editar Ação:** formulário no lugar do cartão, com "Ação" e "Prazo" (os dois obrigatórios), "Cancelar" e "Adicionar Ação" / "Salvar Ação". Erros: "Escreva um título para a Ação." e "Escolha o prazo.". Nova Ação nasce como A fazer.
+- Salvar Ação editada: aviso "Ação atualizada.", sem o título.
 - Apagar Ação usa a Confirmação de apagar. Depois o foco vai para "+ Nova Ação do PDI" do mesmo bloco.
 - Bloco sem Ações: "Nenhuma Ação ainda. O que você vai fazer para chegar lá?" e, sem barra, o botão "+ Nova Ação do PDI". PDI todo vazio: o subtítulo vira "Comece escrevendo onde você quer chegar em cada prazo. Depois, as Ações para chegar lá."
 
@@ -172,20 +173,20 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 ### Lista de Entregas (tela Entregas)
 - Título "Entregas" e "N Entregas · da mais recente para a mais antiga". Agrupada por mês ("dezembro de 2026", h2), cada grupo num cartão `--paper`.
 - Linha: dia "07/12" em serifa `--muted`, título 17px 600, ferramentas em meta, e à direita "Editar" e "Apagar".
-- **Editar** abre a mesma gaveta já preenchida, com o título "Editar Entrega", sem o seletor de tipo, sem o relógio e com o botão "Salvar alterações". Aviso: "Entrega “X” atualizada." e o foco volta ao "Editar" dela.
+- **Editar** abre a mesma gaveta já preenchida, com o título "Editar Entrega", sem o seletor de tipo, sem o relógio e com o botão "Salvar alterações". Aviso: "Entrega atualizada." (sem o título; o item já aparece na lista) e o foco volta ao "Editar" dela.
 - Vazio: "Nenhuma Entrega ainda. Use + Registrar para guardar a primeira." em caixa tracejada.
 
 ### Confirmação de apagar
 - Caixa `--paper` de 440px no centro, fundo escurecido, `role="alertdialog"`, `aria-modal`, rótulo e descrição ligados.
 - Título "Apagar a Entrega?" ou "Apagar a Ação do PDI?". Texto: "“X” vai para a Lixeira por 30 dias. Lá você pode restaurar."
 - Botões "Cancelar" (contorno, **recebe o foco**) e "Apagar" (fundo `--err`, texto branco, 48px). Esc, "Cancelar" ou clique fora fecham sem mudar nada.
-- Depois de apagar: aviso "Entrega “X” foi para a Lixeira por 30 dias." e o foco vai para o item seguinte da lista.
+- Depois de apagar: aviso "Entrega apagada." ou "Ação apagada.", sem o título (a confirmação já disse que vai para a Lixeira por 30 dias), e o foco vai para o item seguinte da lista.
 
 ### Lixeira (tela nova do M1)
 - Título "Lixeira" e "O que você apaga fica aqui por 30 dias. Depois disso sai de vez, sozinho."
 - Um cartão `--paper` com os itens, do apagado mais recente ao mais antigo. Cada item: etiqueta de tipo neutra ("Entrega" ou "Ação do PDI · Curto prazo", `--ink` sobre `--track`), título, "Apagada em dd/mm/aaaa · sai de vez em N dias" e o botão "Restaurar".
 - Com 3 dias ou menos, "sai de vez em N dias" (ou "sai de vez amanhã") fica em `--err` e negrito.
-- Restaurar: o item volta ao lugar de origem (Ação volta ao seu bloco), aviso "Entrega “X” restaurada." e foco no próximo "Restaurar".
+- Restaurar: o item volta ao lugar de origem (Ação volta ao seu bloco), aviso com o tipo certo e sem o título: "Entrega restaurada." ou "Ação restaurada." e foco no próximo "Restaurar".
 - Vazio: "A Lixeira está vazia. Quando você apagar uma Entrega ou uma Ação do PDI, ela fica aqui por 30 dias e pode ser restaurada."
 
 ### Gaveta de registro

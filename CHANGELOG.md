@@ -2,6 +2,13 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-09 · Ticket 101 · Editar e apagar Entregas, com Lixeira
+- Cada Entrega da lista tem os botões Editar e Apagar.
+- Apagar pede confirmação e manda a Entrega para a Lixeira, de onde ela pode ser restaurada.
+- Na Lixeira, o item fica 30 dias. Depois disso, ele sai de vez na próxima vez que o sistema ligar, e só se a cópia de segurança daquela vez der certo.
+- Tudo funciona só com o teclado e numa tela de celular.
+- Ainda não está no seu computador: entra na atualização do ticket 104.
+
 ## 2026-12-09 · Ticket 004 · Primeiro uso no seu computador (Marco 0 fechado)
 - O sistema roda no seu computador pelo Docker, em http://localhost:3210.
 - Você registrou uma Entrega, desligou e ligou de novo, e ela continuou lá, com as cópias em `C:\PortifolioCarreira\backups`.

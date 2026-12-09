@@ -5,10 +5,10 @@
 ## Marco 1 · PDI com atividades e Entregas editáveis (spec `docs/specs/M1.md`)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
-| 101 | Editar e apagar Entrega, com a Lixeira | AFK | sim | nada | aguardando o "ok" da quebra |
-| 102 | Tela PDI: 3 blocos, objetivo e Ações | AFK | sim | nada | aguardando o "ok" da quebra |
-| 103 | PDI no Painel: barra Curto/Médio/Longo e o que fazer | AFK | não | 102 | aguardando o "ok" da quebra |
-| 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | aguardando o "ok" da quebra |
+| 101 | Editar e apagar Entrega, com a Lixeira | AFK | sim | nada | feito (main f315958) |
+| 102 | Tela PDI: 3 blocos, objetivo e Ações | AFK | sim | nada | em validação |
+| 103 | PDI no Painel: barra Curto/Médio/Longo e o que fazer | AFK | não | 102 | a fazer |
+| 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | a fazer |
 
 ## Ideias futuras
 - Marco 2 (sugerido): Feedbacks, Resultados e Cursos, juntos, mais os 2 contadores do Painel.
