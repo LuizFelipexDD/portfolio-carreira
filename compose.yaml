@@ -27,3 +27,5 @@ services:
 
 volumes:
   portfolio-data:
+    # Nome fixo: sem ele o Compose põe o nome da pasta na frente e, se a pasta mudar, os dados "somem".
+    name: portfolio-data
