@@ -1,0 +1,12 @@
+node_modules
+dist
+.data-dev
+backups
+.git
+.githooks
+.env
+test-results
+playwright-report
+taste-skill-kit
+tests
+**/*.test.ts
