@@ -1,6 +1,25 @@
-import type { Dashboard } from "./api.ts";
+import { useEffect, useRef, useState } from "react";
+import { ApiError, type Dashboard, type PdiAction, type PdiSummary, type PdiTerm, pdiApi } from "./api.ts";
 
-type Props = { dashboard: Dashboard | null; year: number; error: string | null };
+type Props = {
+  dashboard: Dashboard | null;
+  year: number;
+  error: string | null;
+  onToast: (text: string) => void;
+  /** Busca o Painel de novo (o App guarda os dados). */
+  onChanged: () => Promise<unknown>;
+};
+
+/** Nome do prazo: botão do seletor, legenda e meta do checklist (docs/design/SYSTEM.md). */
+const TERMS: Record<PdiTerm, { short: string; name: string }> = {
+  short: { short: "Curto", name: "Curto prazo" },
+  medium: { short: "Médio", name: "Médio prazo" },
+  long: { short: "Longo", name: "Longo prazo" },
+};
+const TERM_ORDER: PdiTerm[] = ["short", "medium", "long"];
+
+/** dd/mm/aaaa a partir de AAAA-MM-DD, sem passar por Date (o dia nunca muda por causa do fuso). */
+const brDate = (iso: string) => iso.split("-").reverse().join("/");
 
 /** Contador do Painel: role="group" com o rótulo como nome acessível. */
 function Counter({ id, label, value }: { id: string; label: string; value: number | null | undefined }) {
@@ -8,16 +27,7 @@ function Counter({ id, label, value }: { id: string; label: string; value: numbe
     // biome-ignore lint/a11y/useSemanticElements: contador não é formulário; o grupo só dá o rótulo como nome (contrato dos testes 001).
     <div className="kpi" role="group" aria-labelledby={id}>
       <div className="n">
-        {value === undefined ? (
-          <span className="skel" aria-hidden="true" />
-        ) : value === null ? (
-          <>
-            <span aria-hidden="true">—</span>
-            <span className="sr">sem dados ainda</span>
-          </>
-        ) : (
-          new Intl.NumberFormat("pt-BR").format(value)
-        )}
+        <Value value={value === undefined || value === null ? value : new Intl.NumberFormat("pt-BR").format(value)} />
       </div>
       <div className="l" id={id}>
         {label}
@@ -26,9 +36,169 @@ function Counter({ id, label, value }: { id: string; label: string; value: numbe
   );
 }
 
-export function Panel({ dashboard, year, error }: Props) {
-  // Só o contador de Entregas tem dado no M0. Os outros mostram "—", sem número inventado.
+/** Número do contador: undefined carregando, null sem dado ("—"). */
+function Value({ value }: { value: string | null | undefined }) {
+  if (value === undefined) return <span className="skel" aria-hidden="true" />;
+  if (value === null)
+    return (
+      <>
+        <span aria-hidden="true">—</span>
+        <span className="sr">sem dados ainda</span>
+      </>
+    );
+  return <>{value}</>;
+}
+
+/** Contador "Progresso do PDI": % do prazo escolhido, barra deitada e seletor Curto | Médio | Longo. */
+function PdiCounter({ pdi }: { pdi: PdiSummary | null | undefined }) {
+  // Abre sempre em Curto prazo (decisão do PM).
+  const [term, setTerm] = useState<PdiTerm>("short");
+  const block = pdi?.blocks.find((b) => b.term === term);
+  const hasActions = block?.progress !== null && block?.progress !== undefined;
+  const percent = hasActions ? Math.round((block.progress ?? 0) * 100) : 0;
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: mesmo contrato dos outros contadores (o rótulo é o nome do grupo).
+    <div className="kpi" role="group" aria-labelledby="k-pdi">
+      <div className="n">
+        <Value value={pdi === undefined ? undefined : hasActions ? `${percent}%` : null} />
+        {hasActions && (
+          <span className="kpi-sub">
+            {" "}
+            {block.done} de {block.total} {block.total === 1 ? "ação" : "ações"}
+          </span>
+        )}
+      </div>
+      <div className="l" id="k-pdi">
+        Progresso do PDI · {TERMS[term].name.toLowerCase()}
+      </div>
+      {pdi &&
+        (hasActions ? (
+          <div
+            className="kpi-bar"
+            role="progressbar"
+            aria-label={`Progresso do PDI no ${TERMS[term].name.toLowerCase()}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+          >
+            <i style={{ width: `${percent}%` }} />
+          </div>
+        ) : (
+          <a className="kpi-go" href="#pdi">
+            Nenhuma Ação neste prazo · Abrir o PDI →
+          </a>
+        ))}
+      {pdi && (
+        // biome-ignore lint/a11y/useSemanticElements: seletor segmentado de botões, não um formulário.
+        <div className="pdi-seg pseg" role="group" aria-label="Escolher o prazo do PDI">
+          {TERM_ORDER.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-label={TERMS[t].name}
+              aria-pressed={term === t}
+              onClick={() => setTerm(t)}
+            >
+              {TERMS[t].short}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Checklist "O que fazer": as Ações não feitas que o core manda, na ordem dele. Marcar conta como Feita. */
+function Todo({
+  pdi,
+  onToast,
+  onChanged,
+}: { pdi: PdiSummary | null | undefined } & Pick<Props, "onToast" | "onChanged">) {
+  const [saving, setSaving] = useState<number | null>(null);
+  const root = useRef<HTMLElement>(null);
+  /** Posição da caixa marcada: depois da lista nova, o foco vai para a caixa que ficou no lugar dela. */
+  const focusAt = useRef<number | null>(null);
+
+  // Espera a lista nova e as caixas voltarem a ficar ativas (caixa desativada não recebe foco).
+  useEffect(() => {
+    if (focusAt.current === null || !pdi || saving !== null) return;
+    const index = focusAt.current;
+    focusAt.current = null;
+    const boxes = root.current?.querySelectorAll<HTMLElement>("input[type=checkbox]") ?? [];
+    (boxes[index] ?? boxes[boxes.length - 1] ?? document.getElementById("h-chk"))?.focus();
+  }, [pdi, saving]);
+
+  async function markDone(action: PdiAction, index: number) {
+    if (saving !== null) return;
+    setSaving(action.id);
+    try {
+      await pdiApi.updateAction(action.id, { status: "done" });
+    } catch (err) {
+      setSaving(null);
+      onToast(err instanceof ApiError ? err.message : "Não foi possível marcar a Ação como Feita.");
+      return;
+    }
+    focusAt.current = index;
+    onToast(`Ação “${action.title}” marcada como Feita.`);
+    await onChanged();
+    setSaving(null);
+  }
+
+  return (
+    <section ref={root} className="todo" aria-labelledby="h-chk">
+      <h2 id="h-chk" tabIndex={-1}>
+        O que fazer
+      </h2>
+      {pdi === undefined ? (
+        <p className="meta">Carregando…</p>
+      ) : pdi === null ? null : pdi.actionCount === 0 ? (
+        <p className="none">Seu PDI ainda não tem Ações. Abra o PDI e escreva a primeira.</p>
+      ) : pdi.todo.length === 0 ? (
+        <p className="none">Nenhuma Ação pendente. Tudo em dia.</p>
+      ) : (
+        <>
+          <ul className="chks" aria-label="Ações do PDI a fazer">
+            {pdi.todo.map((action, index) => (
+              <li key={action.id}>
+                <label className={action.overdue ? "chk late" : "chk"}>
+                  <input
+                    type="checkbox"
+                    name="acao_feita"
+                    checked={saving === action.id}
+                    disabled={saving !== null}
+                    aria-describedby={`chk-meta-${action.id}`}
+                    onChange={() => markDone(action, index)}
+                  />
+                  <span>
+                    <span className="chk-title">{action.title}</span>
+                    <span className="meta" id={`chk-meta-${action.id}`}>
+                      {action.overdue && <span className="tipo t-late">Atrasada</span>} {TERMS[action.term].name} ·{" "}
+                      {action.dueDate ? `até ${brDate(action.dueDate)}` : "sem prazo"}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {pdi.pendingCount > pdi.todo.length && (
+            <p className="meta">
+              Mostrando {pdi.todo.length} de {pdi.pendingCount} Ações pendentes.
+            </p>
+          )}
+        </>
+      )}
+      <a className="more" href="#pdi">
+        Abrir o PDI →
+      </a>
+    </section>
+  );
+}
+
+export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
+  // Feedbacks e Cursos mostram "—" até existirem (Marco 2), sem número inventado.
   const deliveries = error ? null : dashboard?.counters.deliveries;
+  const pdi = error ? null : dashboard?.pdi;
   return (
     <section className="view on" aria-labelledby="h-painel">
       <h1 id="h-painel" className="sr">
@@ -36,14 +206,21 @@ export function Panel({ dashboard, year, error }: Props) {
       </h1>
       <div className="kpis">
         <Counter id="k-ent" label={`Entregas registradas em ${year}`} value={deliveries} />
-        <Counter id="k-pdi" label="Progresso do PDI" value={null} />
+        <PdiCounter pdi={pdi} />
         <Counter id="k-fb" label={`Feedbacks em ${year}`} value={null} />
         <Counter id="k-cur" label={`Cursos concluídos em ${year}`} value={null} />
       </div>
-      {error && <p className="err-box">{error}</p>}
-      <a className="more" href="#entregas">
-        Ver todas as Entregas →
-      </a>
+      <div className="dash">
+        <div>
+          {error && <p className="err-box">{error}</p>}
+          <a className="more" href="#entregas">
+            Ver todas as Entregas →
+          </a>
+        </div>
+        <aside aria-label="Lateral do Painel">
+          <Todo pdi={pdi} onToast={onToast} onChanged={onChanged} />
+        </aside>
+      </div>
     </section>
   );
 }

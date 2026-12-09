@@ -277,7 +277,7 @@ export function App() {
           {view === "pdi" ? (
             <PdiView onToast={showToast} onModalChange={setPdiModal} />
           ) : view === "painel" ? (
-            <Panel dashboard={dashboard} year={year} error={loadError} />
+            <Panel dashboard={dashboard} year={year} error={loadError} onToast={showToast} onChanged={load} />
           ) : view === "lixeira" ? (
             <Trash items={trashItems} error={trashError} busyKey={restoring} onRestore={restore} />
           ) : (

@@ -1,7 +1,8 @@
 // Chamadas à API do próprio sistema (mesma origem). Tipos espelham as respostas de src/server.
 
 export type Delivery = { id: number; date: string; title: string; createdAt: string; updatedAt: string };
-export type Dashboard = { year: number; counters: { deliveries: number } };
+/** pdi: contas de cada bloco e o checklist "O que fazer", prontos do core (ticket 103). */
+export type Dashboard = { year: number; counters: { deliveries: number }; pdi: PdiSummary };
 export type FieldErrors = Partial<Record<"title" | "date", string>>;
 
 export class ApiError extends Error {
@@ -85,6 +86,13 @@ export type PdiBlock = {
   actions: PdiAction[];
 };
 export type Pdi = { blocks: PdiBlock[] };
+/** GET /api/dashboard · pdi. todo: até 6 não feitas, na ordem do core. */
+export type PdiSummary = {
+  blocks: Pick<PdiBlock, "term" | "progress" | "done" | "total">[];
+  todo: PdiAction[];
+  pendingCount: number;
+  actionCount: number;
+};
 
 /** Gravação em JSON; o DELETE leva {} porque o servidor exige content-type JSON (ADR 0005). */
 const write = <T>(method: "POST" | "PUT" | "DELETE", path: string, body: unknown = {}) =>

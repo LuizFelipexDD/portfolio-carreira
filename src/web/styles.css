@@ -700,3 +700,92 @@ input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Ticket 103 · PDI no Painel: contador com barra e seletor, e o checklist "O que fazer" na lateral. */
+.kpi-sub {
+  font: var(--fw-regular) var(--fs-14) var(--sans);
+  color: var(--muted);
+}
+.kpi-bar {
+  height: var(--bar-h-kpi);
+  background: var(--track);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  margin-top: var(--sp-10);
+}
+.kpi-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+.kpi-go {
+  display: block;
+  font-size: var(--fs-13);
+  margin-top: var(--sp-8);
+  color: var(--acc-d);
+  font-weight: var(--fw-semibold);
+}
+/* O seletor do Painel reaproveita o segmentado da tela PDI (.pdi-seg), mais baixo (--hit-xs). */
+.pdi-seg.pseg {
+  margin-top: var(--sp-10);
+}
+.pdi-seg.pseg button {
+  padding: var(--sp-4) var(--sp-2);
+  min-height: var(--hit-xs);
+}
+.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside-w);
+  gap: var(--sp-32);
+  align-items: start;
+}
+.todo h2 {
+  margin: 0 0 var(--sp-6);
+}
+.chks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chk {
+  display: flex;
+  gap: var(--sp-12);
+  align-items: flex-start;
+  padding: var(--sp-10) 0;
+  border-bottom: var(--bw) solid var(--line);
+  cursor: pointer;
+}
+.chk input {
+  width: var(--sp-22);
+  height: var(--sp-22);
+  flex: none;
+  accent-color: var(--ok);
+  margin: var(--sp-2) 0 0;
+}
+.chk-title {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.chk .meta {
+  display: block;
+  margin-top: var(--sp-2);
+}
+.t-late {
+  background: var(--err-w);
+  color: var(--err);
+}
+.chk .t-late {
+  margin-right: var(--sp-4);
+}
+.chk.late .meta {
+  color: var(--err);
+}
+.none {
+  color: var(--muted);
+  margin: var(--sp-4) 0 0;
+}
+@media (max-width: 1000px) {
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
