@@ -1,6 +1,8 @@
+import { type BackupResult, backupDatabase } from "./backup.ts";
 import { openDatabase } from "./db.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 
+export type { BackupResult } from "./backup.ts";
 export { isValidationError, ValidationError } from "./errors.ts";
 export { MESSAGES } from "./schemas.ts";
 
@@ -90,6 +92,11 @@ export function openPortfolio({ dataDir }: { dataDir: string }) {
     dashboard(year: number): Dashboard {
       const { from, to } = yearRange(parse(Year, year, "year"));
       return { counters: { deliveries: countByYear.get(from, to)?.n ?? 0 } };
+    },
+
+    /** Backup em backupDir/AAAA-MM-DD_HHMMSS/ (ADR 0003). Mantém os 30 mais recentes. */
+    backup(backupDir: string, options: { now?: Date } = {}): Promise<BackupResult> {
+      return backupDatabase(db, backupDir, options.now ?? new Date());
     },
 
     close(): void {
