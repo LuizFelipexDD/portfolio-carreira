@@ -2,9 +2,10 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Marco atual:** Marco 1 · PDI com atividades e Entregas editáveis (`docs/specs/M1.md`, tickets 101 a 104). 101 FEITO (`f315958`), 102 FEITO (`71006ab`), 103 FEITO (`e64e2c1`). 104: ensaio e `docs/roteiro-104.md` APROVADOS pelo Reviewer e PASS pelo Tester; integrados na main (`5336caf`). Parado na porta sem volta do 104: aguarda "ok" do usuário e respostas às 3 perguntas.
-- **Marco 0:** fechado em 2026-12-09, com o primeiro uso real confirmado. Retro em `docs/retro/M0.md`, handoff em `docs/handoff-M0.md`.
-- **Main:** 101, 102, 103 e roteiro do 104 integrados, sem push.
+- **Marco atual:** nenhum em aberto (aguarda conversa nova do usuário para planejar o Marco 2 · Feedbacks, Resultados e Cursos).
+- **Marco 1:** fechado em 2026-12-09 (tickets 101–104 integrados e atualização real no Docker confirmada). Retro em `docs/retro/M1.md`, handoff em `docs/handoff-M1.md`.
+- **Marco 0:** fechado em 2026-12-09. Retro em `docs/retro/M0.md`, handoff em `docs/handoff-M0.md`.
+- **Main:** Marcos 0 e 1 completos (`docs/specs/M1.md`), sem push.
 - **Fluxo v3 em vigor:** o usuário aprovou as 3 mudanças da retro e tirou o teto de delegações. Regras em `docs/TEAM.md`.
 - **Consumo de referência:** o M0 gastou ~3 milhões de tokens em 4 tickets (~750 mil por ticket). Medir de novo no fechamento do M1.
 - **Referência para o M1:** `docs/specs/proposta-tickets-M0-M2.md` (101–112), para reagrupar. Não detalhar o M2.
@@ -20,4 +21,4 @@
 | 101 | 1 | feito |
 | 102 | 1 | feito |
 | 103 | 0 | feito |
-| 104 | 0 | aguardando usuário |
+| 104 | 0 | feito (uso real confirmado) |

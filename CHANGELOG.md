@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-09 · Ticket 104 · Sistema atualizado no seu computador (Marco 1 fechado)
+- A versão nova (tickets 101, 102 e 103) já está rodando no seu computador em http://localhost:3210, com suas Entregas antigas preservadas.
+- O passo a passo de atualização ficou em `docs/roteiro-104.md`.
+
 ## 2026-12-09 · Ticket 103 · PDI no Painel
 - O contador "Progresso do PDI" mostra uma barra com a porcentagem e o seletor Curto, Médio e Longo (abre em Curto).
 - Na lateral do Painel aparece o checklist "O que fazer" com até 6 Ações pendentes, pelo prazo mais próximo, com as atrasadas em destaque.
