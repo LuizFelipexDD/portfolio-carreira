@@ -21,12 +21,6 @@
       "preset": "recommended"
     }
   },
-  "overrides": [
-    {
-      "includes": ["**/*.acceptance.test.ts", "tests/e2e/**"],
-      "formatter": { "enabled": false }
-    }
-  ],
   "assist": {
     "enabled": true,
     "actions": {
