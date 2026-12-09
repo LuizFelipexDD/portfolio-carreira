@@ -2,6 +2,20 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-09 · Ticket 103 · PDI no Painel
+- O contador "Progresso do PDI" mostra uma barra com a porcentagem e o seletor Curto, Médio e Longo (abre em Curto).
+- Na lateral do Painel aparece o checklist "O que fazer" com até 6 Ações pendentes, pelo prazo mais próximo, com as atrasadas em destaque.
+- Marcar uma Ação no checklist conta como Feita na hora, atualiza a barra e aparece na tela PDI.
+- Ainda não está no seu computador: entra na atualização do ticket 104.
+
+## 2026-12-09 · Ticket 102 · Tela do PDI
+- Novo item PDI no menu, com 3 blocos: Curto, Médio e Longo prazo.
+- Cada bloco tem um objetivo editável e Ações com prazo e situação (A fazer, Em andamento, Feita). Ações atrasadas ficam em destaque.
+- Cada bloco mostra quantas Ações já foram feitas.
+- Apagar uma Ação pede confirmação e manda para a Lixeira, como as Entregas.
+- Na primeira vez que o sistema novo ligar, ele faz uma cópia de segurança antes de se atualizar. Se a cópia falhar, ele não liga e não mexe em nada.
+- Ainda não está no seu computador: entra na atualização do ticket 104.
+
 ## 2026-12-09 · Ticket 101 · Editar e apagar Entregas, com Lixeira
 - Cada Entrega da lista tem os botões Editar e Apagar.
 - Apagar pede confirmação e manda a Entrega para a Lixeira, de onde ela pode ser restaurada.
