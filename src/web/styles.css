@@ -237,10 +237,10 @@ h2 {
   flex-direction: column;
   box-shadow: var(--shadow-drawer);
 }
-.open .scrim {
+.drawer-root.open .scrim {
   display: block;
 }
-.open .drawer {
+.drawer-root.open .drawer {
   transform: none;
 }
 @media (prefers-reduced-motion: reduce) {

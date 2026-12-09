@@ -58,7 +58,7 @@ export function RecordDrawer({ open, onClose, onSaved }: Props) {
   }
 
   return (
-    <div className={open ? "rec open" : "rec"}>
+    <div className={open ? "drawer-root open" : "drawer-root"}>
       <div className="scrim" onClick={onClose} aria-hidden="true" />
       <div className="drawer" inert={!open} role="dialog" aria-modal="true" aria-labelledby="d-title">
         <div className="dh">
