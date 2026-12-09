@@ -13,3 +13,4 @@ backups/
 .data-dev/
 test-results/
 playwright-report/
+.tmp/
