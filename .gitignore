@@ -9,3 +9,7 @@ dist/
 build/
 .venv/
 __pycache__/
+backups/
+.data-dev/
+test-results/
+playwright-report/

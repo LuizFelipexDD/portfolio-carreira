@@ -1,0 +1,42 @@
+{
+  "name": "portfolio-carreira",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portfólio de Carreira: registro pessoal da carreira, local e com acesso da IA via MCP.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "vite build && node --env-file-if-exists=.env --watch-path=src/server --watch-path=src/core src/server/main.ts",
+    "build": "vite build",
+    "start": "node src/server/main.ts",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "biome check . && tsc --noEmit && vitest run",
+    "seed": "node --env-file-if-exists=.env src/cli/seed.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "better-sqlite3": "13.2.0",
+    "fastify": "5.12.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

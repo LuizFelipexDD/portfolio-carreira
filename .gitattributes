@@ -1,0 +1,2 @@
+# O gancho roda no sh: precisa de LF mesmo no Windows (core.autocrlf=true).
+.githooks/* text eol=lf

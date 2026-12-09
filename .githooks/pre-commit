@@ -1,0 +1,4 @@
+#!/bin/sh
+# Gancho de pré-commit (ADR 0006): formato, lint, tipos e testes rápidos.
+# Ligado pelo "npm install" (script prepare: git config core.hooksPath .githooks).
+npm run check
