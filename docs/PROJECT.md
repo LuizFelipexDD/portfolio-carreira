@@ -1,22 +1,59 @@
-# Projeto
+# Projeto · Portfólio de Carreira
 
-> Preenchido pelo PM depois da entrevista de produto e da aprovação do usuário.
+> Brief escrito pelo PM a partir da entrevista de produto de 2026-12-09. O usuário pediu para seguir sem aprovação formal e avisar se algo estiver errado.
+
+## Descrição do usuário (palavras dele)
+"Fazer um sistema de portifólio de carreira no estilo de dashboard com espaços para subir entregas, resultados, feedbacks, cursos, competências, resumo de avaliações e planos de desenvolvimento de carreiras individual. O problema que resolve é que eu sou muito desorganizado e gostaria desse sistema para organizar minhas entregas de maneira mais fácil e eu consiga visualizar as entregas de maneira macro através do dash e uma integração via MCP para que uma LLM consiga visualizar todas as minhas entregas e gerar insights valiosos."
 
 ## Brief (1 página)
-- **Problema:**
-- **Resultado esperado:**
-- **Quem usa e quando:**
+- **Problema:** o usuário se considera desorganizado e perde o registro do que entrega, aprende e ouve de feedback. Na hora de um 1:1 ou de uma avaliação, as informações estão espalhadas ou esquecidas.
+- **Resultado esperado:** um portfólio de carreira pessoal, com um painel (dashboard) que mostra a visão macro, e seções para registrar Entregas, Resultados, Feedbacks, Cursos, Competências, Avaliações e o PDI. Uma IA (Claude Code e Claude Desktop) conversa com o portfólio via MCP: consulta tudo, gera insights e também registra, edita e apaga itens a pedido.
+- **Quem usa e quando:** só o usuário, no próprio computador. Abre logo depois de algo acontecer (entrega, 1:1, curso) para registrar rápido, e antes de avaliações ou 1:1 para olhar o painel e pedir insights à IA.
 - **Como saberemos que deu certo:**
-- **O que fica de fora:**
+  1. Registrar uma entrega leva menos de 2 minutos.
+  2. Antes de um 1:1 ou avaliação, o usuário abre o painel e encontra tudo do período sem procurar em outro lugar.
+  3. A IA responde perguntas como "quais foram minhas principais entregas no trimestre e o que melhorar?" usando só os dados do usuário.
+- **O que fica de fora (primeira versão):** login e outros usuários; acesso pelo celular ou pela internet; importação automática de Jira, GitHub ou e-mail; exportar currículo ou PDF; lembretes e notificações. Podem entrar depois como melhorias.
+
+## O que cada seção guarda
+| Seção | Campos | Obrigatórios |
+|---|---|---|
+| Entrega | data, título, o que foi feito, valor entregue, ferramentas e linguagens (etiquetas = competências técnicas), desafios e como resolveu | data, título |
+| Resultado | data, descrição do impacto, número ou métrica (opcional), entregas relacionadas (uma ou mais) | data, descrição |
+| Feedback | data, de quem veio (gestor, par, cliente...), contexto (1:1, avaliação, informal), o que foi dito, tipo (elogio ou ponto de melhoria), competências citadas | data, o que foi dito |
+| Curso | nome, plataforma ou instituição, situação (em andamento ou concluído), data de conclusão, carga horária, o que aprendeu, ferramentas e frameworks (etiquetas), certificado anexo (PDF ou imagem) | nome, situação |
+| Competência | nome, tipo (técnica ou comportamental), nível atual (1 a 5), nível desejado (1 a 5); mostra as evidências (entregas, feedbacks, cursos que a citam) | nome, tipo |
+| Avaliação | ciclo (ex.: "Avaliação 2026-S1"), período, nota ou conceito final, pontos fortes, pontos a melhorar, resumo, documento oficial anexo (opcional) | ciclo |
+| PDI | um plano ativo por vez (antigos no histórico), período, 3 blocos: curto prazo (até 6 meses), médio prazo (6 a 18 meses), longo prazo (mais de 18 meses). Cada bloco tem objetivo e ações; cada ação tem prazo, situação (a fazer, em andamento, feita) e competência ligada | objetivo de ao menos um bloco |
+
+## Painel (palavras do usuário)
+"Numero de entregas registradas, % do progresso do PDI, numero de feedbacks e numero de cursos concluidos na parte superior. No meio da tela deve ter um resumo total de cada mes do ano, e na parte lateral feedbacks recentes e um checklist de tarefas que fazem parte do PDI."
+
+## Funções essenciais do protótipo funcionando
+1. Painel como descrito acima.
+2. Registrar, ver, editar e apagar Entregas, Resultados, Feedbacks, Cursos (com anexo), Competências, Avaliações (com anexo) e o PDI.
+3. Marcar ações do PDI como feitas direto no checklist do painel.
+4. Conexão MCP para Claude Code e Claude Desktop: ler tudo, criar, editar e apagar.
 
 ## Restrições do usuário (fixas)
-Exigências técnicas ou de ambiente que o usuário trouxe (ex.: "tem que rodar em Docker"), com as palavras dele. O Arquiteto projeta dentro delas e ninguém as troca em silêncio.
-
 | Restrição | Quando foi dita | Observações |
 |---|---|---|
+| "Gostaria de rodar em docker." | 2026-12-09, entrevista | Docker não está instalado neste computador (verificado em 2026-12-09). Instalar é porta sem volta e passo do usuário: o PM entrega um roteiro antes do protótipo funcionando. |
+| A IA usada será "Claude code e claude desktop". | 2026-12-09, entrevista | A conexão MCP precisa funcionar com os dois. |
+| A IA pode fazer "tudo, inclusive apagar". | 2026-12-09, entrevista | Ver decisão sobre a Lixeira. |
 
-## Decisões delegadas
-Tudo o que o usuário respondeu "você decide", com a escolha feita e o motivo.
-
+## Decisões delegadas e decisões do PM
 | Data | Decisão | Motivo |
 |---|---|---|
+| 2026-12-09 | Itens apagados (pela tela ou pela IA) vão para uma Lixeira e podem ser restaurados por 30 dias. | O usuário liberou a IA para apagar; a Lixeira evita perda de dados por engano sem tirar esse poder. O usuário pode vetar. |
+| 2026-12-09 | Todos os dados ficam só no computador do usuário; saem apenas quando ele pede algo à IA. | Entregas da empresa podem ser sigilosas. Recomendação aceita sem objeção junto com a exigência de Docker. |
+| 2026-12-09 | Ferramentas e linguagens são a mesma lista das competências técnicas; uma etiqueta nova cria a competência sem nível. | Escolha do usuário (lista única). |
+| 2026-12-09 | O resumo mensal do painel mostra o ano escolhido (com seletor de ano), padrão o ano atual. | O usuário pediu "cada mês do ano"; o seletor cobre anos anteriores. |
+| 2026-12-09 | Design escolhido pelo usuário: variante C (Diário guiado), "gostei das cores". Ajuste pedido: no Painel, o progresso do PDI troca o gráfico de pizza por "uma barra deitada e um botão para escolher entre o PDI de curto, médio ou longo prazo". | Escolha do usuário. |
+| 2026-12-09 | O seletor do progresso do PDI abre em Curto prazo. | É o prazo mais próximo e o que muda mais rápido no dia a dia. O usuário pode mudar. |
+| 2026-12-09 | Tecnologia definida pelo Arquiteto (ADRs 0001 a 0006): um programa em Docker, dados num arquivo de banco dentro do Docker e cópias diárias em `C:\PortifolioCarreira\backups\` (30 últimas). | O usuário delegou a tecnologia ao Arquiteto. |
+| 2026-12-09 | Backup fica só no computador; sem nuvem. Uma cópia extra num HD externo fica como sugestão ao usuário, não como função. | Dados sigilosos não saem do computador. |
+| 2026-12-09 | Na primeira versão da IA (M2), ela vê nome e dados dos anexos, sem ler o conteúdo dos PDFs. | Ler PDFs aumenta o prazo do M2; pode virar melhoria. |
+| 2026-12-09 | Recomendar ligar "iniciar o Docker com o Windows" no roteiro de instalação. | A IA só funciona com o Docker aberto. |
+| 2026-12-09 | Da revisão do design (`docs/design/REVIEW-C.md`), entram na construção: S1 (contraste do mês vazio), S3 (hover), S4 (ano desabilitado), S5 (× maior nas etiquetas), S7 e S8. Ficam de fora S2 (cor da barra vazia) e S6 (mini barra por mês), porque mudam o visual aprovado. | Melhoram acessibilidade sem mudar a aparência escolhida. |
+| 2026-12-09 | Telas e textos em português do Brasil. Nome do sistema: "Portfólio de Carreira". | Idioma do usuário; nome da pasta do projeto. |

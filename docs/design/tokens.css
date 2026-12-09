@@ -1,0 +1,162 @@
+/* =====================================================================
+   Portfólio de Carreira · Tokens de design (variante C, "Diário guiado")
+   ---------------------------------------------------------------------
+   Fonte da verdade dos valores visuais aprovados. Mesmos valores do
+   protótipo docs/design/prototypes/C/index.html (que mantém uma cópia
+   inline para abrir sozinho). Se um valor mudar aqui, mude lá também.
+
+   Estrutura no formato da skill ui-design-system (cores, tipografia,
+   espaçamento, forma, sombras, movimento, breakpoints). Os valores NÃO
+   são os gerados automaticamente pela skill: o gerador cria uma paleta
+   genérica (Helvetica, cinzas e verdes/vermelhos padrão) que não bate com
+   o visual aprovado. Aqui ficam os valores reais da variante C.
+
+   Sem dependências externas: só fontes do sistema.
+   Contrastes medidos (WCAG) estão em docs/design/SYSTEM.md, seção 1.
+   ===================================================================== */
+
+:root {
+  /* ---------- Cores · superfícies ---------- */
+  --bg: #f7f3ec;          /* fundo da página (papel creme) */
+  --paper: #fffdf9;       /* cartões, gaveta, contadores */
+  --white: #fff;          /* campos, botões de segmento, Ações do PDI */
+  --scrim: rgba(42, 38, 34, .35); /* fundo escurecido atrás da gaveta */
+
+  /* ---------- Cores · texto ---------- */
+  --ink: #2a2622;         /* texto principal · 13.57:1 sobre --bg */
+  --muted: #6b6259;       /* texto secundário · 5.40:1 sobre --bg */
+
+  /* ---------- Cores · linhas ---------- */
+  --line: #e6ddd0;        /* divisórias e bordas de cartão */
+  --field-line: #d6cab8;  /* borda de campos e controles segmentados */
+  --line-hover: #cdbfa9;  /* borda no hover do mês; borda tracejada de "+ Nova Ação" */
+
+  /* ---------- Cores · destaque (terracota) ---------- */
+  --acc: #b5532c;         /* botão principal, foco, mês selecionado */
+  --acc-d: #8f3f1f;       /* hover do botão, links "Ver todos", "obrigatório" */
+  --acc-w: #f8e7dc;       /* fundo suave: hover da navegação, etiquetas */
+
+  /* ---------- Cores · estado ---------- */
+  --ok: #2f6b45;          /* progresso, "Elogio", concluído */
+  --ok-w: #e5f1e8;
+  --warn: #8a5a00;        /* "Ponto de melhoria" */
+  --warn-w: #fbefd6;
+  --err: #a1281b;         /* mensagem de erro do formulário */
+  --track: #efe6d8;       /* trilho das barras de progresso */
+
+  /* ---------- Cores · aviso de protótipo ---------- */
+  --note-bg: #efe5d4;
+  --note-ink: #5b4a2c;
+
+  /* ---------- Tipografia · famílias (só fontes do sistema) ---------- */
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+
+  /* ---------- Tipografia · tamanhos usados ---------- */
+  --fs-12: 12px;  /* rótulos de grupo da navegação, quebra do mês, "Curto prazo · até 6 meses" */
+  --fs-13: 13px;  /* meta, seletor do PDI, segmentos, aviso de protótipo */
+  --fs-14: 14px;  /* rótulo do contador, erro, botões de tipo de registro */
+  --fs-15: 15px;  /* navegação */
+  --fs-16: 16px;  /* corpo, citação de Feedback */
+  --fs-17: 17px;  /* botão "+ Registrar" */
+  --fs-18: 18px;  /* perguntas do formulário (serif) */
+  --fs-19: 19px;  /* campo do título; nome do Objetivo do PDI (serif) */
+  --fs-20: 20px;  /* títulos de seção h2; ano (serif) */
+  --fs-22: 22px;  /* botão fechar (×) */
+  --fs-24: 24px;  /* título da tela PDI (serif) */
+  --fs-26: 26px;  /* título do app (serif) */
+  --fs-28: 28px;  /* total do mês (serif) */
+  --fs-30: 30px;  /* número do contador no celular (serif) */
+  --fs-40: 40px;  /* número do contador (serif) */
+
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-body: 1.55;
+  --lh-quote: 1.45;
+  --lh-small: 1.4;
+  --lh-title: 1.3;
+  --lh-number: 1;        /* números grandes dos contadores */
+  --lh-month-total: 1.1;
+
+  --ls-caps: .07em;      /* rótulos em CAIXA ALTA */
+  --ls-caps-month: .06em;
+
+  /* ---------- Espaçamento (px usados no protótipo) ---------- */
+  --sp-2: 2px;
+  --sp-4: 4px;
+  --sp-6: 6px;
+  --sp-8: 8px;
+  --sp-10: 10px;
+  --sp-12: 12px;
+  --sp-14: 14px;
+  --sp-16: 16px;
+  --sp-18: 18px;
+  --sp-20: 20px;
+  --sp-22: 22px;
+  --sp-24: 24px;
+  --sp-26: 26px;
+  --sp-28: 28px;
+  --sp-32: 32px;
+  --sp-60: 60px;
+
+  /* ---------- Forma · raios ---------- */
+  --r-field: 10px;       /* campos de texto, caixa de etiquetas */
+  --r-card-sm: 12px;     /* Ação do PDI, blocos "Quer contar mais?" */
+  --r-month: 14px;       /* cartão do mês, detalhe do mês */
+  --r-card: 16px;        /* contadores, colunas do PDI */
+  --r-pill: 999px;       /* botões, navegação, etiquetas, barras */
+  --r-round: 50%;        /* botão fechar */
+
+  /* ---------- Forma · bordas e foco ---------- */
+  --bw: 1px;
+  --focus-ring: 3px solid var(--acc);
+  --focus-offset: 3px;
+  --focus-offset-inset: -3px; /* dentro de grupos com overflow:hidden (seletor do PDI, segmentos) */
+
+  /* ---------- Sombras ---------- */
+  --shadow-rec: 0 2px 0 var(--acc-d);              /* botão "+ Registrar" */
+  --shadow-drawer: -8px 0 30px rgba(0, 0, 0, .12); /* gaveta de registro */
+  --shadow-selected: inset 0 0 0 1px var(--acc);   /* mês selecionado (borda dupla) */
+
+  /* ---------- Barras de progresso ---------- */
+  --bar-h-kpi: 10px;     /* Progresso do PDI no Painel */
+  --bar-h-lane: 6px;     /* progresso de cada prazo na tela PDI */
+
+  /* ---------- Áreas de toque (altura mínima) ---------- */
+  --hit-rec: 52px;       /* "+ Registrar" */
+  --hit-lg: 48px;        /* "Salvar", títulos de "Quer contar mais?" */
+  --hit-md: 44px;        /* fechar, "+ Nova Ação do PDI" */
+  --hit-year: 40px;      /* ‹ › do ano */
+  --hit-sm: 36px;        /* navegação, tipos de registro */
+  --hit-seg: 34px;       /* situação da Ação do PDI */
+  --hit-xs: 32px;        /* seletor Curto | Médio | Longo */
+
+  /* ---------- Layout ---------- */
+  --page-max: 1180px;
+  --page-pad: 24px;
+  --page-pad-phone: 14px;
+  --aside-w: 340px;
+  --drawer-w: 560px;
+  --month-min-h: 112px;
+
+  /* ---------- Movimento ---------- */
+  --dur: .2s;
+  --ease: ease;
+  /* Com prefers-reduced-motion: reduce, transições desligadas (gaveta e barra). */
+
+  /* ---------- Camadas ---------- */
+  --z-scrim: 20;
+  --z-drawer: 21;
+  --z-toast: 30;
+  --z-skip: 40;
+}
+
+/* ---------- Breakpoints (não viram variável: CSS não aceita var() em @media) ----------
+   --bp-tablet: 1000px  → lateral vai para baixo, PDI em 1 coluna, contadores 2×2
+   --bp-phone:   600px  → meses em 3 colunas, formulário em 1 coluna, "+ Registrar" largura total
+   Uso:
+     @media (max-width: 1000px) { … }
+     @media (max-width: 600px)  { … }
+*/

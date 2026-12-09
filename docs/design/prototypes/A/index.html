@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfólio de Carreira · Protótipo A (Clássico)</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --text:#1c2230; --muted:#5a6478; --line:#dfe3ea;
+    --brand:#2f5bd3; --brand-weak:#e8eefc; --ok:#1f7a4d; --warn:#9a5b00;
+    --c-ent:#2f5bd3; --c-res:#1f7a4d; --c-fb:#b4541a; --c-cur:#7a3fb8;
+    --r:10px; --font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 var(--font);color:var(--text);background:var(--bg)}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .demo{background:#fff4d6;color:#5c4100;text-align:center;font-size:13px;padding:6px;border-bottom:1px solid #eedca8}
+  .app{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 31px)}
+  /* Barra lateral */
+  nav.side{background:#1c2230;color:#e7eaf0;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+  .logo{font-weight:700;font-size:16px;padding:4px 10px 16px}
+  .logo small{display:block;font-weight:400;color:#a9b1c2;font-size:12px}
+  .new{display:block;text-align:center;background:var(--brand);color:#fff;text-decoration:none;border-radius:8px;padding:11px;font-weight:600;margin-bottom:14px}
+  .new:hover{background:#244bb5}
+  nav.side a.item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;text-decoration:none;color:#d4d9e3;min-height:40px}
+  nav.side a.item:hover{background:#2b3346}
+  nav.side a.item[aria-current="page"]{background:#323c55;color:#fff;font-weight:600}
+  nav.side .sep{height:1px;background:#323c55;margin:10px 4px}
+  nav.side .ph{margin-left:auto;font-size:11px;color:#8d96a8}
+  main{padding:24px 28px;max-width:1280px;width:100%}
+  h1{font-size:24px;margin:0 0 4px} .sub{color:var(--muted);margin:0 0 20px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .card h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card h2 a{font-size:13px;font-weight:500;color:var(--brand)}
+  /* Contadores */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi .n{font-size:32px;font-weight:700;line-height:1.1}
+  .kpi .l{color:var(--muted);font-size:13px}
+  .kpi .bar{height:8px;background:#e9ecf2;border-radius:99px;margin-top:8px;overflow:hidden}
+  .kpi .bar i{display:block;height:100%;background:var(--ok)}
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  select,input,textarea{font:inherit;color:inherit;border:1px solid #c5ccd8;border-radius:8px;padding:9px 11px;background:#fff;width:100%}
+  select{width:auto}
+  /* Gráfico mensal */
+  .chart{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:220px;padding-top:8px;border-bottom:1px solid var(--line)}
+  .col{display:flex;flex-direction:column-reverse;height:100%;justify-content:flex-start;cursor:default}
+  .col span{display:block;border-radius:3px 3px 0 0;margin-top:1px}
+  .months{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+  .months b{display:block;color:var(--text);font-size:13px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .pattern-res{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 3px,transparent 3px 6px)}
+  .pattern-cur{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.45) 0 3px,transparent 3px 6px)}
+  /* Lista lateral */
+  .fb{border-top:1px solid var(--line);padding:10px 0}
+  .fb:first-of-type{border-top:0;padding-top:0}
+  .meta{font-size:12px;color:var(--muted)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;border:1px solid}
+  .b-elogio{color:var(--ok);border-color:#9fd1b6;background:#eef8f2}
+  .b-melhoria{color:var(--warn);border-color:#e6c48c;background:#fdf5e7}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+  .chk:first-of-type{border-top:0}
+  .chk input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--ok)}
+  .chk.done .t{text-decoration:line-through;color:var(--muted)}
+  /* Formulário */
+  form .row{display:grid;grid-template-columns:180px 1fr;gap:14px}
+  .field{margin-bottom:14px}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
+  .opt{font-weight:400;color:var(--muted);font-size:12px}
+  .req{color:#b3261e}
+  textarea{min-height:76px;resize:vertical}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #c5ccd8;border-radius:8px;padding:6px;background:#fff}
+  .tags input{border:0;flex:1;min-width:140px;padding:5px}
+  .tag{background:var(--brand-weak);color:#1d3f9e;border-radius:6px;padding:4px 6px 4px 9px;font-size:13px;display:inline-flex;gap:4px;align-items:center}
+  .tag button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;color:#1d3f9e;padding:0 3px}
+  .sugs{margin-top:6px;font-size:13px;color:var(--muted)}
+  .sugs button{font:inherit;font-size:12px;border:1px dashed #9aa6bd;background:#fff;border-radius:6px;padding:3px 8px;margin:2px;cursor:pointer}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:6px}
+  .btn{font:inherit;font-weight:600;border-radius:8px;padding:10px 18px;border:1px solid transparent;cursor:pointer;min-height:44px}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ghost{background:#fff;border-color:#c5ccd8}
+  .hint{font-size:12px;color:var(--muted)}
+  .err{color:#b3261e;font-size:13px;margin-top:4px;display:none}
+  .invalid input{border-color:#b3261e}
+  .invalid .err{display:block}
+  .toast{background:#eef8f2;border:1px solid #9fd1b6;color:#14532d;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:none}
+  /* PDI */
+  .pdi-block{margin-bottom:18px}
+  .pdi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .range{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .goal{font-size:18px;font-weight:600;margin:2px 0 10px}
+  .prog{min-width:160px;text-align:right;font-size:13px;color:var(--muted)}
+  .prog .bar{height:8px;background:#e9ecf2;border-radius:99px;overflow:hidden;margin-top:4px}
+  .prog .bar i{display:block;height:100%;background:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
+  td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:middle}
+  .st{font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .st-fazer{background:#eef0f4;color:#3b4456}
+  .st-andamento{background:#e8eefc;color:#1d3f9e}
+  .st-feita{background:#eef8f2;color:var(--ok)}
+  .comp{font-size:13px;background:#f3f0fa;color:#5b2f8f;border-radius:6px;padding:2px 8px}
+  .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  .view{display:none} .view.on{display:block}
+  @media (max-width:1050px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr}
+    nav.side{flex-direction:row;overflow-x:auto;padding:8px;gap:2px;position:sticky;top:0;z-index:5}
+    .logo,.sep,nav.side .ph{display:none}
+    .new{margin:0;white-space:nowrap;padding:9px 12px}
+    nav.side a.item{white-space:nowrap}
+    main{padding:16px}
+    form .row{grid-template-columns:1fr}
+    .chart{height:160px;gap:3px}.months{gap:3px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+<div class="demo" role="note">Protótipo A · Dados de exemplo (fictícios). Nada aqui é salvo.</div>
+<div class="app">
+  <nav class="side" aria-label="Seções">
+    <div class="logo">Portfólio de Carreira<small>Protótipo A · Clássico</small></div>
+    <a class="new" href="#entrega">+ Nova Entrega</a>
+    <a class="item" href="#painel" data-v="painel">Painel</a>
+    <a class="item" href="#entregas" data-v="entregas">Entregas</a>
+    <a class="item" href="#resultados" data-v="resultados">Resultados <span class="ph">em breve</span></a>
+    <a class="item" href="#feedbacks" data-v="feedbacks">Feedbacks <span class="ph">em breve</span></a>
+    <a class="item" href="#cursos" data-v="cursos">Cursos <span class="ph">em breve</span></a>
+    <a class="item" href="#competencias" data-v="competencias">Competências <span class="ph">em breve</span></a>
+    <a class="item" href="#avaliacoes" data-v="avaliacoes">Avaliações <span class="ph">em breve</span></a>
+    <a class="item" href="#pdi" data-v="pdi">PDI</a>
+    <div class="sep"></div>
+    <a class="item" href="#lixeira" data-v="lixeira">Lixeira <span class="ph">em breve</span></a>
+  </nav>
+
+  <main id="main">
+    <!-- PAINEL -->
+    <section class="view" id="v-painel" aria-labelledby="t-painel">
+      <div class="head">
+        <div><h1 id="t-painel">Painel</h1><p class="sub">Sua carreira em um só lugar.</p></div>
+        <label style="font-weight:400">Ano
+          <select id="year" aria-label="Ano do resumo">
+            <option>2026</option><option>2025</option>
+          </select>
+        </label>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><div class="n" id="k-ent">0</div><div class="l">Entregas registradas em <span class="y">2026</span></div></div>
+        <div class="card kpi"><div class="n" id="k-pdi">0%</div><div class="l">Progresso do PDI</div><div class="bar" aria-hidden="true"><i id="k-pdi-bar"></i></div></div>
+        <div class="card kpi"><div class="n" id="k-fb">0</div><div class="l">Feedbacks em <span class="y">2026</span></div></div>
+        <div class="card kpi"><div class="n" id="k-cur">0</div><div class="l">Cursos concluídos em <span class="y">2026</span></div></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2><span>Resumo por mês · <span class="y">2026</span></span></h2>
+          <div class="chart" id="chart" role="img" aria-label="Gráfico de barras com o total de cada mês"></div>
+          <div class="months" id="months"></div>
+          <div class="legend">
+            <span><i style="background:var(--c-ent)"></i>Entregas</span>
+            <span><i class="pattern-res" style="background-color:var(--c-res)"></i>Resultados</span>
+            <span><i style="background:var(--c-fb)"></i>Feedbacks</span>
+            <span><i class="pattern-cur" style="background-color:var(--c-cur)"></i>Cursos concluídos</span>
+          </div>
+          <p class="hint">Passe o mouse ou o foco em um mês para ver os números. O número em negrito é o total do mês.</p>
+        </div>
+        <aside class="stack" aria-label="Lateral do Painel">
+          <div class="card"><h2>Feedbacks recentes <a href="#feedbacks">Ver todos</a></h2><div id="fb-list"></div></div>
+          <div class="card"><h2>Ações do PDI <a href="#pdi">Abrir PDI</a></h2><div id="chk-list"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- NOVA ENTREGA -->
+    <section class="view" id="v-entrega" aria-labelledby="t-ent">
+      <h1 id="t-ent">Nova Entrega</h1>
+      <p class="sub">Só data e título são obrigatórios. O resto você completa quando quiser.</p>
+      <div class="toast" id="toast" role="status"></div>
+      <form class="card" id="f-ent" novalidate style="max-width:820px">
+        <div class="row">
+          <div class="field" id="g-date"><label for="e-date">Data <span class="req" aria-hidden="true">*</span></label><input id="e-date" type="date" required><div class="err">Informe a data.</div></div>
+          <div class="field" id="g-title"><label for="e-title">Título <span class="req" aria-hidden="true">*</span></label><input id="e-title" required placeholder="Ex.: História de exportação de relatório"><div class="err">Informe o título.</div></div>
+        </div>
+        <div class="field"><label for="e-what">O que foi feito <span class="opt">(opcional)</span></label><textarea id="e-what" placeholder="Ex.: Criei a tela X, ajustei Y e Z."></textarea></div>
+        <div class="field"><label for="e-value">Valor entregue <span class="opt">(opcional)</span></label><textarea id="e-value" placeholder="Ex.: O time financeiro deixou de montar o relatório à mão."></textarea></div>
+        <div class="field"><label for="e-tag">Ferramentas e linguagens <span class="opt">(opcional · Enter ou vírgula para adicionar)</span></label>
+          <div class="tags" id="tags"><input id="e-tag" placeholder="Ex.: Python"></div>
+          <div class="sugs">Usadas recentemente: <span id="sugs"></span></div>
+        </div>
+        <div class="row" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="e-chal">Desafios <span class="opt">(opcional)</span></label><textarea id="e-chal"></textarea></div>
+          <div class="field"><label for="e-sol">Como resolveu <span class="opt">(opcional)</span></label><textarea id="e-sol"></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="submit">Salvar Entrega</button>
+          <a class="btn ghost" href="#painel" style="text-decoration:none">Cancelar</a>
+          <span class="hint">Atalho: Ctrl+Enter salva</span>
+        </div>
+      </form>
+    </section>
+
+    <!-- PDI -->
+    <section class="view" id="v-pdi" aria-labelledby="t-pdi">
+      <div class="head"><div><h1 id="t-pdi">PDI</h1><p class="sub">Plano ativo: dez/2026 a dez/2028 · <span id="pdi-total"></span></p></div>
+      <button class="btn ghost" type="button" onclick="alert('Protótipo: aqui abriria o formulário de Ação do PDI.')">+ Nova Ação do PDI</button></div>
+      <div id="pdi-blocks"></div>
+    </section>
+
+    <!-- PLACEHOLDER -->
+    <section class="view" id="v-ph"><div class="card empty"><h1 id="ph-title">Seção</h1><p>Tela fora deste protótipo. Aqui ficaria a lista com busca e o botão de registrar.</p><a href="#painel">Voltar ao Painel</a></div></section>
+  </main>
+</div>
+
+<script>
+/* ===== Dados de exemplo (fictícios) ===== */
+const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const DATA={
+  2026:{ent:[3,4,2,5,6,3,4,5,7,4,6,2],res:[1,0,1,2,1,0,1,2,2,1,1,0],fb:[1,1,0,2,1,1,0,1,2,1,1,1],cur:[0,1,0,0,1,0,0,1,0,1,0,0]},
+  2025:{ent:[2,3,3,4,2,5,3,4,4,5,3,2],res:[0,1,0,1,1,1,0,1,1,2,0,1],fb:[0,1,1,0,1,1,1,0,1,2,1,1],cur:[0,0,1,0,0,1,0,0,0,1,0,1]}
+};
+const FEEDBACKS=[
+  {d:"02/12/2026",de:"Gestor",ctx:"1:1",tipo:"melhoria",txt:"Preciso melhorar a comunicação ao explicar decisões técnicas.",comp:"Comunicação"},
+  {d:"18/11/2026",de:"Par",ctx:"Informal",tipo:"elogio",txt:"As revisões de código ajudam muito o time.",comp:"Revisão de código"},
+  {d:"05/11/2026",de:"Cliente",ctx:"Informal",tipo:"elogio",txt:"A nova tela de relatórios economizou horas por semana.",comp:"Foco no cliente"},
+  {d:"21/10/2026",de:"Gestor",ctx:"Avaliação",tipo:"melhoria",txt:"Avisar antes quando um prazo estiver em risco.",comp:"Planejamento"}
+];
+const PDI=[
+  {k:"curto",nome:"Curto prazo",faixa:"até 6 meses",obj:"Melhorar a comunicação em reuniões",acoes:[
+    {t:"Apresentar 1 demo por mês para o time",p:"31/01/2027",s:"andamento",c:"Comunicação"},
+    {t:"Fazer um curso de oratória",p:"28/02/2027",s:"fazer",c:"Comunicação"},
+    {t:"Pedir feedback depois de cada apresentação",p:"31/03/2027",s:"feita",c:"Comunicação"}]},
+  {k:"medio",nome:"Médio prazo",faixa:"6 a 18 meses",obj:"Chegar a Sênior",acoes:[
+    {t:"Concluir a certificação AWS Solutions Architect",p:"30/06/2027",s:"andamento",c:"AWS"},
+    {t:"Liderar tecnicamente um projeto",p:"30/09/2027",s:"fazer",c:"Liderança técnica"},
+    {t:"Escrever 2 documentos de arquitetura",p:"31/05/2027",s:"feita",c:"Arquitetura de software"}]},
+  {k:"longo",nome:"Longo prazo",faixa:"mais de 18 meses",obj:"Liderar um time",acoes:[
+    {t:"Mentorar uma pessoa júnior",p:"31/12/2027",s:"fazer",c:"Liderança"},
+    {t:"Fazer um curso de gestão de pessoas",p:"30/06/2028",s:"fazer",c:"Gestão de pessoas"}]}
+];
+const SUGS=["Python","React","SQL","Docker","AWS","TypeScript"];
+const ST={fazer:"A fazer",andamento:"Em andamento",feita:"Feita"};
+
+/* ===== Navegação ===== */
+const PH={entregas:"Entregas",resultados:"Resultados",feedbacks:"Feedbacks",cursos:"Cursos",competencias:"Competências",avaliacoes:"Avaliações",lixeira:"Lixeira"};
+function route(){
+  const h=(location.hash||"#painel").slice(1);
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  const v=document.getElementById("v-"+h);
+  if(v){v.classList.add("on")}else{document.getElementById("v-ph").classList.add("on");document.getElementById("ph-title").textContent=PH[h]||"Seção"}
+  document.querySelectorAll("nav.side a.item").forEach(a=>a.dataset.v===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(h==="entrega"){document.getElementById("e-title").focus()}
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ===== Painel ===== */
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function allActions(){return PDI.flatMap(b=>b.acoes)}
+function pct(list){return list.length?Math.round(100*list.filter(a=>a.s==="feita").length/list.length):0}
+function renderPainel(){
+  const y=document.getElementById("year").value, d=DATA[y];
+  document.querySelectorAll(".y").forEach(e=>e.textContent=y);
+  document.getElementById("k-ent").textContent=sum(d.ent);
+  document.getElementById("k-fb").textContent=sum(d.fb);
+  document.getElementById("k-cur").textContent=sum(d.cur);
+  const p=pct(allActions());
+  document.getElementById("k-pdi").textContent=p+"%";
+  document.getElementById("k-pdi-bar").style.width=p+"%";
+  const max=Math.max(...MESES.map((_,i)=>d.ent[i]+d.res[i]+d.fb[i]+d.cur[i]));
+  document.getElementById("chart").innerHTML=MESES.map((m,i)=>{
+    const seg=(v,c,cls)=>v?`<span class="${cls||""}" style="height:${v/max*100}%;background-color:${c}"></span>`:"";
+    return `<div class="col" tabindex="0" title="${m}: ${d.ent[i]} entregas, ${d.res[i]} resultados, ${d.fb[i]} feedbacks, ${d.cur[i]} cursos concluídos" aria-label="${m}: ${d.ent[i]} entregas, ${d.res[i]} resultados, ${d.fb[i]} feedbacks, ${d.cur[i]} cursos concluídos">${seg(d.ent[i],"var(--c-ent)")}${seg(d.res[i],"var(--c-res)","pattern-res")}${seg(d.fb[i],"var(--c-fb)")}${seg(d.cur[i],"var(--c-cur)","pattern-cur")}</div>`}).join("");
+  document.getElementById("months").innerHTML=MESES.map((m,i)=>`<div><b>${d.ent[i]+d.res[i]+d.fb[i]+d.cur[i]}</b>${m}</div>`).join("");
+  document.getElementById("fb-list").innerHTML=FEEDBACKS.map(f=>`<div class="fb"><div class="meta">${f.d} · ${f.de} · ${f.ctx}</div>
+    <span class="badge ${f.tipo==="elogio"?"b-elogio":"b-melhoria"}">${f.tipo==="elogio"?"✓ Elogio":"↗ Ponto de melhoria"}</span>
+    <div style="margin-top:4px">${f.txt}</div><div class="meta">Competência: ${f.comp}</div></div>`).join("");
+  document.getElementById("chk-list").innerHTML=PDI.map((b,bi)=>b.acoes.map((a,ai)=>a).map((a,ai)=>`
+    <label class="chk ${a.s==="feita"?"done":""}" style="font-weight:400"><input type="checkbox" data-b="${bi}" data-a="${ai}" ${a.s==="feita"?"checked":""}>
+    <span><span class="t">${a.t}</span><br><span class="meta">${b.nome} · prazo ${a.p}</span></span></label>`).join("")).join("");
+}
+document.getElementById("year").addEventListener("change",renderPainel);
+document.addEventListener("change",e=>{
+  if(e.target.matches("input[data-b]")){const a=PDI[e.target.dataset.b].acoes[e.target.dataset.a];a.s=e.target.checked?"feita":"fazer";renderPainel();renderPDI()}
+});
+
+/* ===== PDI ===== */
+function renderPDI(){
+  document.getElementById("pdi-total").textContent=pct(allActions())+"% concluído";
+  document.getElementById("pdi-blocks").innerHTML=PDI.map((b,bi)=>{const p=pct(b.acoes);return `
+  <div class="card pdi-block"><div class="pdi-head"><div><div class="range">${b.nome} · ${b.faixa}</div><div class="goal">Objetivo: ${b.obj}</div></div>
+  <div class="prog">${b.acoes.filter(a=>a.s==="feita").length} de ${b.acoes.length} ações feitas · ${p}%<div class="bar"><i style="width:${p}%"></i></div></div></div>
+  <table><thead><tr><th scope="col">Ação do PDI</th><th scope="col">Prazo</th><th scope="col">Situação</th><th scope="col">Competência ligada</th></tr></thead><tbody>
+  ${b.acoes.map((a,ai)=>`<tr><td>${a.t}</td><td>${a.p}</td><td>
+    <select aria-label="Situação de ${a.t}" data-sb="${bi}" data-sa="${ai}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${a.s===k?"selected":""}>${v}</option>`).join("")}</select></td>
+    <td><span class="comp">${a.c}</span></td></tr>`).join("")}</tbody></table></div>`}).join("");
+}
+document.addEventListener("change",e=>{
+  if(e.target.matches("select[data-sb]")){PDI[e.target.dataset.sb].acoes[e.target.dataset.sa].s=e.target.value;renderPDI();renderPainel()}
+});
+
+/* ===== Formulário de Entrega ===== */
+const tags=[];const tagBox=document.getElementById("tags"),tagIn=document.getElementById("e-tag");
+function renderTags(){
+  tagBox.querySelectorAll(".tag").forEach(t=>t.remove());
+  tags.forEach((t,i)=>{const s=document.createElement("span");s.className="tag";s.innerHTML=`${t}<button type="button" aria-label="Remover ${t}">×</button>`;s.querySelector("button").onclick=()=>{tags.splice(i,1);renderTags()};tagBox.insertBefore(s,tagIn)});
+  document.getElementById("sugs").innerHTML=SUGS.filter(s=>!tags.includes(s)).map(s=>`<button type="button" data-s="${s}">+ ${s}</button>`).join("");
+}
+function addTag(v){v=v.trim().replace(/,$/,"");if(v&&!tags.includes(v))tags.push(v);tagIn.value="";renderTags()}
+tagIn.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addTag(tagIn.value)}else if(e.key==="Backspace"&&!tagIn.value&&tags.length){tags.pop();renderTags()}});
+document.getElementById("sugs").addEventListener("click",e=>{if(e.target.dataset.s)addTag(e.target.dataset.s)});
+const f=document.getElementById("f-ent");
+f.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.ctrlKey){e.preventDefault();f.requestSubmit()}});
+f.addEventListener("submit",e=>{
+  e.preventDefault();let ok=true;
+  [["e-date","g-date"],["e-title","g-title"]].forEach(([i,g])=>{const bad=!document.getElementById(i).value.trim();document.getElementById(g).classList.toggle("invalid",bad);if(bad&&ok){document.getElementById(i).focus();ok=false}});
+  if(!ok)return;
+  const t=document.getElementById("toast");t.style.display="block";t.textContent=`Entrega “${document.getElementById("e-title").value}” salva (simulação). `;
+  const m=new Date(document.getElementById("e-date").value+"T12:00").getMonth(), y=new Date(document.getElementById("e-date").value+"T12:00").getFullYear();
+  if(DATA[y])DATA[y].ent[m]++;renderPainel();
+  f.reset();tags.length=0;renderTags();document.getElementById("e-date").valueAsDate=new Date();document.getElementById("e-title").focus();
+});
+
+/* ===== Início ===== */
+document.getElementById("e-date").valueAsDate=new Date(2026,11,9);
+renderTags();renderPainel();renderPDI();route();
+</script>
+</body>
+</html>
