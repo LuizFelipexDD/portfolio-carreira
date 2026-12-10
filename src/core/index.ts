@@ -5,6 +5,7 @@ import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
 import { createFeedbacks } from "./feedback.ts";
 import { createOutcomes } from "./outcome.ts";
+import { createPanel, type MonthSummary, type RecentFeedback } from "./panel.ts";
 import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
@@ -28,6 +29,13 @@ export {
   type FeedbackType,
 } from "./feedback.ts";
 export { type LinkedDelivery, OUTCOME_MESSAGES, type Outcome } from "./outcome.ts";
+export {
+  type MonthItem,
+  type MonthItemKind,
+  type MonthSummary,
+  RECENT_FEEDBACKS_LIMIT,
+  type RecentFeedback,
+} from "./panel.ts";
 export {
   PDI_MESSAGES,
   PDI_STATUSES,
@@ -65,6 +73,10 @@ export type Delivery = {
 export type Dashboard = {
   counters: { deliveries: number; feedbacks: number; coursesCompleted: number };
   pdi: PdiSummary;
+  /** Ticket 403: os 12 meses do ano escolhido, de janeiro a dezembro, sem a Lixeira. */
+  months: MonthSummary[];
+  /** Ticket 403: os 5 Feedbacks mais recentes, sem filtro de ano. */
+  recentFeedbacks: RecentFeedback[];
 };
 
 export type ListOptions = { year?: number };
@@ -210,6 +222,8 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   const courses = createCourses(db);
   /** Resultados ligados a Entregas (ticket 203), na mesma base mais a ligação. */
   const outcomes = createOutcomes(db);
+  /** Conta do Painel mês a mês e Feedbacks recentes (ticket 403). */
+  const panel = createPanel(db);
 
   return {
     deliveries,
@@ -231,6 +245,8 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
           coursesCompleted: courses.countCompleted(),
         },
         pdi: pdi.summary(),
+        months: panel.months(year),
+        recentFeedbacks: panel.recentFeedbacks(),
       };
     },
 
