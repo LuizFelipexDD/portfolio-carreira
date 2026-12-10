@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { flatBlock, withGoal } from "../testing/pdi-compat.ts";
 import { buildApp } from "./app.ts";
 
 const PORT = 3211;
@@ -29,8 +30,11 @@ afterEach(async () => {
   rmSync(join(dataDir, ".."), { recursive: true, force: true });
 });
 
-function call(method: Method, url: string, payload?: unknown, headers: Record<string, string> = {}) {
+async function call(method: Method, url: string, payload?: unknown, headers: Record<string, string> = {}) {
   const write = method !== "GET";
+  // 302: a Ação nasce num Objetivo; o term do 102 vira o goalId de um Objetivo daquele prazo.
+  if (method === "POST" && url === "/api/pdi/actions" && payload)
+    payload = await withGoal((o) => app.inject(o), { host: HOST, origin: ORIGIN }, payload as Record<string, unknown>);
   return app.inject({
     method,
     url,
@@ -45,7 +49,9 @@ const dayIn = (offsetDays: number) =>
 async function pdi() {
   const res = await call("GET", "/api/pdi");
   expect(res.statusCode).toBe(200);
-  return res.json() as {
+  // 302: o bloco traz goals; flatBlock devolve a visão do 102 (goal e actions).
+  const body = res.json() as { blocks: Parameters<typeof flatBlock>[0][] };
+  return { blocks: body.blocks.map(flatBlock) } as unknown as {
     blocks: { term: string; goal: string | null; progress: number | null; actions: Record<string, unknown>[] }[];
   };
 }
@@ -67,9 +73,10 @@ describe("102 · HTTP", () => {
     });
   });
 
-  it("Critério 2 · PUT /api/pdi/goals/:term salva o objetivo, que continua lá depois de reiniciar o servidor", async () => {
-    const res = await call("PUT", "/api/pdi/goals/medium", { goal: "Chegar a Sênior" });
-    expect(res.statusCode).toBe(200);
+  // 302: a rota PUT /api/pdi/goals/:term saiu; o Objetivo nasce com POST /api/pdi/goals.
+  it("Critério 2 · POST /api/pdi/goals salva o objetivo, que continua lá depois de reiniciar o servidor", async () => {
+    const res = await call("POST", "/api/pdi/goals", { term: "medium", text: "Chegar a Sênior" });
+    expect(res.statusCode).toBe(201);
 
     await app.close();
     app = await start();
@@ -77,8 +84,8 @@ describe("102 · HTTP", () => {
     expect(await blockOf("medium")).toMatchObject({ goal: "Chegar a Sênior" });
   });
 
-  it("PUT /api/pdi/goals com um bloco que não existe não grava nada", async () => {
-    const res = await call("PUT", "/api/pdi/goals/xl", { goal: "Nada" });
+  it("POST /api/pdi/goals com um bloco que não existe não grava nada", async () => {
+    const res = await call("POST", "/api/pdi/goals", { term: "xl", text: "Nada" }); // 302: rota nova
 
     expect([400, 404]).toContain(res.statusCode);
     expect((await pdi()).blocks.map((b) => b.goal)).toEqual([null, null, null]);

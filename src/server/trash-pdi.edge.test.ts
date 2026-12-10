@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { flatBlock, withGoal } from "../testing/pdi-compat.ts";
 import { createV1Database, inspect, V1_DELIVERIES } from "../testing/v1-database.ts";
 import { buildApp } from "./app.ts";
 
@@ -41,11 +42,15 @@ async function stop(app: App) {
   await app.close();
 }
 
-const send = (app: App, method: "POST" | "DELETE", url: string, payload: unknown = {}) =>
-  app.inject({ method, url, headers, payload: JSON.stringify(payload) });
+const send = async (app: App, method: "POST" | "DELETE", url: string, payload: unknown = {}) => {
+  // 302: a Ação nasce num Objetivo; o term vira o goalId de um Objetivo daquele prazo.
+  if (method === "POST" && url === "/api/pdi/actions")
+    payload = await withGoal((o) => app.inject(o), headers, payload as Record<string, unknown>);
+  return app.inject({ method, url, headers, payload: JSON.stringify(payload) });
+};
 const getJson = async (app: App, url: string) => (await app.inject({ method: "GET", url, headers })).json();
 const shortBlock = async (app: App) =>
-  (await getJson(app, "/api/pdi")).blocks.find((b: { term: string }) => b.term === "short");
+  flatBlock((await getJson(app, "/api/pdi")).blocks.find((b: { term: string }) => b.term === "short")); // 302
 
 /** Muda deleted_at direto no arquivo, com o servidor desligado: simula um item apagado há muitos dias. */
 function setDeletedAt(table: string, id: number, iso: string) {
@@ -124,7 +129,7 @@ describe("Partida que atualiza o banco (sugestão 2 do Reviewer no 102)", () => 
     expect(inCopy.deliveries.map((d) => (d as { id: number }).id)).toEqual([1, 2, 3, 4]);
     // No banco migrado ela saiu; a de 19 dias (id 3) continua na Lixeira.
     const after = inspect(file);
-    expect(after.userVersion).toBe(5); // 203: versão mais nova
+    expect(after.userVersion).toBe(6); // 302: versão mais nova
     expect(after.deliveries).toEqual(V1_DELIVERIES);
   });
 });

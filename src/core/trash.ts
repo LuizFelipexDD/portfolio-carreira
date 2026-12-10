@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
-import type { PdiTerm } from "./pdi.ts";
+import { ConflictError } from "./errors.ts";
+import { PDI_MESSAGES, type PdiTerm } from "./pdi.ts";
 
 /** Dias que um item fica na Lixeira antes de sair de vez (docs/PROJECT.md, ticket 101). */
 export const TRASH_RETENTION_DAYS = 30;
@@ -10,10 +11,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Tipos que podem ir para a Lixeira. Cada tipo novo entra com uma linha.
  * A tabela precisa ter id, updated_at e deleted_at. Os nomes vêm só daqui, nunca de fora.
  * title: coluna que vira o título do item na Lixeira (no Feedback, o que foi dito; ticket 201, R4).
- * term: coluna do bloco do PDI, para o rótulo "Ação do PDI · Curto prazo" (NULL nos tipos sem bloco).
+ * term: coluna do prazo do PDI, para o rótulo "Ação do PDI · Curto prazo" (NULL nos tipos sem prazo).
+ * A Ação levada junto com o Objetivo (mesmo deleted_at) fica escondida dentro dele (ticket 302, regra 6).
  */
 const TRASHABLE = [
   { kind: "delivery", table: "delivery", title: "title", term: "NULL" },
+  { kind: "pdi_goal", table: "pdi_goal", title: "text", term: "term" },
   { kind: "pdi_action", table: "pdi_action", title: "title", term: "term" },
   { kind: "feedback", table: "feedback", title: "said", term: "NULL" },
   { kind: "course", table: "course", title: "name", term: "NULL" },
@@ -22,17 +25,22 @@ const TRASHABLE = [
 
 export type TrashKind = (typeof TRASHABLE)[number]["kind"];
 
-/** term só vem na Ação do PDI. */
+/** term só vem no Objetivo e na Ação do PDI. */
 export type TrashItem = { kind: TrashKind; id: number; title: string; deletedAt: string; term?: PdiTerm };
 
 type TrashRow = { kind: TrashKind; id: number; title: string; deleted_at: string; term: PdiTerm | null };
+
+/** A Ação (pdi_action) cujo Objetivo está na Lixeira. */
+const GOAL_IN_TRASH = "SELECT 1 FROM pdi_goal g WHERE g.id = pdi_action.goal_id AND g.deleted_at IS NOT NULL";
 
 /** Lixeira genérica (ADR 0002): listar, restaurar e apagar de vez. Só purge usa DELETE. */
 export function createTrash(db: Database.Database) {
   const listAll = db.prepare<[], TrashRow>(
     `${TRASHABLE.map(
       ({ kind, table, title, term }) =>
-        `SELECT '${kind}' AS kind, id, ${title} AS title, deleted_at, ${term} AS term FROM ${table} WHERE deleted_at IS NOT NULL`,
+        `SELECT '${kind}' AS kind, id, ${title} AS title, deleted_at, ${term} AS term FROM ${table} WHERE deleted_at IS NOT NULL${
+          kind === "pdi_action" ? ` AND NOT EXISTS (${GOAL_IN_TRASH} AND g.deleted_at = pdi_action.deleted_at)` : ""
+        }`,
     ).join(" UNION ALL ")} ORDER BY deleted_at DESC, id DESC`,
   );
 
@@ -44,6 +52,23 @@ export function createTrash(db: Database.Database) {
       ),
     ]),
   );
+
+  const actionGoalInTrash = db.prepare<[number], { found: number }>(
+    `SELECT 1 AS found FROM pdi_action WHERE id = ? AND deleted_at IS NOT NULL AND EXISTS (${GOAL_IN_TRASH})`,
+  );
+  const goalDeletedAt = db.prepare<[number], { deleted_at: string }>(
+    "SELECT deleted_at FROM pdi_goal WHERE id = ? AND deleted_at IS NOT NULL",
+  );
+  const restoreGoalActions = db.prepare<[string, number, string]>(
+    "UPDATE pdi_action SET deleted_at = NULL, updated_at = ? WHERE goal_id = ? AND deleted_at = ?",
+  );
+  // Regra 5: o Objetivo volta com as Ações que foram para a Lixeira junto com ele (mesmo deleted_at).
+  const restoreGoal = db.transaction((id: number, now: string): boolean => {
+    const goal = goalDeletedAt.get(id);
+    if (!goal) return false;
+    restoreGoalActions.run(now, id, goal.deleted_at);
+    return (restoreBy.get("pdi_goal")?.run(now, id).changes ?? 0) > 0;
+  });
 
   const purgeAll = TRASHABLE.map(({ table }) =>
     db.prepare<[string]>(`DELETE FROM ${table} WHERE deleted_at IS NOT NULL AND deleted_at <= ?`),
@@ -64,11 +89,17 @@ export function createTrash(db: Database.Database) {
       }));
     },
 
-    /** Tira o item da Lixeira. Só limpa deleted_at (e updated_at). false se o item não está lá. */
+    /**
+     * Tira o item da Lixeira. Só limpa deleted_at (e updated_at). false se o item não está lá.
+     * O Objetivo do PDI volta com as Ações levadas junto; a Ação cujo Objetivo está na Lixeira lança ConflictError.
+     */
     restore(kind: string, id: number): boolean {
       const statement = restoreBy.get(kind);
       if (!statement) return false;
-      return statement.run(new Date().toISOString(), id).changes > 0;
+      const now = new Date().toISOString();
+      if (kind === "pdi_goal") return restoreGoal(id, now);
+      if (kind === "pdi_action" && actionGoalInTrash.get(id)) throw new ConflictError(PDI_MESSAGES.actionGoalInTrash);
+      return statement.run(now, id).changes > 0;
     },
 
     /** Apaga de vez o que está na Lixeira há TRASH_RETENTION_DAYS dias ou mais. Devolve quantos saíram. */

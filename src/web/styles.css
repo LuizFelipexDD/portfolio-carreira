@@ -714,6 +714,108 @@ input {
   padding: var(--sp-8) var(--sp-18);
   min-height: var(--hit-md);
 }
+
+/* Ticket 302 · Vários Objetivos por prazo (protótipo M3): resumo do prazo, cartão do Objetivo e etiqueta da Ação. */
+.pdi-sum {
+  border-bottom: var(--bw) solid var(--line);
+  padding-bottom: var(--sp-12);
+  margin-bottom: var(--sp-12);
+}
+.pdi-sum .pdi-bar {
+  margin-bottom: 0;
+}
+.pdi-empty {
+  border: var(--sp-2) dashed var(--line-hover);
+  border-radius: var(--r-card-sm);
+  padding: var(--sp-18);
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 var(--sp-10);
+}
+.pdi-goal-card {
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-card-sm);
+  background: var(--bg);
+  margin-bottom: var(--sp-12);
+  min-width: 0;
+}
+.pdi-goal-head {
+  display: flex;
+  gap: var(--sp-8);
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: var(--sp-12) var(--sp-12) var(--sp-8);
+}
+.pdi-goal-main {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.pdi-goal-card .pdi-goal {
+  font-size: var(--fs-18);
+  margin: 0;
+}
+.pdi-goal-count {
+  margin: var(--sp-2) 0 0;
+}
+.pdi-goal-tools {
+  margin-top: 0;
+}
+.pdi-goal-card > .pdi-bar {
+  margin: 0 var(--sp-12) var(--sp-10);
+}
+.pdi-goal-body {
+  padding: 0 var(--sp-12) var(--sp-12);
+}
+.pdi-goal-body .pdi-none {
+  margin: 0 0 var(--sp-8);
+}
+.pdi-add + .pdi-add {
+  margin-top: var(--sp-8);
+}
+.pdi-add[disabled] {
+  cursor: not-allowed;
+}
+.pdi-add[disabled]:hover {
+  background: transparent;
+  color: var(--muted);
+}
+.pdi-add-sm {
+  min-height: var(--hit-xs);
+  padding: var(--sp-6);
+}
+.pdi-hint {
+  margin: var(--sp-4) 0 0;
+}
+.pdi-chip {
+  display: inline-block;
+  max-width: 100%;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  background: var(--track);
+  color: var(--ink);
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-10);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.chk .pdi-chip {
+  margin-top: var(--sp-4);
+}
+.chk > span {
+  min-width: 0;
+}
+.pdi-act-form select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: var(--hit-md);
+  border: var(--bw) solid var(--field-line);
+  background: var(--white);
+  border-radius: var(--r-field);
+  padding: var(--field-pad);
+}
 @media (max-width: 1000px) {
   .pdi-lanes {
     grid-template-columns: minmax(0, 1fr);

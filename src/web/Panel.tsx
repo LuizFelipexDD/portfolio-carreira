@@ -203,6 +203,9 @@ function Todo({
                       {action.overdue && <span className="tipo t-late">Atrasada</span>} {TERMS[action.term].name} ·{" "}
                       {action.dueDate ? `até ${isoNumericDate(action.dueDate)}` : "sem prazo"}
                     </span>
+                    <span className="pdi-chip" title={action.goalText}>
+                      Objetivo: {action.goalText}
+                    </span>
                   </span>
                 </label>
               </li>

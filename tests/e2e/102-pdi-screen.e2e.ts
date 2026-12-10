@@ -3,6 +3,7 @@
 // Sem depender de ordem: cada teste usa títulos únicos; o do PDI vazio zera o PDI pela API antes.
 // Nomes visíveis vêm do protótipo C (docs/specs/tests/102.md).
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
+import { ensureGoal, postAction, resetPdi } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -16,7 +17,6 @@ const BLOCKS = {
   long: "Longo prazo · mais de 18 meses",
 } as const;
 type Term = keyof typeof BLOCKS;
-const TERM_WORD: Record<Term, string> = { short: "curto", medium: "médio", long: "longo" };
 
 const region = (page: Page, term: Term) => page.getByRole("region", { name: BLOCKS[term] });
 
@@ -33,26 +33,19 @@ async function openPdi(page: Page) {
 }
 
 async function apiCreate(request: APIRequestContext, baseURL: string, body: Record<string, unknown>) {
-  const res = await request.post("/api/pdi/actions", { data: body, headers: { origin: baseURL } });
+  const res = await postAction(request, baseURL, body as { term: string; title: string }); // 302: via Objetivo
   expect(res.status()).toBe(201);
   return (await res.json()) as { id: number };
 }
 
 async function apiResetPdi(request: APIRequestContext, baseURL: string) {
-  const res = await request.get("/api/pdi");
-  expect(res.status()).toBe(200);
-  const { blocks } = (await res.json()) as { blocks: { term: Term; actions: { id: number }[] }[] };
-  for (const b of blocks) {
-    for (const a of b.actions) {
-      const del = await request.delete(`/api/pdi/actions/${a.id}`, { data: {}, headers: { origin: baseURL } });
-      expect(del.ok()).toBe(true);
-    }
-    const put = await request.put(`/api/pdi/goals/${b.term}`, { data: { goal: "" }, headers: { origin: baseURL } });
-    expect(put.ok()).toBe(true);
-  }
+  await resetPdi(request, baseURL); // 302: apagar cada Objetivo leva as Ações junto
 }
 
 async function addAction(page: Page, term: Term, title: string, dueDate: string) {
+  // 302: a Ação nasce num Objetivo; o helper garante um no prazo pela API antes de abrir o formulário.
+  await ensureGoal(page.request, new URL(page.url()).origin, term);
+  await page.reload();
   await region(page, term).getByRole("button", { name: "+ Nova Ação do PDI" }).click();
   await page.getByLabel("Ação", { exact: true }).fill(title);
   await page.getByLabel("Prazo", { exact: true }).fill(dueDate);
@@ -71,8 +64,9 @@ test.describe("102 · Tela PDI", () => {
     for (const term of Object.keys(BLOCKS) as Term[]) {
       const r = region(page, term);
       await expect(r).toBeVisible();
-      await expect(r.getByRole("button", { name: "+ Escrever o objetivo" })).toBeVisible();
-      await expect(r.getByText("Nenhuma Ação ainda. O que você vai fazer para chegar lá?")).toBeVisible();
+      // 302: o convite agora é "+ Novo Objetivo" e o prazo vazio diz "Nenhum Objetivo ainda.".
+      await expect(r.getByRole("button", { name: "+ Novo Objetivo" })).toBeVisible();
+      await expect(r.getByText(/^Nenhum Objetivo ainda\./)).toBeVisible();
       await expect(r.getByRole("progressbar")).toHaveCount(0);
       await expect(r.getByText(/ações feitas/)).toHaveCount(0);
     }
@@ -85,11 +79,10 @@ test.describe("102 · Tela PDI", () => {
     await openPdi(page);
     const r = region(page, "medium");
 
-    const write = r.getByRole("button", { name: "+ Escrever o objetivo" });
-    const edit = r.getByRole("button", { name: `Editar objetivo do ${TERM_WORD.medium} prazo` });
-    await write.or(edit).first().click();
-    await page.getByLabel(`Objetivo do ${TERM_WORD.medium} prazo`).fill(goal);
-    await page.getByRole("button", { name: "Salvar objetivo" }).click();
+    // 302: "+ Novo Objetivo", campo "Objetivo" e "Adicionar Objetivo" (vários Objetivos por prazo).
+    await r.getByRole("button", { name: "+ Novo Objetivo" }).click();
+    await r.getByLabel("Objetivo", { exact: true }).fill(goal);
+    await page.getByRole("button", { name: "Adicionar Objetivo" }).click();
     await expect(r.getByText(goal)).toBeVisible();
 
     await page.reload();
@@ -112,8 +105,13 @@ test.describe("102 · Tela PDI", () => {
     await expect(c.getByRole("button", { name: "A fazer" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("Critério 4 · Sem título ou sem prazo vejo o aviso do campo e nada aparece no bloco", async ({ page }) => {
+  test("Critério 4 · Sem título ou sem prazo vejo o aviso do campo e nada aparece no bloco", async ({
+    page,
+    request,
+    baseURL,
+  }) => {
     const title = unique("Sem prazo");
+    await ensureGoal(request, baseURL ?? "", "long"); // 302: sem Objetivo o botão de Ação fica desativado
     await openPdi(page);
     const r = region(page, "long");
     const before = await r.getByRole("button", { name: /^Editar Ação / }).count();
@@ -145,16 +143,21 @@ test.describe("102 · Tela PDI", () => {
     await apiCreate(request, baseURL ?? "", { term: "long", title: todo, dueDate: dayIn(500) });
     await openPdi(page);
     const r = region(page, "long");
-    await expect(r.getByText("0 de 2 ações feitas (0%)")).toBeVisible();
+    await expect(r.getByText("0 de 2 ações feitas (0%)").first()) /* 302: o prazo e o Objetivo mostram a conta */
+      .toBeVisible();
 
     await page
       .getByRole("group", { name: `Situação de ${done}` })
       .getByRole("button", { name: "Feita" })
       .click();
 
-    await expect(r.getByText("1 de 2 ações feitas (50%)")).toBeVisible();
+    await expect(r.getByText("1 de 2 ações feitas (50%)").first()) /* 302: o prazo e o Objetivo mostram a conta */
+      .toBeVisible();
     await page.reload();
-    await expect(region(page, "long").getByText("1 de 2 ações feitas (50%)")).toBeVisible();
+    await expect(
+      region(page, "long").getByText("1 de 2 ações feitas (50%)").first(),
+    ) /* 302: o prazo e o Objetivo mostram a conta */
+      .toBeVisible();
   });
 
   test("Critério 6 · Quando edito, vejo o valor novo; quando apago e confirmo, a Ação some do bloco", async ({

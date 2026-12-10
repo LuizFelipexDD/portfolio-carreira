@@ -3,6 +3,7 @@
 // 2) o título do grupo de Cursos aparece "Em andamento" (sem maiúscula no "a"), como o usuário vê;
 // 3) o aviso de falha ao recarregar também fala dos números do topo.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -85,10 +86,11 @@ test.describe("203 · Reconferência 1 · Tester", () => {
     baseURL,
   }) => {
     const title = unique("Ação do aviso");
-    const res = await request.post("/api/pdi/actions", {
-      data: { term: "short", title, dueDate: today },
-      headers: { origin: baseURL ?? "" },
-    });
+    const res = await postAction(request, baseURL ?? "", {
+      term: "short",
+      title,
+      dueDate: today,
+    }) /* 302: via Objetivo */;
     expect(res.status()).toBe(201);
     await page.goto("/");
     await page.route("**/api/dashboard*", (route) =>

@@ -7,7 +7,13 @@ import Fastify, {
   type FastifyRequest,
   type FastifyServerOptions,
 } from "fastify";
-import { isValidationError, openPortfolioForServer, type Portfolio, parseYear } from "../core/index.ts";
+import {
+  isConflictError,
+  isValidationError,
+  openPortfolioForServer,
+  type Portfolio,
+  parseYear,
+} from "../core/index.ts";
 import { registerPdiRoutes } from "./pdi.ts";
 import { registerRecordRoutes } from "./records.ts";
 import { registerTrashRoutes } from "./trash.ts";
@@ -132,6 +138,7 @@ export async function buildApp({
 
   app.setErrorHandler((error, request, reply) => {
     if (isValidationError(error)) return reply.code(400).send({ code: error.code, fields: error.fields });
+    if (isConflictError(error)) return reply.code(409).send({ code: error.code, message: error.message });
     const status = (error as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) {
       return reply.code(status).send({ code: "bad_request", message: "Pedido inválido." });

@@ -43,3 +43,17 @@ export class MigrationBackupError extends Error {
     this.name = "MigrationBackupError";
   }
 }
+
+/** Pedido que choca com o estado atual (vira 409 na API). Ex.: restaurar a Ação cujo Objetivo está na Lixeira. */
+export class ConflictError extends Error {
+  readonly code = "conflict";
+
+  constructor(message: string) {
+    super(message);
+    this.name = "ConflictError";
+  }
+}
+
+export function isConflictError(error: unknown): error is ConflictError {
+  return error instanceof ConflictError;
+}

@@ -5,11 +5,12 @@ import { RECORD_KINDS } from "./recordKinds.ts";
 /** Nome de cada tipo na etiqueta: Entrega e Ação à mão; os tipos simples vêm de RECORD_KINDS. */
 const KIND_LABEL: Record<string, string> = {
   delivery: "Entrega",
+  pdi_goal: "Objetivo do PDI",
   pdi_action: "Ação do PDI",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, k.singular])),
 };
 /** Tipos de nome masculino (artigo "o"): "Apagado em" (o padrão é "Apagada em", de Entrega e Ação). */
-const MASCULINE = new Set(RECORD_KINDS.filter((k) => k.article === "o").map((k) => k.kind));
+const MASCULINE = new Set(["pdi_goal", ...RECORD_KINDS.filter((k) => k.article === "o").map((k) => k.kind)]);
 const TERM_LABEL: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
 
 /** "Entrega" ou "Ação do PDI · Curto prazo" (docs/design/SYSTEM.md). */

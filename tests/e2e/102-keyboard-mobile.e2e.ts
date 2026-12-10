@@ -3,6 +3,7 @@
 // Esc/Cancelar/clique fora fecham sem mudar nada; depois de uma ação o foco nunca fica no <body>;
 // depois de apagar a Ação, o foco vai para "+ Nova Ação do PDI" do mesmo bloco. Títulos únicos, sem ordem.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { ensureGoal, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -14,10 +15,7 @@ const MEDIUM = "Médio prazo · 6 a 18 meses";
 const LONG = "Longo prazo · mais de 18 meses";
 
 async function apiCreate(request: APIRequestContext, baseURL: string, term: string, title: string) {
-  const res = await request.post("/api/pdi/actions", {
-    data: { term, title, dueDate: dayIn(30) },
-    headers: { origin: baseURL },
-  });
+  const res = await postAction(request, baseURL, { term, title, dueDate: dayIn(30) }); // 302: via Objetivo
   expect(res.status()).toBe(201);
   return (await res.json()) as { id: number };
 }
@@ -45,19 +43,19 @@ async function noHorizontalScroll(page: Page) {
 }
 
 test.describe("102 · Teclado, foco e 390 px", () => {
+  // 302: o prazo tem vários Objetivos; "+ Novo Objetivo" abre o campo "Objetivo" e "Adicionar Objetivo" salva.
   test("Teclado · escrever o objetivo só com o teclado salva e o foco fica no botão do objetivo", async ({ page }) => {
     const goal = unique("Objetivo pelo teclado");
     await openPdi(page);
     const region = page.getByRole("region", { name: LONG });
-    const write = region.getByRole("button", { name: "+ Escrever o objetivo" });
-    const edit = region.getByRole("button", { name: "Editar objetivo do longo prazo" });
+    const edit = region.getByRole("button", { name: `Editar Objetivo ${goal}`, exact: true });
 
-    await write.or(edit).first().focus();
+    await region.getByRole("button", { name: "+ Novo Objetivo" }).focus();
     await page.keyboard.press("Enter");
-    const box = page.getByLabel("Objetivo do longo prazo");
+    const box = region.getByLabel("Objetivo", { exact: true });
     await expect(box).toBeFocused();
     await box.fill(goal);
-    const save = page.getByRole("button", { name: "Salvar objetivo" });
+    const save = page.getByRole("button", { name: "Adicionar Objetivo" });
     for (let i = 0; i < 3 && !(await save.evaluate((b) => b === document.activeElement)); i++) {
       await page.keyboard.press("Tab");
     }
@@ -68,8 +66,13 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await expect(edit).toBeFocused();
   });
 
-  test("Teclado · criar Ação e marcar Feita só com o teclado, sem o foco cair no body", async ({ page }) => {
+  test("Teclado · criar Ação e marcar Feita só com o teclado, sem o foco cair no body", async ({
+    page,
+    request,
+    baseURL,
+  }) => {
     const title = unique("Ação pelo teclado");
+    await ensureGoal(request, baseURL ?? "", "short"); // 302: sem Objetivo o botão de Ação fica desativado
     await openPdi(page);
     const region = page.getByRole("region", { name: SHORT });
 

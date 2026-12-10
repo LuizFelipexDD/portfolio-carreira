@@ -31,7 +31,7 @@ async function openDrawer(page: Page) {
 }
 
 test.describe("001 · Tela", () => {
-  test('Critério 1 · Dado o Painel aberto, quando clico "+ Registrar", escrevo um título e salvo com a data de hoje, então vejo o aviso e a Entrega na lista', async ({
+  test('Critério 1 · Dado o Painel aberto, quando clico "Novo registro", escrevo um título e salvo com a data de hoje, então vejo o aviso e a Entrega na lista', async ({
     page,
   }) => {
     const title = unique("Deploy do serviço de pagamentos");

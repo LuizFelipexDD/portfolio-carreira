@@ -35,6 +35,9 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+// 302: a 0006 acrescenta só a coluna goal_id em pdi_action; o resto da linha tem de ficar igual.
+const withoutGoalId = (rows: unknown) => (rows as Record<string, unknown>[]).map(({ goal_id: _g, ...r }) => r);
+
 describe("201 · Migração 0003 sobre um banco da versão 2", () => {
   it("R1 · 0003-feedback.sql é só aditiva: nenhum ALTER, DROP ou RENAME, nem toca delivery, pdi ou pdi_action", () => {
     const sql = readFileSync(MIGRATION_0003, "utf8").replace(/--.*$/gm, "");
@@ -51,11 +54,11 @@ describe("201 · Migração 0003 sobre um banco da versão 2", () => {
     await (await buildApp({ dataDir, port: 3222, backupDir, now: () => NOW })).close();
 
     const after = inspectV2(dbFile);
-    expect(after.userVersion).toBe(5); // 203: a 0004 e a 0005 seguem a 0003 na mesma partida
+    expect(after.userVersion).toBe(6); // 302: a 0004 a 0006 seguem a 0003 na mesma partida
     expect(after.tables).toContain("feedback");
     expect(after.delivery).toEqual(before.delivery);
     expect(after.pdi).toEqual(before.pdi);
-    expect(after.pdi_action).toEqual(before.pdi_action);
+    expect(withoutGoalId(after.pdi_action)).toEqual(before.pdi_action); // 302: sem a coluna nova goal_id
 
     const copies = readdirSync(backupDir);
     expect(copies).toEqual(["2026-12-09_140000"]);

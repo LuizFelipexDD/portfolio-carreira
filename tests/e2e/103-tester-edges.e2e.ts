@@ -3,6 +3,7 @@
 // atrasada = prazo vencido e não Feita (hoje ainda não é atrasada); marcar atualiza a barra na hora e leva o foco
 // à próxima caixa; nunca deixar o foco no <body>. Cada teste zera o PDI pela API, sem depender de ordem.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -11,15 +12,15 @@ const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toStri
 type Term = "short" | "medium" | "long";
 
 async function resetPdi(request: APIRequestContext, baseURL: string) {
-  const { blocks } = (await (await request.get("/api/pdi")).json()) as { blocks: { actions: { id: number }[] }[] };
-  for (const a of blocks.flatMap((b) => b.actions)) {
+  for (const a of await allActions(request)) {
+    // 302: Ações de todos os Objetivos
     const del = await request.delete(`/api/pdi/actions/${a.id}`, { data: {}, headers: { origin: baseURL } });
     expect(del.ok()).toBe(true);
   }
 }
 
 async function create(request: APIRequestContext, baseURL: string, term: Term, title: string, dueDate: string) {
-  const res = await request.post("/api/pdi/actions", { data: { term, title, dueDate }, headers: { origin: baseURL } });
+  const res = await postAction(request, baseURL, { term, title, dueDate }) /* 302: via Objetivo */;
   expect(res.status()).toBe(201);
   return ((await res.json()) as { id: number }).id;
 }

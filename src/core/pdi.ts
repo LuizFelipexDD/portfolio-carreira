@@ -1,7 +1,9 @@
-// PDI (GLOSSARY): um único PDI ativo (linha id 1), com 3 blocos e as Ações do PDI.
-// As contas (progresso, atrasada, ordem) ficam aqui; a tela e o Painel só mostram (spec M1).
+// PDI (GLOSSARY): um único PDI ativo (linha id 1), com 3 prazos. Cada prazo tem vários Objetivos e cada Ação do PDI
+// fica debaixo de 1 Objetivo (ticket 302). As contas (progresso, atrasada, ordem) ficam aqui; a tela e o Painel só
+// mostram (spec M1).
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import { ValidationError } from "./errors.ts";
 import { isCalendarDate, parse, visibleLength } from "./schemas.ts";
 
 export const PDI_TERMS = ["short", "medium", "long"] as const;
@@ -15,13 +17,17 @@ export const PDI_MESSAGES = {
   titleTooLong: "Use no máximo 200 caracteres no título.",
   dueDateRequired: "Escolha o prazo.",
   statusInvalid: "Escolha a situação: A fazer, Em andamento ou Feita.",
-  goalTooLong: "Use no máximo 500 caracteres no objetivo.",
-  goalNotText: "Escreva o objetivo como texto.",
+  goalRequired: "Escreva o Objetivo: ele não pode ficar vazio.",
+  goalTooLong: "O Objetivo pode ter até 500 caracteres.",
+  goalChoose: "Escolha o Objetivo da Ação.",
+  goalOtherTerm: "A Ação só pode ir para um Objetivo do mesmo prazo.",
+  actionGoalInTrash: "Restaure primeiro o Objetivo desta Ação.",
 } as const;
 
-/** Ação do PDI (GLOSSARY). overdue: prazo antes de hoje e ainda não Feita. */
+/** Ação do PDI (GLOSSARY). term vem sempre do Objetivo. overdue: prazo antes de hoje e ainda não Feita. */
 export type PdiAction = {
   id: number;
+  goalId: number;
   term: PdiTerm;
   title: string;
   dueDate: string | null;
@@ -31,28 +37,32 @@ export type PdiAction = {
   updatedAt: string;
 };
 
-/** progress: feitas ÷ total do bloco, de 0 a 1; null sem Ações. done e total só vêm quando o bloco tem Ações. */
-export type PdiBlock = {
-  term: PdiTerm;
-  goal: string | null;
-  progress: number | null;
-  done?: number;
-  total?: number;
-  actions: PdiAction[];
-};
+/** Objetivo do PDI (GLOSSARY): o prazo nunca muda depois de criado. */
+export type PdiGoal = { id: number; term: PdiTerm; text: string; createdAt: string; updatedAt: string };
+
+/** progress: feitas ÷ total, de 0 a 1; null sem Ações. done e total só vêm quando há Ações. */
+type Counts = { progress: number | null; done?: number; total?: number };
+
+export type PdiGoalView = PdiGoal & Counts & { actions: PdiAction[] };
+
+/** Prazo do PDI: as contas somam as Ações ativas de todos os Objetivos ativos do prazo. */
+export type PdiBlock = { term: PdiTerm } & Counts & { goals: PdiGoalView[] };
 export type Pdi = { blocks: PdiBlock[] };
 
 /** Quantas Ações não feitas o checklist "O que fazer" do Painel mostra (SYSTEM.md). */
 export const PDI_TODO_LIMIT = 6;
 
+/** Item do checklist do Painel: a Ação com o texto do seu Objetivo (ticket 302, regra 9). */
+export type PdiTodo = PdiAction & { goalText: string };
+
 /**
- * PDI no Painel (ticket 103): as contas de cada bloco, sem as Ações, e o checklist "O que fazer".
- * todo: até PDI_TODO_LIMIT Ações não feitas de todos os blocos, do prazo mais próximo ao mais distante.
+ * PDI no Painel (ticket 103): as contas de cada prazo, sem as Ações, e o checklist "O que fazer".
+ * todo: até PDI_TODO_LIMIT Ações não feitas de todos os prazos, do prazo mais próximo ao mais distante.
  * pendingCount: todas as não feitas; actionCount: todas as Ações (0 mostra o convite para abrir o PDI).
  */
 export type PdiSummary = {
-  blocks: Pick<PdiBlock, "term" | "progress" | "done" | "total">[];
-  todo: PdiAction[];
+  blocks: ({ term: PdiTerm } & Counts)[];
+  todo: PdiTodo[];
   pendingCount: number;
   actionCount: number;
 };
@@ -67,22 +77,32 @@ const DueDate = z
   .string({ error: PDI_MESSAGES.dueDateRequired })
   .refine(isCalendarDate, { error: PDI_MESSAGES.dueDateRequired });
 const Status = z.enum(PDI_STATUSES, { error: PDI_MESSAGES.statusInvalid });
+const GoalText = z
+  .string({ error: PDI_MESSAGES.goalRequired })
+  .trim()
+  .min(1, { error: PDI_MESSAGES.goalRequired })
+  .refine((text) => visibleLength(text) <= 500, { error: PDI_MESSAGES.goalTooLong });
+const GoalId = z
+  .number({ error: PDI_MESSAGES.goalChoose })
+  .int({ error: PDI_MESSAGES.goalChoose })
+  .positive({ error: PDI_MESSAGES.goalChoose })
+  .max(Number.MAX_SAFE_INTEGER, { error: PDI_MESSAGES.goalChoose });
 
-const ActionInput = z.object({ term: Term, title: Title, dueDate: DueDate });
-const ActionPatch = z.object({ title: Title.optional(), dueDate: DueDate.optional(), status: Status.optional() });
-const Goal = z
-  .string({ error: PDI_MESSAGES.goalNotText })
-  .nullish()
-  .transform((goal) => goal?.trim() || null)
-  .refine((goal) => goal === null || visibleLength(goal) <= 500, { error: PDI_MESSAGES.goalTooLong });
-
-/** Coluna do objetivo de cada bloco. Lista fixa: o nome da coluna nunca vem de fora. */
-const GOAL_COLUMN = { short: "short_goal", medium: "medium_goal", long: "long_goal" } as const;
+const GoalInput = z.object({ term: Term, text: GoalText });
+const GoalPatch = z.object({ text: GoalText });
+const ActionInput = z.object({ goalId: GoalId, title: Title, dueDate: DueDate });
+const ActionPatch = z.object({
+  goalId: GoalId.optional(),
+  title: Title.optional(),
+  dueDate: DueDate.optional(),
+  status: Status.optional(),
+});
 
 const PDI_ID = 1;
 
 type ActionRow = {
   id: number;
+  goal_id: number;
   term: PdiTerm;
   title: string;
   due_date: string | null;
@@ -90,9 +110,10 @@ type ActionRow = {
   created_at: string;
   updated_at: string;
 };
-type GoalsRow = { short_goal: string | null; medium_goal: string | null; long_goal: string | null };
+type GoalRow = { id: number; term: PdiTerm; text: string; created_at: string; updated_at: string };
 
-const ACTION_COLUMNS = "id, term, title, due_date, status, created_at, updated_at";
+const ACTION_COLUMNS = "id, goal_id, term, title, due_date, status, created_at, updated_at";
+const GOAL_COLUMNS = "id, term, text, created_at, updated_at";
 
 /** Hoje em AAAA-MM-DD no fuso do processo (TZ). */
 export const localToday = (timeZone?: string): string => {
@@ -109,6 +130,7 @@ const isOverdue = (row: ActionRow, today: string) =>
 
 const toAction = (row: ActionRow, today: string): PdiAction => ({
   id: row.id,
+  goalId: row.goal_id,
   term: row.term,
   title: row.title,
   dueDate: row.due_date,
@@ -118,8 +140,16 @@ const toAction = (row: ActionRow, today: string): PdiAction => ({
   updatedAt: row.updated_at,
 });
 
-/** Contas do bloco. Sem Ações: só progress null (o bloco vazio não ganha done nem total). */
-const countsOf = (actions: PdiAction[]): Pick<PdiBlock, "progress" | "done" | "total"> => {
+const toGoal = (row: GoalRow): PdiGoal => ({
+  id: row.id,
+  term: row.term,
+  text: row.text,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+});
+
+/** Contas de um grupo de Ações. Sem Ações: só progress null (não ganha done nem total). */
+const countsOf = (actions: PdiAction[]): Counts => {
   if (actions.length === 0) return { progress: null };
   const done = actions.filter((a) => a.status === "done").length;
   return { progress: done / actions.length, done, total: actions.length };
@@ -133,40 +163,76 @@ const isId = (id: number) => Number.isSafeInteger(id) && id > 0;
 export function createPdi(db: Database.Database, options: { today?: () => string } = {}) {
   const today = options.today ?? (() => localToday());
 
-  const readGoals = db.prepare<[number], GoalsRow>("SELECT short_goal, medium_goal, long_goal FROM pdi WHERE id = ?");
-  // Ordem do bloco: prazo, sem prazo por último, depois id.
+  const listGoals = db.prepare<[number], GoalRow>(
+    `SELECT ${GOAL_COLUMNS} FROM pdi_goal WHERE pdi_id = ? AND deleted_at IS NULL ORDER BY id`,
+  );
+  const readGoal = db.prepare<[number, number], GoalRow>(
+    `SELECT ${GOAL_COLUMNS} FROM pdi_goal WHERE id = ? AND pdi_id = ? AND deleted_at IS NULL`,
+  );
+  const insertGoal = db.prepare<[number, PdiTerm, string, string, string], GoalRow>(
+    `INSERT INTO pdi_goal (pdi_id, term, text, created_at, updated_at) VALUES (?, ?, ?, ?, ?) RETURNING ${GOAL_COLUMNS}`,
+  );
+  const updateGoal = db.prepare<[string, string, number, number], GoalRow>(
+    `UPDATE pdi_goal SET text = ?, updated_at = ? WHERE id = ? AND pdi_id = ? AND deleted_at IS NULL
+     RETURNING ${GOAL_COLUMNS}`,
+  );
+  const markGoalDeleted = db.prepare<[string, string, number, number]>(
+    "UPDATE pdi_goal SET deleted_at = ?, updated_at = ? WHERE id = ? AND pdi_id = ? AND deleted_at IS NULL",
+  );
+  const markGoalActionsDeleted = db.prepare<[string, string, number]>(
+    "UPDATE pdi_action SET deleted_at = ?, updated_at = ? WHERE goal_id = ? AND deleted_at IS NULL",
+  );
+
+  // Só as Ações ativas de Objetivos ativos. Ordem: prazo, sem prazo por último, depois id.
   const listActions = db.prepare<[number], ActionRow>(
-    `SELECT ${ACTION_COLUMNS} FROM pdi_action
-     WHERE pdi_id = ? AND deleted_at IS NULL ORDER BY due_date IS NULL, due_date, id`,
+    `SELECT a.id, a.goal_id, a.term, a.title, a.due_date, a.status, a.created_at, a.updated_at
+     FROM pdi_action a JOIN pdi_goal g ON g.id = a.goal_id
+     WHERE a.pdi_id = ? AND a.deleted_at IS NULL AND g.deleted_at IS NULL
+     ORDER BY a.due_date IS NULL, a.due_date, a.id`,
   );
   const readAction = db.prepare<[number, number], ActionRow>(
     `SELECT ${ACTION_COLUMNS} FROM pdi_action WHERE id = ? AND pdi_id = ? AND deleted_at IS NULL`,
   );
-  const insertAction = db.prepare<[number, PdiTerm, string, string, string, string], ActionRow>(
-    `INSERT INTO pdi_action (pdi_id, term, title, due_date, status, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'todo', ?, ?) RETURNING ${ACTION_COLUMNS}`,
+  const insertAction = db.prepare<[number, number, PdiTerm, string, string, string, string], ActionRow>(
+    `INSERT INTO pdi_action (pdi_id, goal_id, term, title, due_date, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, 'todo', ?, ?) RETURNING ${ACTION_COLUMNS}`,
   );
-  const updateAction = db.prepare<[string, string | null, PdiStatus, string, number], ActionRow>(
-    `UPDATE pdi_action SET title = ?, due_date = ?, status = ?, updated_at = ?
+  const updateAction = db.prepare<[number, string, string | null, PdiStatus, string, number], ActionRow>(
+    `UPDATE pdi_action SET goal_id = ?, title = ?, due_date = ?, status = ?, updated_at = ?
      WHERE id = ? AND deleted_at IS NULL RETURNING ${ACTION_COLUMNS}`,
   );
-  const markDeleted = db.prepare<[string, string, number, number]>(
+  const markActionDeleted = db.prepare<[string, string, number, number]>(
     "UPDATE pdi_action SET deleted_at = ?, updated_at = ? WHERE id = ? AND pdi_id = ? AND deleted_at IS NULL",
   );
-  const writeGoal = Object.fromEntries(
-    PDI_TERMS.map((term) => [
-      term,
-      db.prepare<[string | null, string, number]>(
-        `UPDATE pdi SET ${GOAL_COLUMN[term]} = ?, updated_at = ? WHERE id = ?`,
-      ),
-    ]),
-  ) as Record<PdiTerm, Database.Statement<[string | null, string, number]>>;
+
+  /** Objetivo ativo para receber a Ação; senão, erro em goalId. */
+  const activeGoal = (goalId: number): GoalRow => {
+    const goal = readGoal.get(goalId, PDI_ID);
+    if (!goal) throw new ValidationError({ goalId: PDI_MESSAGES.goalChoose });
+    return goal;
+  };
+
+  const createAction = db.transaction((input: z.infer<typeof ActionInput>): ActionRow => {
+    const goal = activeGoal(input.goalId);
+    const now = new Date().toISOString();
+    const row = insertAction.get(PDI_ID, goal.id, goal.term, input.title, input.dueDate, now, now);
+    if (!row) throw new Error("A Ação não foi gravada.");
+    return row;
+  });
 
   const patchAction = db.transaction((id: number, patch: z.infer<typeof ActionPatch>): ActionRow | null => {
     const row = readAction.get(id, PDI_ID);
     if (!row) return null;
+    let goalId = row.goal_id;
+    if (patch.goalId !== undefined && patch.goalId !== row.goal_id) {
+      const goal = activeGoal(patch.goalId);
+      // Regra 3: mover só entre Objetivos do mesmo prazo; o term da Ação nunca muda.
+      if (goal.term !== row.term) throw new ValidationError({ goalId: PDI_MESSAGES.goalOtherTerm });
+      goalId = goal.id;
+    }
     return (
       updateAction.get(
+        goalId,
         patch.title ?? row.title,
         patch.dueDate ?? row.due_date,
         patch.status ?? row.status,
@@ -176,51 +242,81 @@ export function createPdi(db: Database.Database, options: { today?: () => string
     );
   });
 
+  /** Regra 5: o Objetivo e as suas Ações ativas ganham o mesmo deleted_at, numa transação só. */
+  const removeGoal = db.transaction((id: number): boolean => {
+    const now = new Date().toISOString();
+    if (markGoalDeleted.run(now, now, id, PDI_ID).changes === 0) return false;
+    markGoalActionsDeleted.run(now, now, id);
+    return true;
+  });
+
+  const activeActions = (day: string) => listActions.all(PDI_ID).map((row) => toAction(row, day));
+
   return {
-    /** Os 3 blocos, sempre na ordem curto, médio, longo. today (AAAA-MM-DD) decide o que está atrasado. */
+    /** Os 3 prazos, sempre na ordem curto, médio, longo. today (AAAA-MM-DD) decide o que está atrasado. */
     get(options: { today?: string } = {}): Pdi {
       const day = options.today ?? today();
-      const goals = readGoals.get(PDI_ID);
-      const actions = listActions.all(PDI_ID).map((row) => toAction(row, day));
+      const goals = listGoals.all(PDI_ID).map(toGoal);
+      const actions = activeActions(day);
       return {
         blocks: PDI_TERMS.map((term) => {
-          const mine = actions.filter((a) => a.term === term);
-          return { term, goal: goals?.[GOAL_COLUMN[term]] ?? null, ...countsOf(mine), actions: mine };
+          const views = goals
+            .filter((g) => g.term === term)
+            .map((g): PdiGoalView => {
+              const mine = actions.filter((a) => a.goalId === g.id);
+              return { ...g, ...countsOf(mine), actions: mine };
+            });
+          return { term, ...countsOf(views.flatMap((g) => g.actions)), goals: views };
         }),
       };
     },
 
-    /** Resumo para o Painel. A ordem do checklist é a mesma dos blocos: prazo, sem prazo por último, depois id. */
+    /** Resumo para o Painel. A ordem do checklist é a mesma das Ações: prazo, sem prazo por último, depois id. */
     summary(options: { today?: string } = {}): PdiSummary {
       const day = options.today ?? today();
-      const actions = listActions.all(PDI_ID).map((row) => toAction(row, day));
+      const goalText = new Map(listGoals.all(PDI_ID).map((g) => [g.id, g.text]));
+      const actions = activeActions(day);
       const pending = actions.filter((a) => a.status !== "done");
       return {
         blocks: PDI_TERMS.map((term) => ({ term, ...countsOf(actions.filter((a) => a.term === term)) })),
-        todo: pending.slice(0, PDI_TODO_LIMIT),
+        todo: pending.slice(0, PDI_TODO_LIMIT).map((a) => ({ ...a, goalText: goalText.get(a.goalId) ?? "" })),
         pendingCount: pending.length,
         actionCount: actions.length,
       };
     },
 
-    /** Apara espaços; vazio vira null (o bloco volta a mostrar o convite). */
-    setGoal(term: unknown, goal: unknown): { term: PdiTerm; goal: string | null } {
-      const { term: t, goal: g } = parse(z.object({ term: Term, goal: Goal }), { term, goal });
-      writeGoal[t].run(g, new Date().toISOString(), PDI_ID);
-      return { term: t, goal: g };
+    goals: {
+      /** Texto aparado, de 1 a 500 caracteres. */
+      create(input: unknown): PdiGoal {
+        const { term, text } = parse(GoalInput, asObject(input));
+        const now = new Date().toISOString();
+        const row = insertGoal.get(PDI_ID, term, text, now, now);
+        if (!row) throw new Error("O Objetivo não foi gravado.");
+        return toGoal(row);
+      },
+
+      /** Troca só o texto; term que vier é ignorado. null: o Objetivo não existe ou está na Lixeira. */
+      update(id: number, input: unknown): PdiGoal | null {
+        const { text } = parse(GoalPatch, asObject(input));
+        if (!isId(id)) return null;
+        const row = updateGoal.get(text, new Date().toISOString(), id, PDI_ID);
+        return row ? toGoal(row) : null;
+      },
+
+      /** Vai para a Lixeira levando as suas Ações ativas (regra 5). */
+      remove(id: number): boolean {
+        if (!isId(id)) return false;
+        return removeGoal(id);
+      },
     },
 
     actions: {
-      /** Nova Ação nasce A fazer. Título e prazo são obrigatórios (decisão do PM). */
+      /** Nova Ação nasce A fazer, no prazo do seu Objetivo. Objetivo, título e prazo são obrigatórios. */
       create(input: unknown): PdiAction {
-        const { term, title, dueDate } = parse(ActionInput, asObject(input));
-        const now = new Date().toISOString();
-        const row = insertAction.get(PDI_ID, term, title, dueDate, now, now);
-        if (!row) throw new Error("A Ação não foi gravada.");
-        return toAction(row, today());
+        return toAction(createAction(parse(ActionInput, asObject(input))), today());
       },
 
-      /** Muda só o que veio. null: a Ação não existe ou está apagada. */
+      /** Muda só o que veio; goalId move entre Objetivos do mesmo prazo. null: a Ação não existe ou está apagada. */
       update(id: number, input: unknown): PdiAction | null {
         const patch = parse(ActionPatch, asObject(input));
         if (!isId(id)) return null;
@@ -228,11 +324,11 @@ export function createPdi(db: Database.Database, options: { today?: () => string
         return row ? toAction(row, today()) : null;
       },
 
-      /** Apagar só preenche deleted_at (ARCHITECTURE regra 4); a Ação sai do bloco e da conta da barra. */
+      /** Apagar só preenche deleted_at (ARCHITECTURE regra 4); a Ação sai do Objetivo e da conta das barras. */
       remove(id: number): boolean {
         if (!isId(id)) return false;
         const now = new Date().toISOString();
-        return markDeleted.run(now, now, id, PDI_ID).changes > 0;
+        return markActionDeleted.run(now, now, id, PDI_ID).changes > 0;
       },
     },
   };

@@ -1,6 +1,7 @@
 // Ticket 301 · Testes do Tester: casos que o teste do FullStack não cobre (restaurar da Lixeira,
 // espaço, X, Tab preso, todos os formulários com legenda, nome acessível exato).
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (d: number) =>
@@ -9,8 +10,8 @@ const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toStri
 const SHORT = "Curto prazo · até 6 meses";
 
 async function resetPdi(request: APIRequestContext, baseURL: string) {
-  const { blocks } = (await (await request.get("/api/pdi")).json()) as { blocks: { actions: { id: number }[] }[] };
-  for (const a of blocks.flatMap((b) => b.actions)) {
+  for (const a of await allActions(request)) {
+    // 302: Ações de todos os Objetivos
     expect((await request.delete(`/api/pdi/actions/${a.id}`, { data: {}, headers: { origin: baseURL } })).ok()).toBe(
       true,
     );
@@ -36,10 +37,11 @@ test("301 Tester · Apagar no PDI e restaurar na Lixeira atualizam o Painel sem 
 }) => {
   await resetPdi(request, baseURL ?? "");
   const title = unique("Restaurável");
-  const res = await request.post("/api/pdi/actions", {
-    data: { term: "short", title, dueDate: dayIn(10) },
-    headers: { origin: baseURL ?? "" },
-  });
+  const res = await postAction(request, baseURL ?? "", {
+    term: "short",
+    title,
+    dueDate: dayIn(10),
+  }) /* 302: via Objetivo */;
   expect(res.status()).toBe(201);
   await openWithoutWindowFocus(page);
   await expect(pdiCounter(page)).toContainText("0 de 1 ação");

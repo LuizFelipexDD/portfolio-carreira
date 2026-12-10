@@ -25,13 +25,34 @@ afterEach(() => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
+// 302: o prazo passou a ter vários Objetivos e cada Ação fica debaixo de um. Os helpers abaixo mantêm a visão do 102:
+// goal é o texto do 1º Objetivo do prazo e actions são as Ações de todos os Objetivos, na ordem do core.
+const byDue = (a: { dueDate: string | null; id: number }, b: { dueDate: string | null; id: number }) =>
+  a.dueDate === b.dueDate
+    ? a.id - b.id
+    : a.dueDate === null
+      ? 1
+      : b.dueDate === null
+        ? -1
+        : a.dueDate.localeCompare(b.dueDate);
+
 const block = (term: Term) => {
   const found = p.pdi.get({ today: TODAY }).blocks.find((b) => b.term === term);
   if (!found) throw new Error(`bloco ${term} não veio`);
-  return found;
+  return {
+    ...found,
+    goal: found.goals[0]?.text ?? null,
+    actions: found.goals.flatMap((g) => g.actions).sort(byDue),
+  };
 };
 
-const add = (term: Term, title: string, dueDate: string) => p.pdi.actions.create({ term, title, dueDate });
+/** 302: a Ação nasce num Objetivo; o helper cria um por prazo quando ainda não há. */
+const goalOf = (term: Term) =>
+  p.pdi.get({ today: TODAY }).blocks.find((b) => b.term === term)?.goals[0]?.id ??
+  p.pdi.goals.create({ term, text: `Objetivo de teste (${term})` }).id;
+
+const add = (term: Term, title: string, dueDate: string) =>
+  p.pdi.actions.create({ goalId: goalOf(term), title, dueDate });
 
 function rawAction(id: number) {
   const db = new Database(join(dataDir, "portfolio.db"), { readonly: true });
@@ -57,7 +78,7 @@ describe("102 · Core", () => {
     it("O banco novo chega à versão 2, com a única linha do PDI e as colunas de pdi_action", () => {
       const db = new Database(join(dataDir, "portfolio.db"), { readonly: true });
       try {
-        expect(db.pragma("user_version", { simple: true })).toBe(5); // 203: a 0005 entra no banco novo
+        expect(db.pragma("user_version", { simple: true })).toBe(6); // 302: a 0006 entra no banco novo
         expect(db.prepare("SELECT id FROM pdi").all()).toEqual([{ id: 1 }]);
         const columns = (db.prepare("PRAGMA table_info(pdi_action)").all() as { name: string }[]).map((c) => c.name);
         expect(columns).toEqual(
@@ -89,15 +110,14 @@ describe("102 · Core", () => {
 
   describe("Critério 1 · PDI vazio", () => {
     it("Dado um PDI vazio, então vêm os 3 blocos, na ordem, sem objetivo, sem Ações e sem progresso", () => {
-      expect(p.pdi.get({ today: TODAY }).blocks).toEqual(
-        TERMS.map((term) => ({ term, goal: null, progress: null, actions: [] })),
-      );
+      // 302: sem objetivo agora é sem nenhum Objetivo na lista.
+      expect(p.pdi.get({ today: TODAY }).blocks).toEqual(TERMS.map((term) => ({ term, progress: null, goals: [] })));
     });
   });
 
   describe("Critério 2 · objetivo", () => {
     it("Quando salvo o objetivo de um bloco, então ele continua lá depois de fechar e abrir de novo", () => {
-      p.pdi.setGoal("medium", "  Chegar a Sênior  ");
+      p.pdi.goals.create({ term: "medium", text: "  Chegar a Sênior  " }); // 302: Objetivo novo no lugar de setGoal
       p.close();
       p = openPortfolio({ dataDir });
 
@@ -106,11 +126,12 @@ describe("102 · Core", () => {
       expect(block("long").goal).toBeNull();
     });
 
-    it("Objetivo vazio ou só com espaços volta a ser null (o bloco mostra o convite de novo)", () => {
-      p.pdi.setGoal("short", "Melhorar a comunicação");
-      p.pdi.setGoal("short", "   ");
+    // 302 (critério 5): o Objetivo vazio ou só com espaços passou a ser recusado; o texto anterior fica.
+    it("Objetivo vazio ou só com espaços é recusado e o anterior fica", () => {
+      const g = p.pdi.goals.create({ term: "short", text: "Melhorar a comunicação" });
+      expect(validationFields(() => p.pdi.goals.update(g.id, { text: "   " }))?.text).toBeDefined();
 
-      expect(block("short").goal).toBeNull();
+      expect(block("short").goal).toBe("Melhorar a comunicação");
     });
   });
 
@@ -142,7 +163,7 @@ describe("102 · Core", () => {
       expect(
         validationFields(() => p.pdi.actions.create({ term: "xl", title: "Ler", dueDate: "2027-01-15" })),
       ).toBeDefined();
-      expect(p.pdi.get({ today: TODAY }).blocks.flatMap((b) => b.actions)).toEqual([]);
+      expect(p.pdi.get({ today: TODAY }).blocks.flatMap((b) => b.goals.flatMap((g) => g.actions))).toEqual([]);
     });
   });
 

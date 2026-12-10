@@ -82,7 +82,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
     await app.close();
 
     const after = inspect(dbFile);
-    expect(after.userVersion).toBe(5); // 203: a 0003, a 0004 e a 0005 seguem a 0002 na mesma partida
+    expect(after.userVersion).toBe(6); // 302: a 0003 a 0006 seguem a 0002 na mesma partida
     expect(after.tables).toEqual(expect.arrayContaining(["delivery", "pdi", "pdi_action"]));
     expect(after.deliveries).toEqual(V1_DELIVERIES);
 
@@ -97,7 +97,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
     expect(inCopy.deliveries).toEqual(V1_DELIVERIES);
   });
 
-  it("Risco 2 · Na partida seguinte, já na versão mais nova (5 desde o 203), sai a cópia comum com schemaVersion 5", async () => {
+  it("Risco 2 · Na partida seguinte, já na versão mais nova (6 desde o 302), sai a cópia comum com schemaVersion 6", async () => {
     await (await buildApp({ dataDir, port: 3212, backupDir, now: () => NOW })).close();
     const later = new Date(NOW.getTime() + 60_000);
 
@@ -105,7 +105,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
 
     expect(copies()).toEqual(["2026-12-09_130507", "2026-12-09_130607"]);
     const manifest = JSON.parse(readFileSync(join(backupDir, "2026-12-09_130607", "manifest.json"), "utf8"));
-    expect(manifest.schemaVersion).toBe(5); // 203: versão mais nova
+    expect(manifest.schemaVersion).toBe(6); // 302: versão mais nova
     expect(inspect(dbFile).deliveries).toEqual(V1_DELIVERIES);
   });
 

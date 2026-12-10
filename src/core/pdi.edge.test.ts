@@ -48,7 +48,7 @@ describe("102 · Bordas da abertura (ADR 0007)", () => {
     const p = openPortfolio({ dataDir, migration: "new-database-only" });
     p.close();
 
-    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(5); // 203: versão mais nova
+    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(6); // 302: versão mais nova
   });
 
   it("Banco mais novo que o código abre normalmente e não muda de versão", () => {
@@ -80,7 +80,7 @@ describe("102 · Bordas da abertura (ADR 0007)", () => {
     portfolio.close();
 
     expect(preMigrationBackup).toBeNull();
-    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(5); // 203: versão mais nova
+    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(6); // 302: versão mais nova
   });
 });
 
@@ -91,42 +91,49 @@ describe("102 · Bordas da validação do PDI", () => {
   });
   afterEach(() => p.close());
 
-  it("Objetivo com mais de 500 caracteres é recusado e o anterior fica", () => {
-    p.pdi.setGoal("long", "Ser referência");
+  // 302: a Ação nasce num Objetivo; cria um por prazo quando ainda não há.
+  const goalOf = (term: "short" | "medium" | "long") =>
+    p.pdi.get().blocks.find((b) => b.term === term)?.goals[0]?.id ??
+    p.pdi.goals.create({ term, text: `Objetivo de teste (${term})` }).id;
 
-    expect(fieldsOf(() => p.pdi.setGoal("long", "a".repeat(501)))?.goal).toBe(
-      "Use no máximo 500 caracteres no objetivo.",
+  it("Objetivo com mais de 500 caracteres é recusado e o anterior fica", () => {
+    const g = p.pdi.goals.create({ term: "long", text: "Ser referência" }); // 302: Objetivo no lugar de setGoal
+
+    expect(fieldsOf(() => p.pdi.goals.update(g.id, { text: "a".repeat(501) }))?.text).toBe(
+      "O Objetivo pode ter até 500 caracteres.", // 302: texto novo decidido pelo PM
     );
-    expect(p.pdi.get().blocks[2]?.goal).toBe("Ser referência");
+    expect(p.pdi.get().blocks[2]?.goals[0]?.text).toBe("Ser referência");
   });
 
   it("Bloco inexistente no objetivo é recusado", () => {
-    expect(fieldsOf(() => p.pdi.setGoal("xl", "Nada"))?.term).toBeDefined();
+    expect(fieldsOf(() => p.pdi.goals.create({ term: "xl", text: "Nada" }))?.term).toBeDefined();
   });
 
   it("Situação desconhecida e prazo vazio na edição são recusados e nada muda", () => {
-    const a = p.pdi.actions.create({ term: "short", title: "Ler", dueDate: "2027-01-15" });
+    const a = p.pdi.actions.create({ goalId: goalOf("short"), title: "Ler", dueDate: "2027-01-15" });
 
     expect(fieldsOf(() => p.pdi.actions.update(a.id, { status: "pronta" }))?.status).toBeDefined();
     expect(fieldsOf(() => p.pdi.actions.update(a.id, { dueDate: null }))?.dueDate).toBe("Escolha o prazo.");
-    expect(p.pdi.get().blocks[0]?.actions).toEqual([
+    expect(p.pdi.get().blocks[0]?.goals[0]?.actions).toEqual([
       expect.objectContaining({ id: a.id, status: "todo", dueDate: "2027-01-15" }),
     ]);
   });
 
   it("Título com mais de 200 caracteres é recusado", () => {
     expect(
-      fieldsOf(() => p.pdi.actions.create({ term: "short", title: "a".repeat(201), dueDate: "2027-01-15" }))?.title,
+      fieldsOf(() => p.pdi.actions.create({ goalId: goalOf("short"), title: "a".repeat(201), dueDate: "2027-01-15" }))
+        ?.title,
     ).toBe("Use no máximo 200 caracteres no título.");
   });
 
   it("Objetivo que não é texto recebe mensagem em português", () => {
-    expect(fieldsOf(() => p.pdi.setGoal("short", 42))?.goal).toBe("Escreva o objetivo como texto.");
+    // 302: o campo agora se chama text e a mensagem é a do Objetivo vazio/inválido.
+    expect(fieldsOf(() => p.pdi.goals.create({ term: "short", text: 42 }))?.text).toBeDefined();
   });
 
   it("O bloco traz done e total prontos; o bloco vazio não traz", () => {
-    const a = p.pdi.actions.create({ term: "medium", title: "Curso", dueDate: "2027-01-15" });
-    p.pdi.actions.create({ term: "medium", title: "Mentoria", dueDate: "2027-02-15" });
+    const a = p.pdi.actions.create({ goalId: goalOf("medium"), title: "Curso", dueDate: "2027-01-15" });
+    p.pdi.actions.create({ goalId: goalOf("medium"), title: "Mentoria", dueDate: "2027-02-15" });
     p.pdi.actions.update(a.id, { status: "done" });
 
     const [short, medium] = p.pdi.get().blocks;

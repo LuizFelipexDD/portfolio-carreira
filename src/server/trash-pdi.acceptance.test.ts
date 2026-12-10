@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { flatBlock, withGoal } from "../testing/pdi-compat.ts";
 import { createV1Database, inspect } from "../testing/v1-database.ts";
 import { buildApp } from "./app.ts";
 
@@ -54,8 +55,12 @@ async function stop(app: App) {
   await app.close();
 }
 
-const call = (app: App, method: "GET" | "POST" | "PUT" | "DELETE", url: string, payload: unknown = {}) =>
-  app.inject({ method, url, headers, ...(method === "GET" ? {} : { payload: JSON.stringify(payload) }) });
+const call = async (app: App, method: "GET" | "POST" | "PUT" | "DELETE", url: string, payload: unknown = {}) => {
+  // 302: a Ação nasce num Objetivo; o term vira o goalId de um Objetivo daquele prazo.
+  if (method === "POST" && url === "/api/pdi/actions")
+    payload = await withGoal((o) => app.inject(o), headers, payload as Record<string, unknown>);
+  return app.inject({ method, url, headers, ...(method === "GET" ? {} : { payload: JSON.stringify(payload) }) });
+};
 const json = async (app: App, url: string) => (await call(app, "GET", url)).json();
 type Block = {
   term: string;
@@ -64,7 +69,7 @@ type Block = {
   actions: { id: number; dueDate: string; status: string }[];
 };
 const block = async (app: App, term: string) =>
-  ((await json(app, "/api/pdi")).blocks as Block[]).find((b) => b.term === term) as Block;
+  flatBlock((await json(app, "/api/pdi")).blocks.find((b: Block) => b.term === term)) as unknown as Block; // 302
 
 const dbFile = () => join(dataDir, "portfolio.db");
 function backdate(table: string, id: number, daysAgo: number) {

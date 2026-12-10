@@ -16,6 +16,7 @@ type Props = {
  */
 export function ConfirmDelete({ target, note, busy, onCancel, onConfirm }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const open = target !== null;
   const id = useId();
 
@@ -24,6 +25,21 @@ export function ConfirmDelete({ target, note, busy, onCancel, onConfirm }: Props
     cancelRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onCancel();
+      // 302: o foco fica preso na confirmação. Sem isto, o Tab depois de "Apagar" saía para o body.
+      if (event.key === "Tab") {
+        const buttons = [...(boxRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? [])];
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (!first || !last) return;
+        const inside = boxRef.current?.contains(document.activeElement);
+        if (event.shiftKey && (!inside || document.activeElement === first)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -32,7 +48,14 @@ export function ConfirmDelete({ target, note, busy, onCancel, onConfirm }: Props
   return (
     <div className={open ? "cf open" : "cf"} inert={!open}>
       <div className="cf-scrim" onClick={onCancel} aria-hidden="true" />
-      <div className="box" role="alertdialog" aria-modal="true" aria-labelledby={`${id}t`} aria-describedby={`${id}d`}>
+      <div
+        ref={boxRef}
+        className="box"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={`${id}t`}
+        aria-describedby={`${id}d`}
+      >
         <h2 id={`${id}t`}>Apagar {target?.what}?</h2>
         <p id={`${id}d`}>
           “{target?.title}” vai para a Lixeira por 30 dias. Lá você pode restaurar.
