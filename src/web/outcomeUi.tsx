@@ -14,7 +14,7 @@ export const OUTCOME_UI: RecordKindUi = {
   pluralLabel: "Resultados",
   article: "o",
   order: "da mais recente para a mais antiga",
-  empty: "Nenhum Resultado ainda. Use + Registrar para guardar o primeiro.",
+  empty: "Nenhum Resultado ainda. Use Novo registro para guardar o primeiro.",
   fields: [
     { name: "date", kind: "date", label: "Quando?", required: true, defaultToday: true },
     { name: "description", kind: "longtext", label: "Qual foi o impacto?", required: true, rows: 3 },

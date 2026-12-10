@@ -26,7 +26,7 @@ const anyCount = /(^|\D)\d{1,3}(\D|$)/;
 
 async function openDrawer(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "+ Registrar" }).click();
+  await page.getByRole("button", { name: "Novo registro", exact: true }).click();
   await expect(drawerTitle(page)).toBeVisible();
 }
 
@@ -103,7 +103,7 @@ test.describe("001 · Tela", () => {
     }
 
     // Registrar uma Entrega de hoje aumenta o contador em 1.
-    await page.getByRole("button", { name: "+ Registrar" }).click();
+    await page.getByRole("button", { name: "Novo registro", exact: true }).click();
     await drawerTitle(page).fill(unique("Conta no Painel"));
     await saveButton(page).click();
     await expect(page.getByRole("status").filter({ hasText: "salva" })).toBeVisible();

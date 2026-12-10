@@ -54,7 +54,7 @@ export type RecordKindUi = {
   noDate?: string;
   /** Conteúdo da linha da lista (ao lado do dia). */
   renderRow: (item: RecordItem) => ReactNode;
-  /** "Nenhum Feedback ainda. Use + Registrar para guardar o primeiro." */
+  /** "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro." */
   empty: string;
   /** "da mais recente para a mais antiga" */
   order: string;

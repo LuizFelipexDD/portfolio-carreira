@@ -40,10 +40,11 @@ const fieldsOf = (err: unknown): Record<string, string | undefined> =>
 
 type Editing = { kind: "goal"; term: PdiTerm } | { kind: "action"; term: PdiTerm; id: number | null } | null;
 
-/** onModalChange: avisa o App quando a confirmação abre ou fecha, para o topo e o menu também ficarem inert. */
-type Props = { onToast: (text: string) => void; onModalChange?: (open: boolean) => void };
+/** onModalChange: avisa o App quando a confirmação abre ou fecha, para o topo e o menu também ficarem inert.
+ *  onChanged: o load() do App, chamado depois de toda gravação que deu certo, para o Painel não depender de F5 (ticket 301). */
+type Props = { onToast: (text: string) => void; onModalChange?: (open: boolean) => void; onChanged?: () => unknown };
 
-export function PdiView({ onToast, onModalChange }: Props) {
+export function PdiView({ onToast, onModalChange, onChanged }: Props) {
   const [pdi, setPdi] = useState<Pdi | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
@@ -73,6 +74,14 @@ export function PdiView({ onToast, onModalChange }: Props) {
     }
   }, []);
 
+  const changed = useRef(onChanged);
+  changed.current = onChanged;
+  /** Único lugar depois de gravar: avisa o App (o Painel) e recarrega a tela. Falha do App vira o aviso dele. */
+  const reload = useCallback(async () => {
+    changed.current?.();
+    await load();
+  }, [load]);
+
   useEffect(() => {
     load();
     // A IA pode mudar os dados por fora: ao voltar o foco à janela, busca de novo (ADR 0004).
@@ -99,7 +108,7 @@ export function PdiView({ onToast, onModalChange }: Props) {
     } catch (err) {
       return messageOf(err, "Não foi possível salvar o objetivo.");
     }
-    await load();
+    await reload();
     stopEditing(`[data-goal="${term}"]`);
     onToast(`Objetivo do ${TERMS[term].word} prazo salvo.`);
     return null;
@@ -116,7 +125,7 @@ export function PdiView({ onToast, onModalChange }: Props) {
       const fields = fieldsOf(err);
       return fields.title ?? fields.dueDate ?? messageOf(err, "Não foi possível salvar a Ação.");
     }
-    await load();
+    await reload();
     stopEditing(`[data-edit="${saved.id}"]`);
     onToast(id === null ? "Ação criada como A fazer." : "Ação atualizada.");
     return null;
@@ -130,7 +139,7 @@ export function PdiView({ onToast, onModalChange }: Props) {
       onToast(messageOf(err, "Não foi possível mudar a situação."));
       return;
     }
-    await load();
+    await reload();
     if (status === "done") onToast("Ação marcada como Feita.");
   }
 
@@ -153,7 +162,7 @@ export function PdiView({ onToast, onModalChange }: Props) {
     focusNext.current = `[data-new="${toDelete.term}"]`;
     setToDelete(null);
     setBusy(false);
-    await load();
+    await reload();
     onToast("Ação apagada.");
   }
 
