@@ -64,6 +64,7 @@ Configuração em `.env` (copiar de `.env.example`): `APP_PORT=3210`, `TZ=Americ
 7. **Sem internet na tela:** sem CDN, fontes externas ou análises de uso.
 8. Dependência nova ou serviço novo: só com ADR.
 9. **Tipos simples** (Feedback, Curso, Resultado) usam a base `src/core/records.ts` + rotas e tela genéricas; cada tipo novo entra com configuração e uma linha em `TRASHABLE`. Migração: um número por ticket, reservado no marco e integrado em ordem.
+10. **IA (MCP) só lê, por uma ferramenta:** `list_items` com `kind` = `delivery | feedback | course | outcome | pdi`, montada por uma tabela `kind → listar + formatar` em `src/mcp` sobre os `list`/`get` do core. Até 100 itens ou 30.000 caracteres, com `truncated` e `total`. Substitui, para leitura, a lista de ferramentas planejada no ADR 0004; ferramentas de escrita só em marco próprio (ticket 404).
 
 ## Nomes no código
 

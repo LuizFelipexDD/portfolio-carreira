@@ -26,7 +26,29 @@ Sem tela nova: cuidados de tela não se aplicam.
 - Os dados de teste ficam em `.tmp/`; nunca o banco real.
 
 ## Decisões técnicas (Arquiteto)
-(a preencher pelo Arquiteto antes da construção)
+1. **Estender `list_items`, sem ferramenta nova.** `kind` passa a `delivery | feedback | course | outcome | pdi`. Continua a única ferramenta, com `readOnlyHint: true`. Motivo: 1 ferramenta só, a IA já a conhece e nada muda para `delivery` (critério 7).
+2. **Mecanismo genérico em `src/mcp`:** uma tabela `kind → { listar, linha de texto, item estruturado }`. Cada tipo é uma entrada nela; o handler é um só. Só leitura pelo core que já existe: `deliveries.list`, `feedbacks.list`, `courses.list`, `outcomes.list`, `pdi.get`. **Não mexer em `src/core`** (o 403 mexe lá).
+3. **Ordem:** a do core, sem reordenar no MCP (Feedback e Resultado: data desc; Curso: "Em andamento" primeiro, depois conclusão desc; PDI: curto, médio, longo).
+4. **Formato** (`content` em texto para ler e `structuredContent.items` com os mesmos campos, sem `createdAt/updatedAt`). Rótulos iguais aos da tela (`Pdi.tsx`, `feedbackUi.tsx`, `courseUi.tsx`); campo vazio vira "não informado":
+   - Feedback: `- 2026-11-03 · Elogio · de Ana · 1:1 · <texto>` · `{ id, date, giver, context, type, said }`
+   - Curso: `- <nome> · <instituição> · Em andamento | Concluído em AAAA-MM-DD · 40 h · Aprendi: <texto>` · `{ id, name, institution, status, completedOn, hours, learned }`
+   - Resultado: `- 2026-10-01 · <descrição> · Métrica: <x> · Entregas: <título>; <título>` · `{ id, date, description, metric, deliveries: [{ id, date, title }] }`
+   - PDI: título por prazo ("Curto prazo"…), depois `Objetivo: <texto>` e as Ações `  - <título> · prazo AAAA-MM-DD | sem prazo · A fazer | Em andamento | Feita [· ATRASADA]` · `structuredContent.blocks: [{ term, goals: [{ id, text, actions: [{ id, title, dueDate, status, overdue }] }] }]`. Objetivo com texto vazio sai como "Sem objetivo definido" (`NO_GOAL_TEXT`).
+5. **`year`:** vale para `delivery`, `feedback` e `outcome` (filtra por `date`; nos dois novos, no próprio MCP sobre a lista do core). Com `course` ou `pdi` devolve `isError`: "O filtro de ano vale só para Entregas, Feedbacks e Resultados."
+6. **Limite:** até 100 itens **ou** 30.000 caracteres no texto, o que vier antes; item que não cabe inteiro não entra (nunca cortar no meio de um texto). Quando corta: `structuredContent` traz `total` e `truncated: true`, e o texto termina com "Mostrando N de T, do mais recente. Use 'year' para ver um ano." Sem corte: `truncated: false`. O PDI não tem corte (é pequeno).
+7. **Tipo inválido:** o `enum` de `kind` fica no esquema (o teste do 7 confere) com erro próprio em português: "Tipo inválido. Use um destes: delivery (Entregas), feedback (Feedbacks), course (Cursos), outcome (Resultados), pdi (PDI)." A chamada volta com `isError` e essa frase no texto.
+8. **Lixeira:** garantida pelo core (todas as listas e `pdi.get` já filtram `deleted_at IS NULL`; Resultado esconde Entrega ligada que está na Lixeira). O MCP não lê a Lixeira e não ganha `list_trash`.
+9. **Nada escreve:** o servidor registra só `list_items`; o handler só chama `list`/`get`.
+10. README: as 3 perguntas do critério 9 na seção "Conectar ao Claude Code"; a frase "Por enquanto só Entregas" sai.
+
+**Riscos e cuidados (Arquiteto):** risco confirmado como **não** (só lê, sem migração, sem Docker). Regra: os testes usam banco em memória ou pasta em `.tmp/`; ninguém cria `.mcp.json` nem roda o MCP contra o container real; `main.ts` continua com `migration: "new-database-only"`.
+
+**Como o Tester prova (costura MCP, Vitest + `InMemoryTransport`):**
+- `listTools` devolve só `list_items`, com `readOnlyHint: true` e `kind.enum` com os 5 tipos.
+- Um `Portfolio` de teste em que `create`, `update`, `remove`, `restore`, `purge` e `backup` lançam erro: chamar os 5 tipos passa sem nenhum lançar.
+- Cada tipo: campos e ordem dos critérios 1 a 4; um item de cada tipo apagado (e uma Entrega ligada apagada) não aparece.
+- 101 Feedbacks → 100 itens, `truncated: true`, `total: 101` e a frase final; Feedbacks longos (5.000 caracteres) cortam pelos 30.000 sem item pela metade.
+- `kind: "xyz"` → `isError` com os 5 tipos; `course` com `year` → `isError` com a frase do item 5.
 
 ## O que ler
 docs/TEAM.md, este ticket, docs/ARCHITECTURE.md. Técnicos: `src/mcp/server.ts`, `src/mcp/main.ts`, `src/core/index.ts`, `src/core/records.ts`, `src/core/pdi.ts`, `src/core/trash.ts` e os testes `src/mcp/*.test.ts`.
