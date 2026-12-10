@@ -4,6 +4,7 @@
 // tipo "Elogio | Ponto de melhoria" (aria-pressed), "Salvar Feedback", "Editar Feedback …", "Apagar Feedback …",
 // confirmação "Apagar o Feedback?" com foco em Cancelar, Lixeira com etiqueta "Feedback", Painel "Feedbacks registrados".
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { choose, dots } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -94,7 +95,7 @@ test.describe("201 · Tela · Feedbacks", () => {
     const newSaid = unique("Texto corrigido");
     await createViaApi(request, baseURL ?? "", oldSaid);
     await openFeedbacks(page);
-    await page.getByRole("button", { name: `Editar Feedback ${oldSaid}` }).click();
+    await choose(page, "Feedback", oldSaid, "Editar");
     const field = dialog(page).getByLabel("O que disseram?", { exact: true });
     await expect(field).toHaveValue(oldSaid);
     await field.fill(newSaid);
@@ -112,16 +113,16 @@ test.describe("201 · Tela · Feedbacks", () => {
     await createViaApi(request, baseURL ?? "", said);
     const before = await apiCount(request);
     await openFeedbacks(page);
-    const del = page.getByRole("button", { name: `Apagar Feedback ${said}` });
+    const del = dots(page, "Feedback", said);
 
-    await del.click();
+    await choose(page, "Feedback", said, "Excluir");
     await expect(confirm(page)).toContainText("Apagar o Feedback?");
     await expect(confirm(page).getByRole("button", { name: "Cancelar", exact: true })).toBeFocused();
     await confirm(page).getByRole("button", { name: "Cancelar", exact: true }).click();
     await expect(del).toBeFocused(); // foco volta ao botão de origem
     expect(await apiCount(request)).toBe(before);
 
-    await del.click();
+    await choose(page, "Feedback", said, "Excluir");
     await confirm(page).getByRole("button", { name: "Apagar", exact: true }).click();
     await expect(page.getByText("Feedback apagado.")).toBeVisible();
     await expect(page.getByText(said)).toHaveCount(0);
@@ -158,7 +159,7 @@ test.describe("201 · Tela · Feedbacks", () => {
     const said = unique("Preso no Tab");
     await createViaApi(request, baseURL ?? "", said);
     await openFeedbacks(page);
-    await page.getByRole("button", { name: `Apagar Feedback ${said}` }).click();
+    await choose(page, "Feedback", said, "Excluir");
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
       expect(await focusedInside(page, "alertdialog")).not.toMatch(/^fora/);

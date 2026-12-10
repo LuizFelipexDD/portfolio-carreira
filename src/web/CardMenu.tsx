@@ -1,10 +1,10 @@
-// Ticket 401 · Menu de 3 pontinhos dos cartões do PDI (Objetivo e Ação): "Editar" e "Excluir".
+// Ticket 401 · Menu de 3 pontinhos: "Editar" e "Excluir". PDI (Objetivo e Ação) e, desde o 502, as listas de registros.
 // Abre com clique, Enter ou Espaço; fecha com Esc (foco volta aos pontinhos), clique fora, foco fora ou ao escolher.
 // Fechar quando o foco ou o clique sai garante um só menu aberto por vez.
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 type Props = {
-  /** Nome acessível do botão: "Opções do Objetivo X" ou "Opções da Ação X". */
+  /** Nome acessível do botão: "Opções do Objetivo X", "Opções da Entrega X"… */
   label: string;
   /** Atributos de foco e de teste (ex.: data-eg, data-dg): o foco volta aos pontinhos ao fechar a edição ou a confirmação. */
   data: Record<`data-${string}`, string | number>;
@@ -52,6 +52,8 @@ export function CardMenu({ label, data, onEdit, onDelete }: Props) {
 
   const choose = (action: () => void) => {
     setOpen(false);
+    // 502: o foco volta aos pontinhos antes da ação, para quem abre a gaveta ou a confirmação saber a origem.
+    trigger.current?.focus();
     action();
   };
 

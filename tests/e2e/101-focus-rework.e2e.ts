@@ -4,6 +4,7 @@
 // (b) A Lixeira agora carrega à parte: com uma das listas atrasada, o foco depois de apagar e de restaurar
 //     ainda vai ao lugar certo e nunca fica no <body>.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { chooseByKeyboard, dots } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -49,8 +50,7 @@ test.describe("101 · Reconferência do foco (retrabalho 1)", () => {
       const title = unique(`Preso com ${key}`);
       await createViaApi(request, baseURL ?? "", title);
       await page.goto("/#entregas");
-      await page.getByRole("button", { name: `Apagar Entrega ${title}` }).focus();
-      await page.keyboard.press("Enter");
+      await chooseByKeyboard(page, "Entrega", title, "Excluir");
       const dialog = page.getByRole("alertdialog");
       await expect(dialog.getByRole("button", { name: "Cancelar", exact: true })).toBeFocused();
 
@@ -73,17 +73,16 @@ test.describe("101 · Reconferência do foco (retrabalho 1)", () => {
     await createViaApi(request, baseURL ?? "", stays);
     await createViaApi(request, baseURL ?? "", gone);
     await page.goto("/#entregas");
-    await expect(page.getByRole("button", { name: `Apagar Entrega ${gone}` })).toBeVisible();
+    await expect(dots(page, "Entrega", gone)).toBeVisible();
     await delayGet(page, "**/api/trash", 2_500);
 
-    await page.getByRole("button", { name: `Apagar Entrega ${gone}` }).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", gone, "Excluir");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true })).toBeFocused();
     await page.keyboard.press("Enter");
 
     await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: `Apagar Entrega ${stays}` })).toBeFocused({ timeout: 1_500 });
+    await expect(dots(page, "Entrega", stays)).toBeFocused({ timeout: 1_500 });
   });
 
   test("Entregas lentas · depois de restaurar, o foco fica na Lixeira e não cai no body", async ({

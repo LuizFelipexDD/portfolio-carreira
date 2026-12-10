@@ -3,6 +3,7 @@
 // a confirmação (alertdialog) com Cancelar e Apagar, a tela #lixeira com "Apagada em dd/mm/aaaa" e "Restaurar <título>".
 // As Entregas entram pela API; cada teste usa títulos únicos e compara contagens antes e depois.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { choose, dots } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date()); // AAAA-MM-DD
@@ -48,7 +49,7 @@ async function openTrash(page: Page) {
 
 async function deleteFromList(page: Page, title: string) {
   await openDeliveries(page);
-  await page.getByRole("button", { name: `Apagar Entrega ${title}` }).click();
+  await choose(page, "Entrega", title, "Excluir");
   await expect(confirmDialog(page)).toContainText(title);
   await expect(confirmDialog(page)).toContainText("Lixeira por 30 dias");
 }
@@ -65,7 +66,7 @@ test.describe("101 · Tela", () => {
     const before = await apiCount(request);
 
     await openDeliveries(page);
-    await page.getByRole("button", { name: `Editar Entrega ${oldTitle}` }).click();
+    await choose(page, "Entrega", oldTitle, "Editar");
     const titleField = page.getByLabel("O que você entregou?");
     await expect(titleField).toHaveValue(oldTitle);
     await expect(page.getByLabel("Quando?")).toHaveValue(`${year - 1}-06-15`);
@@ -90,7 +91,7 @@ test.describe("101 · Tela", () => {
     const d = await createViaApi(request, baseURL ?? "", title);
 
     await openDeliveries(page);
-    await page.getByRole("button", { name: `Editar Entrega ${title}` }).click();
+    await choose(page, "Entrega", title, "Editar");
     await page.getByLabel("O que você entregou?").fill("");
     await page.getByRole("button", { name: "Salvar alterações" }).click();
 
@@ -110,7 +111,7 @@ test.describe("101 · Tela", () => {
     await deleteFromList(page, title);
     await confirmDialog(page).getByRole("button", { name: "Apagar" }).click();
 
-    await expect(page.getByRole("button", { name: `Apagar Entrega ${title}` })).toHaveCount(0);
+    await expect(dots(page, "Entrega", title)).toHaveCount(0);
     await page.goto("/");
     await expect(panelCounter(page)).toContainText(exactNumber(before - 1));
     await openTrash(page);
@@ -127,7 +128,7 @@ test.describe("101 · Tela", () => {
     await confirmDialog(page).getByRole("button", { name: "Cancelar" }).click();
 
     await expect(confirmDialog(page)).toBeHidden();
-    await expect(page.getByRole("button", { name: `Apagar Entrega ${title}` })).toBeVisible();
+    await expect(dots(page, "Entrega", title)).toBeVisible();
     expect(await apiCount(request)).toBe(before);
     expect((await apiDeliveries(request)).some((x) => x.title === title)).toBe(true);
   });
@@ -142,14 +143,14 @@ test.describe("101 · Tela", () => {
     const before = await apiCount(request);
     await deleteFromList(page, title);
     await confirmDialog(page).getByRole("button", { name: "Apagar" }).click();
-    await expect(page.getByRole("button", { name: `Apagar Entrega ${title}` })).toHaveCount(0);
+    await expect(dots(page, "Entrega", title)).toHaveCount(0);
 
     await openTrash(page);
     await page.getByRole("button", { name: `Restaurar ${title}` }).click();
 
     await expect(page.getByRole("button", { name: `Restaurar ${title}` })).toHaveCount(0);
     await openDeliveries(page);
-    await expect(page.getByRole("button", { name: `Editar Entrega ${title}` })).toBeVisible();
+    await expect(dots(page, "Entrega", title)).toBeVisible();
     expect((await apiDeliveries(request)).find((x) => x.id === d.id)).toMatchObject({ title, date: d.date });
     await page.goto("/");
     await expect(panelCounter(page)).toContainText(exactNumber(before));

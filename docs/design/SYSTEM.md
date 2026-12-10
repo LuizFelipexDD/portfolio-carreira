@@ -166,7 +166,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - Subtítulo da tela: "x% concluído · da esquerda para a direita…". **Sem período do plano** e **sem Competência** na Ação (decisões do M1).
 - **Objetivo editável no próprio bloco:** "Editar" troca o título por um campo de texto com "Cancelar" e "Salvar objetivo". Sem objetivo: a pergunta "Onde você quer chegar em até 6 meses?" e o botão tracejado "+ Escrever o objetivo".
 - **Cartão de Ação (401):** começa recolhido, só com o título e a seta no canto superior direito (título e seta são um botão com `aria-expanded`, 44px). Aberto mostra "Prazo: dd/mm/aaaa", o seletor de situação e o menu de 3 pontinhos ao lado da seta. Continua aberto depois de mudar a situação ou salvar; Ação nova nasce recolhida, com o foco no título. Ordenado por prazo.
-- **Menu de 3 pontinhos (401, Objetivo e Ação):** botão "⋯" de 44px no canto superior direito, nome "Opções do Objetivo X" / "Opções da Ação X". Itens "Editar" e "Excluir" (`role=menuitem`, 44px, Excluir em `--err`). Abre com clique, Enter ou Espaço (foco no 1º item, setas navegam); fecha com Esc (foco volta aos pontinhos), clique ou foco fora e ao escolher; um aberto por vez. Excluir abre a Confirmação de apagar; ao fechá-la, o foco volta aos pontinhos.
+- **Menu de 3 pontinhos (401, Objetivo e Ação; 502, também nas listas de Entregas, Feedbacks, Resultados e Cursos):** botão "⋯" de 44px no canto superior direito, nome "Opções do Objetivo X" / "Opções da Ação X" / "Opções da Entrega X" / "Opções do Feedback X" / "Opções do Resultado X" / "Opções do Curso X". Itens "Editar" e "Excluir" (`role=menuitem`, 44px, Excluir em `--err`). Abre com clique, Enter ou Espaço (foco no 1º item, setas navegam); fecha com Esc (foco volta aos pontinhos), clique ou foco fora e ao escolher; um aberto por vez. Excluir abre a Confirmação de apagar; ao fechá-la, o foco volta aos pontinhos.
 - **Ação atrasada:** borda esquerda de 4px `--err` e etiqueta "Atrasada" ao lado do prazo (nunca só a cor). Recolhida: mantém a borda, e "Atrasada" fica só para leitor de tela.
 - **Criar e editar Ação:** formulário no lugar do cartão, com "Ação" e "Prazo" (os dois obrigatórios), "Cancelar" e "Adicionar Ação" / "Salvar Ação". Erros: "Escreva um título para a Ação." e "Escolha o prazo.". Nova Ação nasce como A fazer.
 - Salvar Ação editada: aviso "Ação atualizada.", sem o título.
@@ -175,19 +175,19 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 
 ### Botão secundário (pílula com contorno)
 - "Editar", "Apagar", "Restaurar" e "Cancelar". Fundo branco, borda `--field-line`, texto 14px, altura mínima 36px (32px dentro do cartão de Ação). Hover: fundo `--acc-w`.
-- "Apagar" usa texto `--err`. O nome acessível repete o item: "Editar Entrega X", "Apagar Ação X", "Restaurar X" (começa pela palavra visível).
+- "Apagar" usa texto `--err`. O nome acessível repete o item: "Restaurar X" (começa pela palavra visível). Nas listas de registros e no PDI, Editar e Excluir ficam no Menu de 3 pontinhos (502).
 
 ### Lista de Entregas (tela Entregas)
 - Título "Entregas" e "N Entregas · da mais recente para a mais antiga". Agrupada por mês ("dezembro de 2026", h2), cada grupo num cartão `--paper`.
-- Linha: dia "07/12" em serifa `--muted`, título 17px 600, ferramentas em meta, e à direita "Editar" e "Apagar".
-- **Editar** abre a mesma gaveta já preenchida, com o título "Editar Entrega", sem o seletor de tipo, sem o relógio e com o botão "Salvar alterações". Aviso: "Entrega atualizada." (sem o título; o item já aparece na lista) e o foco volta ao "Editar" dela.
+- Linha: dia "07/12" em serifa `--muted`, título 17px 600, ferramentas em meta, e no canto superior direito o Menu de 3 pontinhos com "Editar" e "Excluir" (502).
+- **Editar** abre a mesma gaveta já preenchida, com o título "Editar Entrega", sem o seletor de tipo, sem o relógio e com o botão "Salvar alterações". Aviso: "Entrega atualizada." (sem o título; o item já aparece na lista) e o foco volta aos 3 pontinhos dela.
 - Vazio: "Nenhuma Entrega ainda. Use Novo registro para guardar a primeira." em caixa tracejada.
 
 ### Confirmação de apagar
 - Caixa `--paper` de 440px no centro, fundo escurecido, `role="alertdialog"`, `aria-modal`, rótulo e descrição ligados.
 - Título "Apagar a Entrega?" ou "Apagar a Ação do PDI?". Texto: "“X” vai para a Lixeira por 30 dias. Lá você pode restaurar."
 - Botões "Cancelar" (contorno, **recebe o foco**) e "Apagar" (fundo `--err`, texto branco, 48px). Esc, "Cancelar" ou clique fora fecham sem mudar nada.
-- Depois de apagar: aviso "Entrega apagada." ou "Ação apagada.", sem o título (a confirmação já disse que vai para a Lixeira por 30 dias), e o foco vai para o item seguinte da lista.
+- Depois de apagar: aviso "Entrega apagada." ou "Ação apagada.", sem o título (a confirmação já disse que vai para a Lixeira por 30 dias), e o foco vai para o item seguinte da lista (nas listas de registros, os 3 pontinhos dele). Cancelar devolve o foco aos 3 pontinhos de origem.
 
 ### Lixeira (tela nova do M1)
 - Título "Lixeira" e "O que você apaga fica aqui por 30 dias. Depois disso sai de vez, sozinho."
@@ -264,11 +264,11 @@ Protótipo: `docs/design/prototypes/M2/index.html` (usa `tokens.css`; trocar de 
 ### Navegação
 Grupo REGISTROS: Entregas · Feedbacks · Resultados · Cursos. Título e subtítulo como Entregas: "N Feedbacks · da mais recente para a mais antiga". Vazio em caixa tracejada: "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro." (igual para Curso e Resultado).
 
-### Linha de lista de cada tipo (mesma grade das Entregas: dia, conteúdo, "Editar" e "Apagar")
+### Linha de lista de cada tipo (mesma grade das Entregas: dia, conteúdo e o Menu de 3 pontinhos)
 - **Feedback:** dia · etiqueta "Elogio" ou "Ponto de melhoria" (já existentes) + meta "de Ana (gestora) · 1:1" (partes vazias somem) · citação serifada em itálico. Agrupado por mês.
 - **Curso:** dia da conclusão ("—" se Em andamento) · nome 17px 600 · etiqueta de situação + meta "Instituição · 40 h" · "Aprendi: …" em meta, se houver. Etiqueta "Concluído" usa `--ok`/`--ok-w` (texto sempre escrito); "Em andamento" usa a etiqueta neutra (`--ink` sobre `--track`). Ordem: cartão "Em andamento" primeiro, depois "Concluídos · mês" do mais recente ao mais antigo (Em andamento não tem data).
 - **Resultado:** dia · descrição 17px 600 + métrica em pílula `--acc-w`/`--acc-d` serifa 16px ("40%") · abaixo, as Entregas ligadas como etiquetas brancas com borda `--line` (só as não apagadas), ou "Sem Entrega ligada" em meta. Agrupado por mês.
-- Nomes acessíveis dos botões: "Editar Feedback …", "Apagar Curso …" (repetem o item).
+- Nome acessível dos 3 pontinhos: "Opções do Feedback …", "Opções do Curso …", "Opções do Resultado …" (repetem o item; 502).
 
 ### Seletor de tipo e de situação (novo uso do Seletor segmentado)
 - **Tipo do Feedback:** "Elogio | Ponto de melhoria", `aria-pressed`, abre em Elogio, sempre uma opção ativa. Pergunta: "Foi um Elogio ou um Ponto de melhoria?".
@@ -295,7 +295,7 @@ Salvar: "Salvar Feedback" / "Salvar Curso" / "Salvar Resultado"; editar: "Editar
 Faixa `--err-w` com texto `--err` e `role="alert"`: "Não foi possível atualizar a lista. O que está na tela continua valendo." + botão "Tentar de novo". A lista e o foco ficam onde estavam; ao dar certo: aviso "Lista atualizada."
 
 ### Celular e foco (M2)
-Linha em 2 colunas, botões abaixo do texto, gaveta e confirmação em tela cheia/largura toda (ver protótipo M2). Foco: gaveta abre no 1º campo e devolve ao botão de origem; erro vai ao 1º campo ruim; apagar vai ao próximo "Apagar"; restaurar, ao próximo "Restaurar"; fundo `inert` com gaveta ou confirmação abertas.
+Linha em 2 colunas, botões abaixo do texto, gaveta e confirmação em tela cheia/largura toda (ver protótipo M2). Foco: gaveta abre no 1º campo e devolve ao botão de origem; erro vai ao 1º campo ruim; apagar vai aos 3 pontinhos do próximo item; restaurar, ao próximo "Restaurar"; fundo `inert` com gaveta ou confirmação abertas.
 
 ## 10. Marco 3 · PDI com vários Objetivos
 Protótipo: `docs/design/prototypes/M3/index.html` (botões no topo: PDI vazio, muitos Objetivos, celular 390 px). Os 3 prazos continuam lado a lado; só o miolo muda.

@@ -7,6 +7,7 @@
 // Acertos do M1: checklist do Painel que falha ao recarregar mantém lista e foco, com o aviso da seção 9.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { allActions, postAction } from "./pdi-compat.ts";
+import { choose, dots } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -126,8 +127,8 @@ test.describe("202 · Tela · Cursos", () => {
     await createViaApi(request, baseURL ?? "", { name, status: "in_progress" });
     const before = await apiCount(request);
     await openCourses(page);
-    const edit = page.getByRole("button", { name: `Editar Curso ${name}`, exact: true });
-    await edit.click();
+    const edit = dots(page, "Curso", name);
+    await choose(page, "Curso", name, "Editar");
     await expect(dialog(page).getByLabel("Qual é o nome do Curso?", { exact: true })).toHaveValue(name);
     await dialog(page).getByRole("button", { name: "Concluído", exact: true }).click();
     await dialog(page).getByLabel("Quando concluiu?", { exact: true }).fill(today);
@@ -147,16 +148,16 @@ test.describe("202 · Tela · Cursos", () => {
     await createViaApi(request, baseURL ?? "", { name, status: "completed", completedOn: today });
     const before = await apiCount(request);
     await openCourses(page);
-    const del = page.getByRole("button", { name: `Apagar Curso ${name}`, exact: true });
+    const del = dots(page, "Curso", name);
 
-    await del.click();
+    await choose(page, "Curso", name, "Excluir");
     await expect(confirm(page)).toContainText("Apagar o Curso?");
     await expect(confirm(page).getByRole("button", { name: "Cancelar", exact: true })).toBeFocused();
     await confirm(page).getByRole("button", { name: "Cancelar", exact: true }).click();
     await expect(del).toBeFocused();
     expect(await apiCount(request)).toBe(before);
 
-    await del.click();
+    await choose(page, "Curso", name, "Excluir");
     await confirm(page).getByRole("button", { name: "Apagar", exact: true }).click();
     await expect(page.getByText("Curso apagado.")).toBeVisible();
     await expect(page.getByText(name)).toHaveCount(0);
@@ -212,7 +213,7 @@ test.describe("202 · Tela · Cursos", () => {
     const name = unique("Preso no Tab");
     await createViaApi(request, baseURL ?? "", { name, status: "in_progress" });
     await openCourses(page);
-    await page.getByRole("button", { name: `Apagar Curso ${name}`, exact: true }).click();
+    await choose(page, "Curso", name, "Excluir");
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
       expect(await focusedInside(page, "alertdialog")).not.toMatch(/^fora/);

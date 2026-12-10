@@ -1,6 +1,7 @@
 // Ticket 203 · Reconferência do retrabalho 2 (Tester): a espera da contagem de Resultados antes de abrir a
 // confirmação de apagar Entrega não pode deixar o teclado escapar, confirmar sem a contagem nem perder o foco.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { choose, chooseByKeyboard, dots } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -31,7 +32,7 @@ async function openDeliveries(page: Page) {
   await page.goto("/");
   await page.getByRole("link", { name: "Entregas", exact: true }).click();
 }
-const del = (page: Page, title: string) => page.getByRole("button", { name: `Apagar Entrega ${title}`, exact: true });
+const del = (page: Page, title: string) => dots(page, "Entrega", title);
 const confirmBox = (page: Page) => page.getByRole("alertdialog");
 const exists = async (request: APIRequestContext, id: number) =>
   ((await (await request.get("/api/deliveries")).json()) as { id: number }[]).some((d) => d.id === id);
@@ -46,8 +47,7 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     await delivery(request, baseURL ?? "", title, true);
     await slowCount(page, 800);
     await openDeliveries(page);
-    await del(page, title).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir");
     await page.keyboard.press("Shift+Tab");
     await expect(confirmBox(page).getByRole("button", { name: "Apagar", exact: true })).toBeFocused();
     await expect(confirmBox(page)).toContainText(SENTENCE);
@@ -60,8 +60,8 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     const id = await delivery(request, baseURL ?? "", title, true);
     await slowCount(page, 1000);
     await openDeliveries(page);
-    await del(page, title).focus();
-    for (let i = 0; i < 4; i++) await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir"); // 502: o 1º Enter agora escolhe Excluir no menu
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
     await page.keyboard.press(" ");
     await expect(confirmBox(page)).toContainText(SENTENCE);
     expect(await exists(request, id)).toBe(true);
@@ -80,8 +80,7 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     const id = await delivery(request, baseURL ?? "", title, true);
     await slowCount(page, 800);
     await openDeliveries(page);
-    await del(page, title).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir");
     await page.keyboard.press("Escape");
     await page.waitForTimeout(1500);
     await expect(confirmBox(page)).toHaveCount(0);
@@ -90,8 +89,7 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     await expect(del(page, title)).not.toBeFocused();
     expect(await exists(request, id)).toBe(true);
     // E dá para abrir de novo.
-    await del(page, title).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir");
     await expect(confirmBox(page)).toContainText(SENTENCE);
   });
 
@@ -104,8 +102,7 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     const id = await delivery(request, baseURL ?? "", title, true);
     await slowCount(page, 500, true);
     await openDeliveries(page);
-    await del(page, title).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir");
     await page.keyboard.press("Tab");
     const apagar = confirmBox(page).getByRole("button", { name: "Apagar", exact: true });
     await expect(apagar).toBeFocused();
@@ -126,8 +123,8 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     await delivery(request, baseURL ?? "", b);
     await slowCount(page, 800);
     await openDeliveries(page);
-    await del(page, a).click();
-    await del(page, b).click();
+    await choose(page, "Entrega", a, "Excluir");
+    await choose(page, "Entrega", b, "Excluir");
     await expect(confirmBox(page)).toContainText(b);
     await page.waitForTimeout(1200);
     await expect(confirmBox(page)).toHaveCount(1);
@@ -145,7 +142,7 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
     const id = await delivery(request, baseURL ?? "", title, true);
     await slowCount(page, 800);
     await openDeliveries(page);
-    await del(page, title).click();
+    await choose(page, "Entrega", title, "Excluir");
     await page.getByRole("heading", { level: 1 }).click();
     await page.waitForTimeout(1200);
     expect(await exists(request, id)).toBe(true);
@@ -166,7 +163,7 @@ test.describe("203 · Reconferência 2 · espera da contagem", () => {
       const id = await delivery(request, baseURL ?? "", title, true);
       await slowCount(page, 1000);
       await openDeliveries(page);
-      await del(page, title).click();
+      await choose(page, "Entrega", title, "Excluir");
       await page.getByRole("link", { name: "Resultados", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Resultados", exact: true })).toBeVisible();
       await page.waitForTimeout(1500);

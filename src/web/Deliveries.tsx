@@ -1,10 +1,11 @@
 import type { Delivery } from "./api.ts";
+import { CardMenu } from "./CardMenu.tsx";
 import { deliveryDate } from "./format.ts";
 
 type Props = {
   deliveries: Delivery[] | null;
   error: string | null;
-  /** Ticket 101: "Editar" e "Apagar" em cada Entrega. */
+  /** Ticket 101: "Editar" e "Excluir" em cada Entrega (no menu de 3 pontinhos desde o 502). */
   onEdit: (delivery: Delivery) => void;
   onDelete: (delivery: Delivery) => void;
 };
@@ -32,26 +33,12 @@ export function Deliveries({ deliveries, error, onEdit, onDelete }: Props) {
                 </time>
                 <span className="entry-title">{d.title}</span>
               </div>
-              <div className="acts">
-                <button
-                  type="button"
-                  className="lnk"
-                  data-edit={d.id}
-                  aria-label={`Editar Entrega ${d.title}`}
-                  onClick={() => onEdit(d)}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className="lnk del"
-                  data-del={d.id}
-                  aria-label={`Apagar Entrega ${d.title}`}
-                  onClick={() => onDelete(d)}
-                >
-                  Apagar
-                </button>
-              </div>
+              <CardMenu
+                label={`Opções da Entrega ${d.title}`}
+                data={{ "data-edit": d.id, "data-del": d.id }}
+                onEdit={() => onEdit(d)}
+                onDelete={() => onDelete(d)}
+              />
             </li>
           ))}
         </ul>
