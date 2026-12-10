@@ -45,6 +45,8 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
       return true;
     } catch (err) {
       setErrors((all) => ({ ...all, [ui.kind]: messageOf(err) }));
+      // Sem a lista nova (depois de apagar ou de editar), o foco pendente não espera a próxima carga.
+      if (pendingFocus.current?.kind === ui.kind) pendingFocus.current = null;
       return false;
     }
   }, []);
@@ -120,10 +122,7 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
       showToast(`${ui.singular} apagad${ending(ui)}.`);
       const loaded = await loadKind(ui);
       // Sem a lista nova, o foco não espera a próxima carga: vai já para o título.
-      if (!loaded && pendingFocus.current?.kind === ui.kind) {
-        pendingFocus.current = null;
-        document.getElementById(headingOf(ui))?.focus();
-      }
+      if (!loaded) document.getElementById(headingOf(ui))?.focus();
       changed.current();
     } catch (err) {
       setToDelete(null);

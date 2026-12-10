@@ -299,6 +299,7 @@ async function main(): Promise<number> {
       if (!same(old[key], now[key])) throw new Error(`Depois de atualizar, ${key} mudou.`);
     }
     pass("Entregas, PDI, Lixeira e contador de Entregas iguais aos de antes");
+    const madeHere = new Set<number>();
     for (const kind of NEW_KINDS) {
       await expectStatus("GET", `/api/${kind.plural}`, 200);
       let sample: Record<string, unknown> = kind.sample;
@@ -307,6 +308,7 @@ async function main(): Promise<number> {
           date: "2026-12-01",
           title: "Ensaio: Entrega do Resultado",
         });
+        madeHere.add(linked.id);
         sample = { ...sample, deliveryIds: [linked.id] };
       }
       const created = await expectStatus("POST", `/api/${kind.plural}`, 201, sample);
@@ -324,7 +326,9 @@ async function main(): Promise<number> {
     // e) caminho de volta: a imagem antiga abre o banco já migrado
     startContainer(IMAGE_FROM);
     await waitHealthy();
-    if (!same(await expectStatus("GET", "/api/deliveries", 200), old.deliveries))
+    // As Entregas criadas pelo ensaio no passo d ficam de fora; todas as de antes têm de estar iguais.
+    const back = (await expectStatus("GET", "/api/deliveries", 200)) as { id: number }[];
+    if (!same(back.filter((d) => !madeHere.has(d.id)), old.deliveries) || back.length !== old.deliveries.length + madeHere.size)
       throw new Error("No caminho de volta, as Entregas mudaram.");
     pass("caminho de volta: a versão antiga abre o banco migrado e as Entregas estão iguais");
   } catch (err) {

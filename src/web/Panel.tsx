@@ -18,7 +18,8 @@ const TERMS: Record<PdiTerm, { short: string; name: string }> = {
   long: { short: "Longo", name: "Longo prazo" },
 };
 const TERM_ORDER: PdiTerm[] = ["short", "medium", "long"];
-const RELOAD_FAILED = "Não foi possível atualizar a lista. O que está na tela continua valendo.";
+const RELOAD_FAILED =
+  "Não foi possível atualizar a lista. O que está na tela continua valendo. Os números do topo podem estar desatualizados.";
 
 /** Contador do Painel: role="group" com o rótulo como nome acessível. */
 function Counter({ id, label, value }: { id: string; label: string; value: number | null | undefined }) {

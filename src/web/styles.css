@@ -828,6 +828,10 @@ input {
   text-transform: capitalize;
   margin: var(--sp-20) 0 0;
 }
+/* Grupos próprios (ex.: Cursos "Em andamento"): o texto já vem escrito como deve aparecer. */
+.month-h.own {
+  text-transform: none;
+}
 .tag {
   align-self: flex-start;
   font-size: var(--fs-13);

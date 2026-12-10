@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
-import { COURSE_UI } from "./courseUi.tsx";
-
 import { Deliveries } from "./Deliveries.tsx";
-import { FEEDBACK_UI } from "./feedbackUi.tsx";
 import { greetingDate } from "./format.ts";
 import { KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
-import { OUTCOME_UI } from "./outcomeUi.tsx";
 import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
-import type { RecordKindUi } from "./records.ts";
+import { RECORD_KINDS } from "./recordKinds.ts";
 import { Trash } from "./Trash.tsx";
 import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
-
-/** Tipos simples de registro (R3): cada tipo novo entra com uma linha aqui e o seu arquivo de interface. */
-const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI, OUTCOME_UI, COURSE_UI];
 
 const VIEWS: Record<string, string> = {
   "#entregas": "entregas",
@@ -212,14 +205,17 @@ export function App() {
 
   function askDelete(delivery: Delivery) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setToDelete(delivery);
     deleteTarget.current = delivery.id;
-    setLinkedOutcomes(0);
-    // Sem a contagem (falha na API), a confirmação segue sem a frase dos Resultados.
+    // A contagem chega antes de a confirmação abrir: o leitor de tela já lê a frase e não dá para confirmar sem ela.
+    // Sem a contagem (falha na API), a confirmação abre sem a frase dos Resultados.
     api
       .outcomeCount(delivery.id)
-      .then((count) => setLinkedOutcomes((n) => (deleteTarget.current === delivery.id ? count : n)))
-      .catch(() => undefined);
+      .catch(() => 0)
+      .then((count) => {
+        if (deleteTarget.current !== delivery.id) return;
+        setLinkedOutcomes(count);
+        setToDelete(delivery);
+      });
   }
 
   async function confirmDelete() {
