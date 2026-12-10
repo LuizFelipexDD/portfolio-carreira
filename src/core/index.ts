@@ -4,6 +4,7 @@ import { createCourses } from "./course.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
 import { createFeedbacks } from "./feedback.ts";
+import { createOutcomes } from "./outcome.ts";
 import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
@@ -19,6 +20,7 @@ export {
   type FeedbackContext,
   type FeedbackType,
 } from "./feedback.ts";
+export { type LinkedDelivery, OUTCOME_MESSAGES, type Outcome } from "./outcome.ts";
 export {
   PDI_MESSAGES,
   PDI_STATUSES,
@@ -196,11 +198,14 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   const feedbacks = createFeedbacks(db);
   /** Cursos (ticket 202), na mesma base. */
   const courses = createCourses(db);
+  /** Resultados ligados a Entregas (ticket 203), na mesma base mais a ligação. */
+  const outcomes = createOutcomes(db);
 
   return {
     deliveries,
     feedbacks,
     courses,
+    outcomes,
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),

@@ -51,7 +51,7 @@ describe("201 · Migração 0003 sobre um banco da versão 2", () => {
     await (await buildApp({ dataDir, port: 3222, backupDir, now: () => NOW })).close();
 
     const after = inspectV2(dbFile);
-    expect(after.userVersion).toBe(4); // 202: a 0004 segue a 0003 na mesma partida
+    expect(after.userVersion).toBe(5); // 203: a 0004 e a 0005 seguem a 0003 na mesma partida
     expect(after.tables).toContain("feedback");
     expect(after.delivery).toEqual(before.delivery);
     expect(after.pdi).toEqual(before.pdi);

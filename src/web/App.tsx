@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { COURSE_UI } from "./courseUi.tsx";
+
 import { Deliveries } from "./Deliveries.tsx";
 import { FEEDBACK_UI } from "./feedbackUi.tsx";
 import { greetingDate } from "./format.ts";
 import { KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
+import { OUTCOME_UI } from "./outcomeUi.tsx";
 import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
@@ -14,7 +16,7 @@ import { Trash } from "./Trash.tsx";
 import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
 
 /** Tipos simples de registro (R3): cada tipo novo entra com uma linha aqui e o seu arquivo de interface. */
-const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI, COURSE_UI];
+const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI, OUTCOME_UI, COURSE_UI];
 
 const VIEWS: Record<string, string> = {
   "#entregas": "entregas",
@@ -27,6 +29,14 @@ const REGISTER_KINDS = [
   { kind: "delivery", label: "Entrega" },
   ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
 ];
+/** Frase da confirmação de apagar a Entrega ligada a Resultados (SYSTEM.md seção 9); nada sem ligação. */
+const linkedNote = (n: number) =>
+  n === 0
+    ? undefined
+    : n === 1
+      ? "Ela está ligada a 1 Resultado; ele continua, sem mostrar esta Entrega."
+      : `Ela está ligada a ${n} Resultados; eles continuam, sem mostrar esta Entrega.`;
+
 const RESTORED: Record<string, string> = {
   delivery: "Entrega restaurada.",
   pdi_action: "Ação restaurada.",
@@ -49,6 +59,9 @@ export function App() {
   // Ticket 101: editar, apagar e Lixeira.
   const [editing, setEditing] = useState<Delivery | null>(null);
   const [toDelete, setToDelete] = useState<Delivery | null>(null);
+  /** Ticket 203, critério 7: quantos Resultados ativos estão ligados à Entrega da confirmação (N vem do core). */
+  const [linkedOutcomes, setLinkedOutcomes] = useState(0);
+  const deleteTarget = useRef<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [trashItems, setTrashItems] = useState<TrashItem[] | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
@@ -200,6 +213,13 @@ export function App() {
   function askDelete(delivery: Delivery) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setToDelete(delivery);
+    deleteTarget.current = delivery.id;
+    setLinkedOutcomes(0);
+    // Sem a contagem (falha na API), a confirmação segue sem a frase dos Resultados.
+    api
+      .outcomeCount(delivery.id)
+      .then((count) => setLinkedOutcomes((n) => (deleteTarget.current === delivery.id ? count : n)))
+      .catch(() => undefined);
   }
 
   async function confirmDelete() {
@@ -355,6 +375,7 @@ export function App() {
       {kinds.modals}
       <ConfirmDelete
         target={toDelete ? { what: "a Entrega", title: toDelete.title } : null}
+        note={linkedNote(linkedOutcomes)}
         busy={deleting}
         onCancel={cancelDelete}
         onConfirm={confirmDelete}

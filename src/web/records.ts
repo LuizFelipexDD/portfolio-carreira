@@ -24,6 +24,8 @@ export type FieldSpec =
   | (BaseField & { kind: "longtext"; rows?: number; placeholder?: string })
   | (BaseField & { kind: "date"; defaultToday?: boolean })
   | (BaseField & { kind: "number"; placeholder?: string })
+  /** Escolha múltipla de Entregas ativas (ticket 203). Valor: ids separados por vírgula; vai à API como number[]. */
+  | (BaseField & { kind: "deliveries"; from: string })
   | (BaseField & {
       kind: "choice";
       options: readonly { value: string; label: string }[];
@@ -63,7 +65,8 @@ export function initialValues(fields: readonly FieldSpec[], item: RecordItem | n
   const values: FieldValues = {};
   for (const field of fields) {
     const current = item?.[field.name];
-    if (item) values[field.name] = current === null || current === undefined ? null : String(current);
+    if (field.kind === "deliveries") values[field.name] = linkedIds(item?.[field.from]);
+    else if (item) values[field.name] = current === null || current === undefined ? null : String(current);
     else if (field.kind === "date" && field.defaultToday) values[field.name] = today;
     else if (field.kind === "choice") values[field.name] = field.defaultValue ?? null;
     else values[field.name] = null;
@@ -80,12 +83,20 @@ export function payloadOf(fields: readonly FieldSpec[], values: FieldValues): Re
       body[field.name] = null;
       continue;
     }
-    if (field.kind === "number") body[field.name] = value === null || value.trim() === "" ? null : Number(value);
+    if (field.kind === "deliveries") body[field.name] = idsOf(value);
+    else if (field.kind === "number") body[field.name] = value === null || value.trim() === "" ? null : Number(value);
     else if (field.kind === "date") body[field.name] = value ?? "";
     else body[field.name] = value;
   }
   return body;
 }
+
+/** Ids das Entregas já ligadas ao item ([{ id }]) no formato do valor do campo. */
+const linkedIds = (linked: unknown): string =>
+  Array.isArray(linked) ? linked.map((d) => String((d as { id: unknown }).id)).join(",") : "";
+
+/** "3,7" → [3, 7]. */
+export const idsOf = (value: FieldValue): number[] => (value ? value.split(",").map(Number) : []);
 
 /** Datas das listas: moram em format.ts (ticket 202, R7). */
 export { dayMonth, monthOf } from "./format.ts";

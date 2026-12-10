@@ -7,9 +7,10 @@ const KIND_LABEL: Record<string, string> = {
   pdi_action: "Ação do PDI",
   feedback: "Feedback",
   course: "Curso",
+  outcome: "Resultado",
 };
 /** Tipos de nome masculino: "Apagado em" (o padrão é "Apagada em", de Entrega e Ação). */
-const MASCULINE = new Set(["feedback", "course"]);
+const MASCULINE = new Set(["feedback", "course", "outcome"]);
 const TERM_LABEL: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
 
 /** "Entrega" ou "Ação do PDI · Curto prazo" (docs/design/SYSTEM.md). */

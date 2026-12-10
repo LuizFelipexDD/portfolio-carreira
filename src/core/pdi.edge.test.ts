@@ -48,7 +48,7 @@ describe("102 · Bordas da abertura (ADR 0007)", () => {
     const p = openPortfolio({ dataDir, migration: "new-database-only" });
     p.close();
 
-    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(4); // 202: versão mais nova
+    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(5); // 203: versão mais nova
   });
 
   it("Banco mais novo que o código abre normalmente e não muda de versão", () => {
@@ -80,7 +80,7 @@ describe("102 · Bordas da abertura (ADR 0007)", () => {
     portfolio.close();
 
     expect(preMigrationBackup).toBeNull();
-    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(4); // 202: versão mais nova
+    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(5); // 203: versão mais nova
   });
 });
 

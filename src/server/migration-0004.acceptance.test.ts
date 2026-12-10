@@ -53,7 +53,7 @@ describe("202 · Migração 0004 sobre um banco da versão 3", () => {
     await (await buildApp({ dataDir, port: 3232, backupDir, now: () => NOW })).close();
 
     const after = inspectDatabase(dbFile);
-    expect(after.userVersion).toBe(4);
+    expect(after.userVersion).toBe(5); // 203: a 0005 segue a 0004 na mesma partida
     expect(after.tables).toContain("course");
     for (const t of OLD_TABLES) expect(after.rows[t], t).toEqual(before.rows[t]);
 

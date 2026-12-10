@@ -846,3 +846,73 @@ input {
   font-size: var(--fs-14);
   margin-top: var(--sp-12);
 }
+
+/* Ticket 203 · Resultado: métrica, Entregas ligadas na linha e escolha de Entregas na gaveta (protótipo M2). */
+.metric {
+  font: var(--fw-semibold) var(--fs-16) var(--serif);
+  background: var(--acc-w);
+  color: var(--acc-d);
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-10);
+  align-self: flex-start;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  font-size: var(--fs-13);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-pill);
+  padding: var(--sp-2) var(--sp-10);
+  background: var(--white);
+  overflow-wrap: anywhere;
+}
+.fill {
+  color: var(--ok);
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-13);
+}
+.pick-search {
+  width: 100%;
+  margin-top: var(--sp-8);
+}
+.pick {
+  max-height: 220px;
+  overflow: auto;
+  border: var(--bw) solid var(--field-line);
+  border-radius: var(--r-field);
+  background: var(--white);
+  margin: var(--sp-8) 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.pick label {
+  display: flex;
+  gap: var(--sp-10);
+  align-items: center;
+  min-height: var(--hit-md);
+  padding: var(--sp-4) var(--sp-12);
+  border-top: var(--bw) solid var(--line);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pick label:first-child {
+  border-top: 0;
+}
+.pick input {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: none;
+  accent-color: var(--ok);
+}
+.pick small {
+  color: var(--muted);
+  margin-left: auto;
+  white-space: nowrap;
+}

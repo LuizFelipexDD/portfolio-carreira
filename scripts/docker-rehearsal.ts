@@ -36,6 +36,13 @@ const NEW_KINDS = [
     counter: "coursesCompleted",
     sample: { name: "Ensaio: Curso de teste", status: "completed", completedOn: "2026-12-01" },
   },
+  // Ticket 203: Resultado fora do Painel (sem contador); o ensaio o liga a uma Entrega criada antes (R8).
+  {
+    plural: "outcomes",
+    counter: null,
+    sample: { date: "2026-12-01", description: "Ensaio: Resultado de teste" },
+    linkDelivery: true,
+  },
 ] as const;
 
 /** Recusa qualquer nome fora do prefixo: o ensaio nunca mexe em outro recurso. */
@@ -294,7 +301,21 @@ async function main(): Promise<number> {
     pass("Entregas, PDI, Lixeira e contador de Entregas iguais aos de antes");
     for (const kind of NEW_KINDS) {
       await expectStatus("GET", `/api/${kind.plural}`, 200);
-      await expectStatus("POST", `/api/${kind.plural}`, 201, kind.sample);
+      let sample: Record<string, unknown> = kind.sample;
+      if ("linkDelivery" in kind) {
+        const linked = await expectStatus("POST", "/api/deliveries", 201, {
+          date: "2026-12-01",
+          title: "Ensaio: Entrega do Resultado",
+        });
+        sample = { ...sample, deliveryIds: [linked.id] };
+      }
+      const created = await expectStatus("POST", `/api/${kind.plural}`, 201, sample);
+      if ("linkDelivery" in kind && created.deliveries?.length !== 1)
+        throw new Error("O Resultado do ensaio não ficou ligado à Entrega.");
+      if (kind.counter === null) {
+        pass(`/api/${kind.plural} responde e aceita 1 item ligado a uma Entrega`);
+        continue;
+      }
       const counters = (await expectStatus("GET", `/api/dashboard?year=${year}`, 200)).counters;
       if (typeof counters[kind.counter] !== "number") throw new Error(`O contador ${kind.counter} não é número.`);
       pass(`/api/${kind.plural} responde, aceita 1 item e counters.${kind.counter} é número`);
