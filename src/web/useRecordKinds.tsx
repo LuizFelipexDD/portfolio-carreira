@@ -9,7 +9,7 @@ import type { RecordKindUi } from "./records.ts";
 
 type Options = {
   kinds: readonly RecordKindUi[];
-  /** "+ Registrar": destino do foco quando quem abriu a gaveta não existe mais. */
+  /** "Novo registro": destino do foco quando quem abriu a gaveta não existe mais. */
   recButton: RefObject<HTMLButtonElement | null>;
   /** true enquanto o seletor "Entrega | Feedback" troca de gaveta: o foco fica na gaveta nova. */
   switching: RefObject<boolean>;
@@ -61,7 +61,7 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
     }
   }, [items]);
 
-  // Gaveta: ao fechar, o foco volta a quem abriu (ou a "+ Registrar"), salvo na troca pelo seletor.
+  // Gaveta: ao fechar, o foco volta a quem abriu (ou a "Novo registro"), salvo na troca pelo seletor.
   const drawerOpen = drawer !== null;
   const wasOpen = useRef(false);
   useEffect(() => {

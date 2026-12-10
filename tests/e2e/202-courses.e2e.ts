@@ -34,7 +34,7 @@ async function openCourses(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Cursos", exact: true })).toBeVisible();
 }
 async function openNewCourse(page: Page) {
-  await page.getByRole("button", { name: "+ Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Novo registro", exact: true }).click();
   await dialog(page).getByRole("button", { name: "Curso", exact: true }).click();
 }
 const focusedInside = (page: Page, role: string) =>
@@ -191,11 +191,11 @@ test.describe("202 · Tela · Cursos", () => {
   });
 
   for (const key of ["Tab", "Shift+Tab"] as const) {
-    test(`Cuidado de tela · Com a gaveta aberta, ${key} não sai dela; Esc fecha e o foco volta a "+ Registrar"`, async ({
+    test(`Cuidado de tela · Com a gaveta aberta, ${key} não sai dela; Esc fecha e o foco volta a "Novo registro"`, async ({
       page,
     }) => {
       await openCourses(page);
-      const origin = page.getByRole("button", { name: "+ Registrar", exact: true });
+      const origin = page.getByRole("button", { name: "Novo registro", exact: true });
       await openNewCourse(page);
       for (let i = 0; i < 14; i++) {
         await page.keyboard.press(key);

@@ -13,7 +13,7 @@ export const FEEDBACK_UI: RecordKindUi = {
   pluralLabel: "Feedbacks",
   article: "o",
   order: "da mais recente para a mais antiga",
-  empty: "Nenhum Feedback ainda. Use + Registrar para guardar o primeiro.",
+  empty: "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro.",
   fields: [
     { name: "date", kind: "date", label: "Quando?", required: true, defaultToday: true },
     { name: "said", kind: "longtext", label: "O que disseram?", required: true, rows: 4 },

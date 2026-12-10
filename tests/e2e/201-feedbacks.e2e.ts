@@ -31,7 +31,7 @@ async function openFeedbacks(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Feedbacks", exact: true })).toBeVisible();
 }
 async function openNewFeedback(page: Page) {
-  await page.getByRole("button", { name: "+ Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Novo registro", exact: true }).click();
   await dialog(page).getByRole("button", { name: "Feedback", exact: true }).click();
 }
 const focusedInside = (page: Page, role: string) =>
@@ -138,11 +138,11 @@ test.describe("201 · Tela · Feedbacks", () => {
   });
 
   for (const key of ["Tab", "Shift+Tab"] as const) {
-    test(`Cuidado de tela · Com a gaveta aberta, ${key} não sai dela; Esc fecha e o foco volta a "+ Registrar"`, async ({
+    test(`Cuidado de tela · Com a gaveta aberta, ${key} não sai dela; Esc fecha e o foco volta a "Novo registro"`, async ({
       page,
     }) => {
       await openFeedbacks(page);
-      const origin = page.getByRole("button", { name: "+ Registrar", exact: true });
+      const origin = page.getByRole("button", { name: "Novo registro", exact: true });
       await openNewFeedback(page);
       for (let i = 0; i < 12; i++) {
         await page.keyboard.press(key);

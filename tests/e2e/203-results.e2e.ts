@@ -46,7 +46,7 @@ async function openResults(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Resultados", exact: true })).toBeVisible();
 }
 async function openNewResult(page: Page) {
-  await page.getByRole("button", { name: "+ Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Novo registro", exact: true }).click();
   await dialog(page).getByRole("button", { name: "Resultado", exact: true }).click();
 }
 const focusedInside = (page: Page, role: string) =>
@@ -232,14 +232,14 @@ test.describe("203 · Tela · Resultados", () => {
   });
 
   for (const key of ["Tab", "Shift+Tab"] as const) {
-    test(`Cuidado de tela · Com a gaveta aberta, ${key} não sai dela; Esc fecha e o foco volta a "+ Registrar"`, async ({
+    test(`Cuidado de tela · Com a gaveta aberta, ${key} não sai dela; Esc fecha e o foco volta a "Novo registro"`, async ({
       page,
       request,
       baseURL,
     }) => {
       await newDelivery(request, baseURL ?? "", unique("Para ter caixas"));
       await openResults(page);
-      const origin = page.getByRole("button", { name: "+ Registrar", exact: true });
+      const origin = page.getByRole("button", { name: "Novo registro", exact: true });
       await openNewResult(page);
       for (let i = 0; i < 16; i++) {
         await page.keyboard.press(key);
