@@ -3,7 +3,8 @@
 // 2) o título do grupo de Cursos aparece "Em andamento" (sem maiúscula no "a"), como o usuário vê;
 // 3) o aviso de falha ao recarregar também fala dos números do topo.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { allActions, postAction } from "./pdi-compat.ts";
+import { postAction } from "./pdi-compat.ts";
+import { choose, chooseByKeyboard } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -40,7 +41,7 @@ test.describe("203 · Reconferência 1 · Tester", () => {
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Entregas", exact: true }).click();
-    await page.getByRole("button", { name: `Apagar Entrega ${title}`, exact: true }).click();
+    await choose(page, "Entrega", title, "Excluir");
     const confirm = page.getByRole("alertdialog");
     await confirm.waitFor({ state: "visible", timeout: 10_000 });
     // Lido no mesmo instante em que abre: sem esperar a frase chegar depois.
@@ -63,8 +64,7 @@ test.describe("203 · Reconferência 1 · Tester", () => {
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Entregas", exact: true }).click();
-    await page.getByRole("button", { name: `Apagar Entrega ${title}`, exact: true }).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true })).toBeFocused();
     await page.keyboard.press("Escape");
@@ -76,7 +76,7 @@ test.describe("203 · Reconferência 1 · Tester", () => {
     const shown = await page
       .getByText(/^em andamento$/i)
       .first()
-      .innerText(); // innerText aplica o text-transform
+      .textContent(); // innerText aplica o text-transform
     expect(shown).toBe("Em andamento");
   });
 

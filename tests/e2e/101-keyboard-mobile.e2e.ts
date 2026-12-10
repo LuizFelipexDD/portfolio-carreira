@@ -3,6 +3,7 @@
 // o resto da página fica inert; depois de uma ação o foco nunca fica no <body>; nada passa da largura da tela.
 // As Entregas entram pela API, com títulos únicos; nenhum teste depende de outro.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { chooseByKeyboard, dots } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -52,14 +53,15 @@ test.describe("101 · Teclado, foco e 390 px", () => {
     await page.goto("/#entregas");
     await expect(page.getByRole("heading", { level: 1, name: "Entregas" })).toBeVisible();
 
-    await tabTo(page, `Editar Entrega ${old}`);
+    await tabTo(page, `Opções da Entrega ${old}`);
     await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter"); // 502: primeiro item do menu é Editar
     const title = page.getByLabel("O que você entregou?");
     await expect(title).toBeFocused();
     await title.fill(fresh);
     await page.keyboard.press("Enter");
 
-    await expect(page.getByRole("button", { name: `Editar Entrega ${fresh}` })).toBeFocused();
+    await expect(dots(page, "Entrega", fresh)).toBeFocused();
     await expect(page.getByText(old)).toHaveCount(0);
   });
 
@@ -72,8 +74,7 @@ test.describe("101 · Teclado, foco e 390 px", () => {
     await createViaApi(request, baseURL ?? "", title);
     await page.goto("/#entregas");
 
-    await page.getByRole("button", { name: `Apagar Entrega ${title}` }).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", title, "Excluir");
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancelar" })).toBeFocused();
@@ -82,7 +83,7 @@ test.describe("101 · Teclado, foco e 390 px", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await page.reload();
-    await expect(page.getByRole("button", { name: `Apagar Entrega ${title}` })).toBeVisible();
+    await expect(dots(page, "Entrega", title)).toBeVisible();
   });
 
   // D-01 (Momento 2): em 04cba7a o foco cai no <body> nos 3 jeitos de fechar (SYSTEM.md: "Nunca deixar o foco no <body>").
@@ -95,9 +96,8 @@ test.describe("101 · Teclado, foco e 390 px", () => {
       const title = unique(`Fechar com ${how}`);
       await createViaApi(request, baseURL ?? "", title);
       await page.goto("/#entregas");
-      const del = page.getByRole("button", { name: `Apagar Entrega ${title}` });
-      await del.focus();
-      await page.keyboard.press("Enter");
+      const del = dots(page, "Entrega", title);
+      await chooseByKeyboard(page, "Entrega", title, "Excluir");
       const dialog = page.getByRole("alertdialog");
       await expect(dialog).toBeVisible();
 
@@ -121,8 +121,7 @@ test.describe("101 · Teclado, foco e 390 px", () => {
     await createViaApi(request, baseURL ?? "", gone);
     await page.goto("/#entregas");
 
-    await page.getByRole("button", { name: `Apagar Entrega ${gone}` }).focus();
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, "Entrega", gone, "Excluir");
     await expect(page.getByRole("alertdialog")).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("alertdialog").getByRole("button", { name: "Apagar" })).toBeFocused();
@@ -150,7 +149,7 @@ test.describe("101 · Teclado, foco e 390 px", () => {
     await expect(page.getByRole("button", { name: `Restaurar ${title}` })).toHaveCount(0);
     await expect.poll(() => focusedTag(page)).not.toBe("BODY");
     await page.goto("/#entregas");
-    await expect(page.getByRole("button", { name: `Editar Entrega ${title}` })).toBeVisible();
+    await expect(dots(page, "Entrega", title)).toBeVisible();
   });
 
   test("390 px · Entregas, confirmação e Lixeira cabem na tela, com Editar, Apagar e Restaurar visíveis", async ({
@@ -168,14 +167,20 @@ test.describe("101 · Teclado, foco e 390 px", () => {
     await page.goto("/#entregas");
     await expect(page.getByRole("heading", { level: 1, name: "Entregas" })).toBeVisible();
     await noHorizontalScroll(page);
-    for (const name of [`Editar Entrega ${long}`, `Apagar Entrega ${long}`]) {
-      const box = await page.getByRole("button", { name }).boundingBox();
+    await dots(page, "Entrega", long).click(); // 502: Editar e Excluir ficam no menu de 3 pontinhos
+    for (const loc of [
+      dots(page, "Entrega", long),
+      page.getByRole("menuitem", { name: "Editar", exact: true }),
+      page.getByRole("menuitem", { name: "Excluir", exact: true }),
+    ]) {
+      const name = (await loc.getAttribute("aria-label")) ?? (await loc.textContent());
+      const box = await loc.boundingBox();
       expect(box, `${name} sem caixa`).not.toBeNull();
       if (!box) return;
       expect(box.x + box.width, `${name} passou da borda`).toBeLessThanOrEqual(390);
     }
 
-    await page.getByRole("button", { name: `Apagar Entrega ${long}` }).click();
+    await page.getByRole("menuitem", { name: "Excluir", exact: true }).click();
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();

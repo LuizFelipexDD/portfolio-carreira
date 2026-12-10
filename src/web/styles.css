@@ -1303,3 +1303,19 @@ fieldset.field > legend.q {
     min-height: var(--hit-md);
   }
 }
+
+/* Ticket 502 · Menu de 3 pontinhos nas listas de registros: no canto superior direito da linha. */
+.entry:has(> .pdi-menu) {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--sp-16);
+}
+.entry:has(> .pdi-menu) > .entry-body {
+  flex: 1;
+  min-width: 0;
+}
+.entry > .pdi-menu {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin: calc(var(--sp-6) * -1) calc(var(--sp-8) * -1) 0 0;
+}

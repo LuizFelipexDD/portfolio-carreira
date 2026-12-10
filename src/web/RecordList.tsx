@@ -1,4 +1,5 @@
 import type { RecordItem } from "./api.ts";
+import { CardMenu } from "./CardMenu.tsx";
 import { dayMonth, monthOf, type RecordKindUi } from "./records.ts";
 
 type Props = {
@@ -71,26 +72,12 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
                       ) : null}
                       {ui.renderRow(item)}
                     </div>
-                    <div className="acts">
-                      <button
-                        type="button"
-                        className="lnk"
-                        data-redit={item.id}
-                        aria-label={`Editar ${ui.singular} ${title}`}
-                        onClick={() => onEdit(item)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        className="lnk del"
-                        data-rdel={item.id}
-                        aria-label={`Apagar ${ui.singular} ${title}`}
-                        onClick={() => onDelete(item)}
-                      >
-                        Apagar
-                      </button>
-                    </div>
+                    <CardMenu
+                      label={`Opções ${ui.article === "a" ? "da" : "do"} ${ui.singular} ${title}`}
+                      data={{ "data-redit": item.id, "data-rdel": item.id }}
+                      onEdit={() => onEdit(item)}
+                      onDelete={() => onDelete(item)}
+                    />
                   </li>
                 );
               })}

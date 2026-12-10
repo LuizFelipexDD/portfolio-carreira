@@ -6,6 +6,7 @@
 // apagado.", Lixeira com etiqueta "Resultado", "Resultado restaurado." e, ao apagar a Entrega, "Ela está ligada a
 // N Resultados; eles continuam, sem mostrar esta Entrega." (N do core).
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { choose } from "./records-menu.ts";
 
 const TZ = "America/Sao_Paulo";
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
@@ -37,8 +38,13 @@ const confirm = (page: Page) => page.getByRole("alertdialog");
 const row = (page: Page, text: string) => page.getByRole("listitem").filter({ hasText: text });
 const picker = (page: Page) => dialog(page).getByRole("group", { name: /^Entregas ligadas/ });
 const box = (page: Page, title: string) => picker(page).getByRole("checkbox", { name: new RegExp(esc(title)) });
-const button = (page: Page, verb: "Editar" | "Apagar", description: string) =>
-  page.getByRole("button", { name: new RegExp(`^${verb} Resultado ${esc(description)}`) });
+/** 502: Editar e Excluir ficam no menu de 3 pontinhos "Opções do Resultado …". */
+const dotsOf = (page: Page, description: string) =>
+  page.getByRole("button", { name: new RegExp(`^Opções do Resultado ${esc(description)}`) });
+async function pick(page: Page, item: "Editar" | "Excluir", description: string) {
+  await dotsOf(page, description).click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+}
 
 async function openResults(page: Page) {
   await page.goto("/");
@@ -106,16 +112,16 @@ test.describe("203 · Tela · Resultados", () => {
     await expect(row(page, description)).toContainText(a);
     await expect(row(page, description)).toContainText(b);
 
-    await button(page, "Editar", description).click();
+    await pick(page, "Editar", description);
     await expect(box(page, a)).toBeChecked(); // edição já vem marcada
     await box(page, a).uncheck();
     await dialog(page).getByRole("button", { name: "Salvar alterações", exact: true }).click();
     await expect(page.getByText("Resultado atualizado.")).toBeVisible();
     await expect(row(page, description)).toContainText(b);
     await expect(row(page, description)).not.toContainText(a);
-    await expect(button(page, "Editar", description)).toBeFocused();
+    await expect(dotsOf(page, description)).toBeFocused();
 
-    await button(page, "Editar", description).click();
+    await pick(page, "Editar", description);
     await box(page, b).uncheck();
     await dialog(page).getByRole("button", { name: "Salvar alterações", exact: true }).click();
     await expect(row(page, description)).toContainText("Sem Entrega ligada");
@@ -137,7 +143,7 @@ test.describe("203 · Tela · Resultados", () => {
 
     await page.goto("/");
     await page.getByRole("link", { name: "Entregas", exact: true }).click();
-    await page.getByRole("button", { name: `Apagar Entrega ${title}`, exact: true }).click();
+    await choose(page, "Entrega", title, "Excluir");
     await expect(confirm(page)).toContainText(
       "Ela está ligada a 2 Resultados; eles continuam, sem mostrar esta Entrega.",
     );
@@ -149,7 +155,7 @@ test.describe("203 · Tela · Resultados", () => {
     const free = unique("Entrega solta");
     await newDelivery(request, baseURL ?? "", free);
     await page.reload();
-    await page.getByRole("button", { name: `Apagar Entrega ${free}`, exact: true }).click();
+    await choose(page, "Entrega", free, "Excluir");
     await expect(confirm(page)).not.toContainText("Resultado");
     await confirm(page).getByRole("button", { name: "Cancelar", exact: true }).click();
 
@@ -187,7 +193,7 @@ test.describe("203 · Tela · Resultados", () => {
       (await request.delete(`/api/deliveries/${id}`, { data: {}, headers: { origin: baseURL ?? "" } })).status(),
     ).toBe(204);
     await openResults(page);
-    await button(page, "Editar", description).click();
+    await pick(page, "Editar", description);
     await dialog(page).getByLabel("Número ou métrica", { exact: true }).fill("10%");
     await dialog(page).getByRole("button", { name: "Salvar alterações", exact: true }).click();
     await expect(row(page, description)).toContainText("10%");
@@ -210,14 +216,14 @@ test.describe("203 · Tela · Resultados", () => {
     const description = unique("Para a Lixeira");
     await newOutcome(request, baseURL ?? "", description, [id]);
     await openResults(page);
-    const del = button(page, "Apagar", description);
-    await del.click();
+    const del = dotsOf(page, description);
+    await pick(page, "Excluir", description);
     await expect(confirm(page)).toContainText("Apagar o Resultado?");
     await expect(confirm(page).getByRole("button", { name: "Cancelar", exact: true })).toBeFocused();
     await confirm(page).getByRole("button", { name: "Cancelar", exact: true }).click();
     await expect(del).toBeFocused();
 
-    await del.click();
+    await pick(page, "Excluir", description);
     await confirm(page).getByRole("button", { name: "Apagar", exact: true }).click();
     await expect(page.getByText("Resultado apagado.")).toBeVisible();
     await expect(page.getByText(description)).toHaveCount(0);
@@ -255,7 +261,7 @@ test.describe("203 · Tela · Resultados", () => {
     const description = unique("Preso no Tab");
     await newOutcome(request, baseURL ?? "", description);
     await openResults(page);
-    await button(page, "Apagar", description).click();
+    await pick(page, "Excluir", description);
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
       expect(await focusedInside(page, "alertdialog")).not.toMatch(/^fora/);
