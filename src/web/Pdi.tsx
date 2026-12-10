@@ -11,6 +11,7 @@ import {
   type PdiTerm,
   pdiApi,
 } from "./api.ts";
+import { CardMenu } from "./CardMenu.tsx";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { isoNumericDate } from "./format.ts";
 
@@ -81,6 +82,15 @@ export function PdiView({ onToast, onModalChange, onChanged }: Props) {
   const [editing, setEditing] = useState<Editing>(null);
   const [toDelete, setToDeleteState] = useState<ToDelete>(null);
   const [busy, setBusy] = useState(false);
+  /** Ticket 401: Ações abertas. Fica aqui para sobreviver à edição e ao recarregar os dados; não vai para o F5. */
+  const [openActs, setOpenActs] = useState<ReadonlySet<number>>(() => new Set());
+  const toggleAct = useCallback((id: number) => {
+    setOpenActs((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }, []);
   const root = useRef<HTMLElement>(null);
   /** Para onde o foco vai depois da próxima renderização (seletor dentro da tela). */
   const focusNext = useRef<string | null>(null);
@@ -158,7 +168,8 @@ export function PdiView({ onToast, onModalChange, onChanged }: Props) {
       return fields.title ?? fields.dueDate ?? fields.goalId ?? messageOf(err, "Não foi possível salvar a Ação.");
     }
     await reload();
-    stopEditing(`[data-edit="${saved.id}"]`);
+    // Ação nova nasce recolhida: o foco vai para o título dela, que é visível. Editada continua aberta.
+    stopEditing(id === null ? `[data-toggle="${saved.id}"]` : `[data-edit="${saved.id}"]`);
     onToast(id === null ? "Ação criada como A fazer." : "Ação atualizada.");
     return null;
   }
@@ -235,6 +246,8 @@ export function PdiView({ onToast, onModalChange, onChanged }: Props) {
                 onSaveAction={saveAction}
                 onStatus={setStatus}
                 onDelete={setToDelete}
+                openActs={openActs}
+                onToggle={toggleAct}
               />
             ))}
           </div>
@@ -273,6 +286,8 @@ type LaneProps = {
   onSaveAction: (id: number | null, goalId: number, title: string, dueDate: string) => Promise<string | null>;
   onStatus: (action: PdiAction, status: PdiStatus) => void;
   onDelete: (target: ToDelete) => void;
+  openActs: ReadonlySet<number>;
+  onToggle: (id: number) => void;
 };
 
 function Lane(props: LaneProps) {
@@ -358,6 +373,8 @@ function GoalCard({
   onSaveAction,
   onStatus,
   onDelete,
+  openActs,
+  onToggle,
 }: LaneProps & { goal: PdiGoalView; options: GoalOption[] }) {
   const { id, term, text, actions, progress, done = 0, total = 0 } = goal;
   const mine = editing?.term === term ? editing : null;
@@ -382,26 +399,12 @@ function GoalCard({
           <h2 className="pdi-goal">{text}</h2>
           <p className="meta pdi-goal-count">{total > 0 ? countText(done, total, progress) : "Nenhuma Ação ainda"}</p>
         </div>
-        <div className="pdi-act-buttons pdi-goal-tools">
-          <button
-            type="button"
-            className="pdi-btn"
-            data-eg={id}
-            aria-label={`Editar Objetivo ${text}`}
-            onClick={() => onEdit({ kind: "goal", term, id })}
-          >
-            Editar
-          </button>
-          <button
-            type="button"
-            className="pdi-btn del"
-            data-dg={id}
-            aria-label={`Apagar Objetivo ${text}`}
-            onClick={() => onDelete({ kind: "goal", goal })}
-          >
-            Apagar
-          </button>
-        </div>
+        <CardMenu
+          label={`Opções do Objetivo ${text}`}
+          data={{ "data-eg": id, "data-dg": id }}
+          onEdit={() => onEdit({ kind: "goal", term, id })}
+          onDelete={() => onDelete({ kind: "goal", goal })}
+        />
       </div>
       {total > 0 && <ProgressBar label={`Progresso do Objetivo ${text}`} progress={progress} />}
 
@@ -423,7 +426,8 @@ function GoalCard({
             <ActionCard
               key={action.id}
               action={action}
-              goalText={text}
+              open={openActs.has(action.id)}
+              onToggle={() => onToggle(action.id)}
               onEdit={() => onEdit({ kind: "action", term, id: action.id })}
               onStatus={(status) => onStatus(action, status)}
               onDelete={() => onDelete({ kind: "action", action })}
@@ -469,61 +473,71 @@ function ProgressBar({ label, progress }: { label: string; progress: number | nu
   );
 }
 
+/** Ticket 401: recolhida mostra só o título e a seta; aberta mostra prazo, situação e o menu de 3 pontinhos. */
 function ActionCard({
   action,
-  goalText,
+  open,
+  onToggle,
   onEdit,
   onStatus,
   onDelete,
 }: {
   action: PdiAction;
-  goalText: string;
+  open: boolean;
+  onToggle: () => void;
   onEdit: () => void;
   onStatus: (status: PdiStatus) => void;
   onDelete: () => void;
 }) {
+  const bodyId = `pdi-act-body-${action.id}`;
   return (
     <div className={action.overdue ? "pdi-act late" : "pdi-act"}>
-      <div className="pdi-act-title">{action.title}</div>
-      <div className="pdi-act-row">
-        <span className="pdi-chip" title={goalText}>
-          Objetivo: {goalText}
-        </span>
-        <span>{action.dueDate ? `Prazo: ${isoNumericDate(action.dueDate)}` : "Sem prazo"}</span>
-        {action.overdue && <span className="pdi-late">Atrasada</span>}
+      <div className="pdi-act-head">
+        <button
+          type="button"
+          className="pdi-act-toggle"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          data-toggle={action.id}
+          onClick={onToggle}
+        >
+          <span className="pdi-act-title">{action.title}</span>
+          {action.overdue && !open && <span className="sr">, Atrasada</span>}
+          <span className="pdi-chev" aria-hidden="true">
+            {open ? "▴" : "▾"}
+          </span>
+        </button>
+        {open && (
+          <CardMenu
+            label={`Opções da Ação ${action.title}`}
+            data={{ "data-edit": action.id, "data-del": action.id }}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        )}
       </div>
-      <fieldset className="pdi-seg" aria-label={`Situação de ${action.title}`}>
-        {STATUSES.map(([status, label]) => (
-          <button
-            key={status}
-            type="button"
-            aria-pressed={action.status === status}
-            data-status={`${action.id}-${status}`}
-            onClick={() => onStatus(status)}
-          >
-            {label}
-          </button>
-        ))}
-      </fieldset>
-      <div className="pdi-act-buttons">
-        <button
-          type="button"
-          className="pdi-btn"
-          data-edit={action.id}
-          aria-label={`Editar Ação ${action.title}`}
-          onClick={onEdit}
-        >
-          Editar
-        </button>
-        <button
-          type="button"
-          className="pdi-btn del"
-          data-del={action.id}
-          aria-label={`Apagar Ação ${action.title}`}
-          onClick={onDelete}
-        >
-          Apagar
-        </button>
+      <div id={bodyId} hidden={!open}>
+        {open && (
+          <>
+            <div className="pdi-act-row">
+              <span>{action.dueDate ? `Prazo: ${isoNumericDate(action.dueDate)}` : "Sem prazo"}</span>
+              {action.overdue && <span className="pdi-late">Atrasada</span>}
+            </div>
+            <fieldset className="pdi-seg" aria-label={`Situação de ${action.title}`}>
+              {STATUSES.map(([status, label]) => (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={action.status === status}
+                  data-status={`${action.id}-${status}`}
+                  onClick={() => onStatus(status)}
+                >
+                  {label}
+                </button>
+              ))}
+            </fieldset>
+          </>
+        )}
       </div>
     </div>
   );

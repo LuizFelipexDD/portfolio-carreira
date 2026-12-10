@@ -3,6 +3,7 @@
 // (src/server/migration-0006.acceptance.test.ts), porque o servidor de tela parte sempre de um banco novo.
 // Nomes visíveis vêm do protótipo do M3 (docs/specs/tests/302.md); sem classes CSS. Cada teste zera o PDI pela API.
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
+import { actionChoose, choose, expandAction, goalMenu } from "./pdi-compat.ts";
 
 const BLOCKS = {
   short: "Curto prazo · até 6 meses",
@@ -102,7 +103,8 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await page.getByRole("button", { name: "Adicionar Ação", exact: true }).click();
     const card = goalCard(page, g2);
     await expect(card.getByText(title, { exact: true })).toBeVisible();
-    await expect(card.getByText(`Objetivo: ${g2}`, { exact: true })).toBeVisible();
+    // 401: a etiqueta "Objetivo: nome" saiu da tela PDI (continua no Painel, Critério 7).
+    await expect(card.getByText(`Objetivo: ${g2}`, { exact: true })).toHaveCount(0);
     await expect(goalCard(page, g1).getByText(title, { exact: true })).toHaveCount(0);
   });
 
@@ -123,6 +125,7 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await expect(termBar(page, "short")).toHaveAttribute("aria-valuenow", "25");
     await expect(goalBar(page, g1)).toHaveAttribute("aria-valuenow", "0");
 
+    await expandAction(page, t1); // 401: a Ação começa recolhida
     await page
       .getByRole("group", { name: `Situação de ${t1}`, exact: true })
       .getByRole("button", { name: "Feita", exact: true })
@@ -139,13 +142,13 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     const text = unique("Original");
     await apiGoal(request, "long", text);
     await openPdi(page);
-    const edit = page.getByRole("button", { name: `Editar Objetivo ${text}`, exact: true });
+    const edit = goalMenu(page, text); // 401: Editar no menu de 3 pontinhos; o foco volta a ele
 
     for (const [value, message] of [
       ["   ", "Escreva o Objetivo."],
       ["x".repeat(501), "O Objetivo pode ter até 500 caracteres."],
     ] as const) {
-      await edit.click();
+      await choose(edit, "Editar");
       const field = page.getByLabel("Objetivo", { exact: true });
       await field.fill(value);
       await page.getByRole("button", { name: "Salvar Objetivo", exact: true }).click();
@@ -158,7 +161,7 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await expect(goalCard(page, text)).toBeVisible();
 
     const renamed = unique("Renomeado");
-    await edit.click();
+    await choose(edit, "Editar");
     await page.getByLabel("Objetivo", { exact: true }).fill(renamed);
     await page.getByRole("button", { name: "Salvar Objetivo", exact: true }).click();
     await expect(goalCard(page, renamed)).toBeVisible();
@@ -181,8 +184,8 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await openPdi(page);
     await expect(termBar(page, "short")).toHaveAttribute("aria-valuenow", "33");
 
-    const del = page.getByRole("button", { name: `Apagar Objetivo ${text}`, exact: true });
-    await del.click();
+    const del = goalMenu(page, text); // 401: Excluir no menu; o foco volta aos 3 pontinhos
+    await choose(del, "Excluir");
     const dialog = page.getByRole("alertdialog", { name: "Apagar o Objetivo?", exact: true });
     await expect(dialog).toContainText(text);
     await expect(dialog).toContainText(/\b2 Ações\b/);
@@ -194,7 +197,7 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await expect(dialog).toBeHidden();
     await expect(del).toBeFocused();
 
-    await del.click();
+    await choose(del, "Excluir");
     await dialog.getByRole("button", { name: "Apagar", exact: true }).click();
     await expect(goalCard(page, text)).toHaveCount(0);
     await expect(page.getByText(a1, { exact: true })).toHaveCount(0);
@@ -251,7 +254,7 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await openPdi(page);
     await expect(goalBar(page, from)).toHaveAttribute("aria-valuenow", "100");
 
-    await page.getByRole("button", { name: `Editar Ação ${title}`, exact: true }).click();
+    await actionChoose(page, title, "Editar");
     const select = page.getByLabel("Objetivo", { exact: true });
     await expect(select.getByRole("option")).toHaveText([from, to]);
     await select.selectOption({ label: to });

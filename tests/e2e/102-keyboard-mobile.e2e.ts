@@ -3,7 +3,16 @@
 // Esc/Cancelar/clique fora fecham sem mudar nada; depois de uma ação o foco nunca fica no <body>;
 // depois de apagar a Ação, o foco vai para "+ Nova Ação do PDI" do mesmo bloco. Títulos únicos, sem ordem.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { ensureGoal, postAction } from "./pdi-compat.ts";
+import {
+  actionChoose,
+  actionMenu,
+  actionToggle,
+  chooseByKeyboard,
+  ensureGoal,
+  expandAction,
+  goalMenu,
+  postAction,
+} from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -48,7 +57,7 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     const goal = unique("Objetivo pelo teclado");
     await openPdi(page);
     const region = page.getByRole("region", { name: LONG });
-    const edit = region.getByRole("button", { name: `Editar Objetivo ${goal}`, exact: true });
+    const edit = goalMenu(region, goal); // 401: Editar fica no menu de 3 pontinhos do Objetivo
 
     await region.getByRole("button", { name: "+ Novo Objetivo" }).focus();
     await page.keyboard.press("Enter");
@@ -84,7 +93,12 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await page.getByLabel("Prazo", { exact: true }).fill(dayIn(10));
     await page.keyboard.press("Enter");
 
-    await expect(page.getByRole("button", { name: `Editar Ação ${title}` })).toBeFocused();
+    // 401: a Ação nova nasce recolhida e o foco fica no título dela; Enter abre o cartão.
+    const toggle = actionToggle(page, title);
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     const done = page.getByRole("group", { name: `Situação de ${title}` }).getByRole("button", { name: "Feita" });
     await done.focus();
@@ -104,8 +118,8 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await apiCreate(request, baseURL ?? "", "medium", title);
     await openPdi(page);
 
-    await page.getByRole("button", { name: `Apagar Ação ${title}` }).focus();
-    await page.keyboard.press("Enter");
+    await expandAction(page, title);
+    await chooseByKeyboard(actionMenu(page, title), "Excluir");
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancelar" })).toBeFocused();
@@ -126,9 +140,9 @@ test.describe("102 · Teclado, foco e 390 px", () => {
       const title = unique(`Fechar Ação com ${how}`);
       await apiCreate(request, baseURL ?? "", "medium", title);
       await openPdi(page);
-      const del = page.getByRole("button", { name: `Apagar Ação ${title}` });
-      await del.focus();
-      await page.keyboard.press("Enter");
+      await expandAction(page, title);
+      const del = actionMenu(page, title); // 401: o foco volta aos 3 pontinhos de onde saiu o Excluir
+      await chooseByKeyboard(del, "Excluir");
       const dialog = page.getByRole("alertdialog");
       await expect(dialog).toBeVisible();
 
@@ -139,7 +153,8 @@ test.describe("102 · Teclado, foco e 390 px", () => {
       await expect(dialog).toBeHidden();
       await expect(del).toBeFocused();
       await page.reload();
-      await expect(page.getByRole("button", { name: `Apagar Ação ${title}` })).toBeVisible();
+      await expandAction(page, title);
+      await expect(actionMenu(page, title)).toBeVisible();
     });
   }
 
@@ -152,8 +167,8 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await apiCreate(request, baseURL ?? "", "long", title);
     await openPdi(page);
 
-    await page.getByRole("button", { name: `Apagar Ação ${title}` }).focus();
-    await page.keyboard.press("Enter");
+    await expandAction(page, title);
+    await chooseByKeyboard(actionMenu(page, title), "Excluir");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("alertdialog").getByRole("button", { name: "Apagar" })).toBeFocused();
     await page.keyboard.press("Enter");
@@ -171,12 +186,26 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await openPdi(page);
     await noHorizontalScroll(page);
 
-    for (const name of [`Editar Ação ${long}`, `Apagar Ação ${long}`]) {
-      const box = await page.getByRole("button", { name }).boundingBox();
+    // 401: seta e 3 pontinhos no lugar de Editar/Apagar; com 44 px e dentro da tela, assim como os itens do menu.
+    await expandAction(page, long);
+    const menu = actionMenu(page, long);
+    await menu.click();
+    const controls = [
+      ["seta", actionToggle(page, long).locator(".pdi-chev")],
+      ["3 pontinhos", menu],
+      ["Editar", page.getByRole("menuitem", { name: "Editar", exact: true })],
+      ["Excluir", page.getByRole("menuitem", { name: "Excluir", exact: true })],
+    ] as const;
+    for (const [name, control] of controls) {
+      const box = await control.boundingBox();
       expect(box, `${name} sem caixa`).not.toBeNull();
       if (!box) return;
+      expect(box.x, `${name} passou da borda`).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, `${name} passou da borda`).toBeLessThanOrEqual(390);
+      expect(box.height, `${name} menor que 44 px`).toBeGreaterThanOrEqual(44);
     }
+    await noHorizontalScroll(page);
+    await page.keyboard.press("Escape");
     const group = await page.getByRole("group", { name: `Situação de ${long}` }).boundingBox();
     expect(group).not.toBeNull();
     if (group) expect(group.x + group.width).toBeLessThanOrEqual(390);
@@ -186,7 +215,7 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await noHorizontalScroll(page);
     await page.getByRole("button", { name: "Cancelar", exact: true }).click();
 
-    await page.getByRole("button", { name: `Apagar Ação ${long}` }).click();
+    await actionChoose(page, long, "Excluir");
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();

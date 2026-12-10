@@ -1,7 +1,7 @@
 // Ticket 103 · PDI no Painel: contador com seletor e checklist "O que fazer" (Playwright + Edge).
 // Cada teste zera o PDI pela API antes, então não depende da ordem dos outros arquivos.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { allActions, postAction } from "./pdi-compat.ts";
+import { allActions, expandAction, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -163,6 +163,7 @@ test.describe("103 · PDI no Painel", () => {
 
     await page.getByRole("link", { name: "PDI", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Seu PDI" })).toBeVisible();
+    await expandAction(page, first); // 401: a Ação começa recolhida
     await expect(
       page.getByRole("group", { name: `Situação de ${first}` }).getByRole("button", { name: "Feita" }),
     ).toHaveAttribute("aria-pressed", "true");

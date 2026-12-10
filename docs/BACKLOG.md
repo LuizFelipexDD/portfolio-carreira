@@ -2,12 +2,17 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Marco 3 · Ajustes de uso e PDI com vários Objetivos (spec `docs/specs/M3.md`) · EM ANDAMENTO
+## Marco 4 · PDI mais limpo (spec `docs/specs/M4.md`) · EM ANDAMENTO
+| Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
+|---|---|---|---|---|---|
+| 401 | Ação recolhível e menu de 3 pontinhos no Objetivo e na Ação | AFK | não | nada | feito (main) |
+
+## Marco 3 · Ajustes de uso e PDI com vários Objetivos (spec `docs/specs/M3.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 301 | Ajustes rápidos: Painel automático, "Situação" sem marrom, botão "Novo registro" | AFK | não | nada | feito (main 82031e4) |
 | 302 | PDI com vários Objetivos por prazo, Ações ligadas a um Objetivo | AFK | sim | 301 | feito (main 142aada) |
-| 303 | Atualizar o sistema no computador do usuário | HITL | sim | 301, 302 | a fazer |
+| 303 | Atualizar o sistema no computador do usuário | HITL | sim | 301, 302 | feito (uso real confirmado) |
 
 ## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -26,6 +31,7 @@
 | 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | feito (uso real confirmado) |
 
 ## Ideias futuras
+- Sobras do M4 (não bloqueiam): se a exclusão falhar, o foco do teclado se perde (já existia; `test.fail` em `tests/e2e/401-tester.e2e.ts`); o script de ensaio Docker ainda cria Ações no formato antigo e precisa ser ajustado antes do próximo ticket de risco; teste 103 critério 4 é instável; 5 sugestões em `docs/reviews/401.md`.
 - Sobras do M3 (não bloqueiam): "Abrir/Recolher todos" do protótipo, não construído; rodar o reparo de Ações sem Objetivo só quando o banco está na versão 6 (sugestão do Reviewer); mensagem da API para Objetivo vazio é "Escreva o Objetivo: ele não pode ficar vazio." e a da tela "Escreva o Objetivo." (aceito); testes com mais de um PDI (`pdi_id` diferente de 1) não foram feitos; `docs/design/SYSTEM.md` tem 303 linhas.
 - Sobras do M2 (não bloqueiam): limite de tempo de 2 s só na contagem de Resultados ao apagar Entrega (`src/web/api.ts:23`; sem ele, se o servidor travar, o teclado fica preso até apertar Esc); D-02 do Tester (trocar de tela durante a espera mostra a confirmação na outra tela; teste `test.fail` em `tests/e2e/203-r2-tester.e2e.ts`).
 - Pequenas melhorias do M1: centralizar formatação de data/prazo e recarregar lista com foco se o checklist falhar.

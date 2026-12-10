@@ -1,6 +1,53 @@
 // 302 · Ponte para os testes de tela antigos do PDI (102, 103, 202, 203 e 301): desde o 302 cada prazo tem vários
 // Objetivos e cada Ação nasce num deles. Estes helpers deixam os testes antigos com as mesmas verificações.
-import { type APIRequestContext, expect } from "@playwright/test";
+import { type APIRequestContext, expect, type Locator, type Page } from "@playwright/test";
+
+// 401 · Na tela PDI a Ação começa recolhida (só título e seta) e Editar/Excluir ficam no menu de 3 pontinhos.
+// Estes helpers abrem o cartão e o menu; as verificações dos testes antigos continuam as mesmas.
+type Scope = Page | Locator;
+
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Botão que abre/recolhe a Ação (título + seta). Recolhida e atrasada, o nome ganha ", Atrasada". */
+export const actionToggle = (s: Scope, title: string) =>
+  s
+    .getByRole("button", { name: new RegExp(`^${escapeRe(title)}(\\s*, Atrasada)?$`) })
+    .and(s.locator("[aria-expanded]"));
+
+/** Abre o cartão da Ação, se estiver recolhido. */
+export async function expandAction(s: Scope, title: string) {
+  const toggle = actionToggle(s, title);
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
+
+export const actionMenu = (s: Scope, title: string) =>
+  s.getByRole("button", { name: `Opções da Ação ${title}`, exact: true });
+export const goalMenu = (s: Scope, text: string) =>
+  s.getByRole("button", { name: `Opções do Objetivo ${text}`, exact: true });
+
+/** Clica nos 3 pontinhos e escolhe o item ("Editar" ou "Excluir"). */
+export async function choose(trigger: Locator, item: "Editar" | "Excluir") {
+  await trigger.click();
+  await trigger.page().getByRole("menuitem", { name: item, exact: true }).click();
+}
+
+/** Mesmo caminho só com o teclado: foco nos pontinhos, Enter abre (foco em Editar), seta para baixo vai a Excluir. */
+export async function chooseByKeyboard(trigger: Locator, item: "Editar" | "Excluir") {
+  await trigger.focus();
+  await trigger.press("Enter");
+  const page = trigger.page();
+  await expect(page.getByRole("menuitem", { name: "Editar", exact: true })).toBeFocused();
+  if (item === "Excluir") await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: item, exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+}
+
+/** Abre a Ação e escolhe Editar ou Excluir no menu dela. */
+export async function actionChoose(s: Scope, title: string, item: "Editar" | "Excluir") {
+  await expandAction(s, title);
+  await choose(actionMenu(s, title), item);
+}
 
 type Term = "short" | "medium" | "long";
 type Action = { id: number; title: string; status: string; dueDate: string | null };

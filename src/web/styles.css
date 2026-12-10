@@ -1050,3 +1050,95 @@ fieldset.field > legend.q {
   margin-left: auto;
   white-space: nowrap;
 }
+
+/* Ticket 401 · Ação recolhível e menu de 3 pontinhos (Objetivo e Ação). */
+.pdi-act-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.pdi-act-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-height: var(--hit-md);
+  cursor: pointer;
+}
+.pdi-act-toggle .pdi-act-title {
+  flex: 1;
+  min-width: 0;
+}
+.pdi-chev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--hit-md);
+  height: var(--hit-md);
+  color: var(--muted);
+}
+.pdi-menu {
+  position: relative;
+  flex: none;
+}
+.pdi-icon-btn {
+  font: inherit;
+  font-size: var(--fs-18);
+  width: var(--hit-md);
+  height: var(--hit-md);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pdi-icon-btn:hover,
+.pdi-icon-btn[aria-expanded="true"] {
+  background: var(--acc-w);
+}
+.pdi-menu-list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: var(--z-scrim);
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-card-sm);
+  box-shadow: var(--shadow-drawer);
+  padding: var(--sp-4);
+}
+.pdi-menu-list [role="menuitem"] {
+  font: inherit;
+  text-align: left;
+  min-height: var(--hit-md);
+  padding: 0 var(--sp-12);
+  border: 0;
+  border-radius: var(--r-field);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pdi-menu-list [role="menuitem"]:hover,
+.pdi-menu-list [role="menuitem"]:focus-visible {
+  background: var(--acc-w);
+}
+.pdi-menu-list .del {
+  color: var(--err);
+}
+.pdi-goal-head {
+  flex-wrap: nowrap;
+}
+.pdi-goal-head .pdi-menu {
+  margin: calc(var(--sp-8) * -1) calc(var(--sp-8) * -1) 0 0;
+}

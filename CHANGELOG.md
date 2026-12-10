@@ -2,6 +2,12 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 401 · PDI mais limpo
+- Cada Ação aparece fechada, só com o título. A setinha abre e mostra prazo e situação.
+- Objetivo e Ação ganharam um menu de 3 pontinhos com Editar e Excluir, no lugar dos botões.
+- A etiqueta "Objetivo: nome" saiu da tela PDI (continua no Painel).
+- Ainda não está no seu computador: falta a atualização.
+
 ## 2026-12-10 · Ticket 302 · PDI com vários Objetivos
 - Em cada prazo (Curto, Médio, Longo) agora cabem vários Objetivos, cada um com as suas Ações. Cada Ação mostra de qual Objetivo faz parte, também no checklist do Painel.
 - O progresso soma todas as Ações. Dá para editar um Objetivo, mover uma Ação para outro Objetivo do mesmo prazo e apagar (Objetivo e Ações vão juntos para a Lixeira; a confirmação diz quantas Ações vão).

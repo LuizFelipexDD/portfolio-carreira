@@ -3,7 +3,7 @@
 // "+ Nova Ação do PDI" do mesmo bloco; na Lixeira, etiqueta "Ação do PDI · <bloco>" e "Apagada em dd/mm/aaaa · sai
 // de vez em N dias"; restaurar diz "Ação restaurada.", a Ação volta ao seu bloco e o foco nunca fica no <body>.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { postAction } from "./pdi-compat.ts";
+import { actionMenu, chooseByKeyboard, expandAction, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -41,8 +41,8 @@ test.describe("102 · Ação do PDI pela Lixeira, teclado e 390 px", () => {
     await page.goto("/#pdi");
     const medium = page.getByRole("region", { name: MEDIUM });
 
-    await medium.getByRole("button", { name: `Apagar Ação ${title}` }).focus();
-    await page.keyboard.press("Enter");
+    await expandAction(medium, title); // 401: abrir o cartão e escolher Excluir no menu, pelo teclado
+    await chooseByKeyboard(actionMenu(medium, title), "Excluir");
     const dialog = page.getByRole("alertdialog", { name: "Apagar a Ação do PDI?" });
     await expect(dialog.getByRole("button", { name: "Cancelar", exact: true })).toBeFocused();
     await expect(dialog).toContainText(`“${title}” vai para a Lixeira por 30 dias. Lá você pode restaurar.`);

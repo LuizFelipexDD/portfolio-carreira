@@ -1,6 +1,7 @@
 // Ticket 302 · Tentativas do Tester de quebrar além dos 41: duplo clique ao criar Objetivo e Ação, e o Painel
 // igual aos dados da tela PDI depois de cada mudança, sem recarregar e com o foco da janela barrado.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { choose, goalMenu } from "./pdi-compat.ts";
 
 const SHORT = "Curto prazo · até 6 meses";
 type Pdi = { blocks: { done?: number; total?: number; goals: { id: number; actions: { id: number }[] }[] }[] };
@@ -79,15 +80,17 @@ test("302 Tester · Painel bate com o PDI depois de criar Objetivo, criar Ação
     await expectPanelMatches();
   }
   await goTo("PDI");
+  // 401: a Ação começa recolhida; abrir o cartão (título + seta) antes de marcar Feita.
+  await goalCard(page, g1)
+    .getByRole("button", { name: new RegExp(`^Ação de ${g1} `) })
+    .click();
   await goalCard(page, g1).getByRole("button", { name: "Feita", exact: true }).click();
   await expect(page.getByText("Ação marcada como Feita.")).toBeVisible();
   await expectPanelMatches();
   await expect(counter).toContainText("1 de 2");
 
   await goTo("PDI");
-  await goalCard(page, g2)
-    .getByRole("button", { name: `Apagar Objetivo ${g2}`, exact: true })
-    .click();
+  await choose(goalMenu(goalCard(page, g2), g2), "Excluir"); // 401: menu de 3 pontinhos
   await page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();
   await expect(goalCard(page, g2)).toHaveCount(0);
   await expectPanelMatches();

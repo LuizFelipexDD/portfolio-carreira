@@ -1,7 +1,7 @@
 // Ticket 301 · Ajustes rápidos: Painel atualiza sozinho depois do PDI, "Situação" sem o anel do campo de cima
 // e o botão "Novo registro" (protótipo M3, SYSTEM.md). Cada teste zera o PDI pela API quando depende dele.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { allActions, postAction } from "./pdi-compat.ts";
+import { actionChoose, allActions, choose, expandAction, goalMenu, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -52,6 +52,7 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
 
     await goTo(page, "PDI");
     const block = page.getByRole("region", { name: SHORT });
+    await expandAction(block, title); // 401: a Ação começa recolhida
     await block.getByRole("button", { name: "Feita", exact: true }).click();
     await expect(page.getByText("Ação marcada como Feita.")).toBeVisible();
 
@@ -89,7 +90,7 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
 
     const renamed = unique("Editada na tela");
     await goTo(page, "PDI");
-    await block.getByRole("button", { name: `Editar Ação ${title}`, exact: true }).click();
+    await actionChoose(block, title, "Editar"); // 401: menu de 3 pontinhos
     await page.getByLabel("Ação", { exact: true }).fill(renamed);
     await page.getByRole("button", { name: "Salvar Ação", exact: true }).click();
     await expect(page.getByText("Ação atualizada.")).toBeVisible();
@@ -99,15 +100,15 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
     // Salvar o Objetivo passa pelo mesmo ponto único: o Painel busca de novo (prova pela chamada ao dashboard).
     await goTo(page, "PDI");
     // 302 + sugestão do Reviewer: seletor exato do botão do Objetivo (antes /objetivo/i com .first()).
-    const goalWrite = block.getByRole("button", { name: `Editar Objetivo ${goalText}`, exact: true });
-    await goalWrite.click();
+    const goalWrite = goalMenu(block, goalText); // 401: Editar no menu do Objetivo, nome exato
+    await choose(goalWrite, "Editar");
     await block.getByLabel("Objetivo", { exact: true }).fill(unique("Objetivo 301 editado"));
     const dashboardCall = page.waitForRequest((r) => r.url().endsWith("/api/dashboard") && r.method() === "GET");
     await page.getByRole("button", { name: "Salvar Objetivo", exact: true }).click();
     await dashboardCall;
     await expect(page.getByText("Objetivo salvo.", { exact: true })).toBeVisible();
 
-    await block.getByRole("button", { name: `Apagar Ação ${renamed}`, exact: true }).click();
+    await actionChoose(block, renamed, "Excluir");
     await page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();
     await expect(page.getByText("Ação apagada.")).toBeVisible();
     await goTo(page, "Painel");
@@ -127,6 +128,7 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
 
     await page.route("**/api/dashboard", (route) => route.fulfill({ status: 500, body: "{}" }));
     await goTo(page, "PDI");
+    await expandAction(page, title); // 401: a Ação começa recolhida
     await page.getByRole("region", { name: SHORT }).getByRole("button", { name: "Feita", exact: true }).click();
     await expect(page.getByText("Ação marcada como Feita.")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Seu PDI" })).toBeVisible();
