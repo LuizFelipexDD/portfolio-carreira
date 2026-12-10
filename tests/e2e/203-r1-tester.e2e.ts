@@ -76,7 +76,8 @@ test.describe("203 · Reconferência 1 · Tester", () => {
     const shown = await page
       .getByText(/^em andamento$/i)
       .first()
-      .textContent(); // innerText aplica o text-transform
+      // biome-ignore lint/performance/useDomNodeTextContent: o teste confere o que o usuário vê; só innerText aplica o text-transform do CSS.
+      .innerText();
     expect(shown).toBe("Em andamento");
   });
 

@@ -161,7 +161,9 @@ for (const k of KINDS) {
       await chooseByKeyboard(page, k.kind, title, "Excluir");
       await page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();
       await expect(page.getByRole("alertdialog")).toBeHidden();
-      await expect(page.getByRole("status").filter({ hasText: /\S/ }).first()).toBeVisible(); // aviso do erro
+      await expect(page.getByRole("status").filter({ hasText: /\S/ }).first()).toHaveText(
+        "Não foi possível falar com o Portfólio de Carreira. Confira se ele está ligado e tente de novo.",
+      ); // aviso do erro, em português
       await expect.poll(() => focusedTag(page)).not.toBe("BODY");
       await expect(dots(page, k.kind, title)).toBeVisible();
     });
