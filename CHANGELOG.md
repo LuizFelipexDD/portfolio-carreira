@@ -2,6 +2,13 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 203 · Resultados
+- Novo item Resultados no menu: registre o que uma Entrega gerou, ligado a uma Entrega sua. Do mais recente para o mais antigo. Dá para editar e apagar; o que for apagado vai para a Lixeira por 30 dias.
+- Ao apagar uma Entrega que tem Resultados ligados, a confirmação avisa "ligada a N Resultados": eles continuam, só deixam de mostrar a Entrega. Se você restaurar a Entrega, a ligação volta.
+- A Lixeira passou a mostrar o tipo de cada item (Feedback, Curso, Resultado) de forma única.
+- Se o Painel não recarregar, o aviso agora diz também que os números do topo podem estar desatualizados.
+- Ainda não está no seu computador: entra na atualização do ticket 204.
+
 ## 2026-12-10 · Ticket 202 · Cursos
 - Novo item Cursos no menu: registre nome, situação (Em andamento ou Concluído), carga horária, data de conclusão e observações. Em andamento aparece primeiro; Concluídos vêm depois, do mais recente para o mais antigo.
 - O Painel mostra quantos Cursos concluídos você tem, somando todos os anos.

@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | 201 | Feedbacks completos, contador e script de ensaio Docker (cria a base comum) | AFK | sim | nada | feito (main) |
 | 202 | Cursos completos, contador "Cursos concluídos" e 2 acertos do M1 | AFK | sim | 201 (integrado) | feito (main) |
-| 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrado) | construído, em validação (.tmp/wt/203, porta 3303) |
+| 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrado) | feito (main) |
 | 204 | Atualizar o sistema no computador do usuário | HITL | sim | 201, 202, 203 | aguarda |
 
 ## Marco 1 · PDI com atividades e Entregas editáveis (spec `docs/specs/M1.md`) · FECHADO
@@ -19,6 +19,7 @@
 | 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | feito (uso real confirmado) |
 
 ## Ideias futuras
+- Sobras do M2 (não bloqueiam): limite de tempo de 2 s só na contagem de Resultados ao apagar Entrega (`src/web/api.ts:23`; sem ele, se o servidor travar, o teclado fica preso até apertar Esc); D-02 do Tester (trocar de tela durante a espera mostra a confirmação na outra tela; teste `test.fail` em `tests/e2e/203-r2-tester.e2e.ts`).
 - Pequenas melhorias do M1: centralizar formatação de data/prazo e recarregar lista com foco se o checklist falhar.
 - Marco 2, aprovado pelo usuário na retro do M1: o primeiro ticket de risco inclui um script de ensaio Docker guardado no projeto (caminho do Docker, porta, pasta de cópias e limpeza prontos; só nomes temporários `m2-ensaio*`).
 - A IA lê o PDI e as Ações ("o que eu preciso fazer esta semana?").
