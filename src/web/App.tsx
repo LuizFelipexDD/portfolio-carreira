@@ -203,11 +203,43 @@ export function App() {
 
   const cancelDelete = useCallback(() => setToDelete(null), []);
 
+  // D-01: enquanto a contagem de Resultados não chega, a confirmação ainda não abre (para já abrir com a frase),
+  // mas o teclado já fica com ela: Tab e Shift+Tab ficam guardados e são aplicados ao abrir, Enter e espaço
+  // não agem na página, e Esc cancela. Nada confirma antes da contagem.
+  const pendingTabs = useRef(0);
+  const stopWaiting = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (toDelete === null) return;
+    // Só agora a confirmação tem o foco: até aqui o teclado continua guardado.
+    stopWaiting.current?.();
+    if (pendingTabs.current === 0) return;
+    const buttons = [...document.querySelectorAll<HTMLElement>(".cf.open .fa button")];
+    const at = pendingTabs.current % buttons.length;
+    pendingTabs.current = 0;
+    buttons[(at + buttons.length) % buttons.length]?.focus();
+  }, [toDelete]);
+  useEffect(() => () => stopWaiting.current?.(), []);
+
   function askDelete(delivery: Delivery) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     deleteTarget.current = delivery.id;
-    // A contagem chega antes de a confirmação abrir: o leitor de tela já lê a frase e não dá para confirmar sem ela.
-    // Sem a contagem (falha na API), a confirmação abre sem a frase dos Resultados.
+    pendingTabs.current = 0;
+    stopWaiting.current?.();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Tab") pendingTabs.current += event.shiftKey ? -1 : 1;
+      else if (event.key === "Escape") {
+        deleteTarget.current = null;
+        stopWaiting.current?.();
+      } else if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    addEventListener("keydown", onKey, true);
+    stopWaiting.current = () => {
+      removeEventListener("keydown", onKey, true);
+      stopWaiting.current = null;
+    };
+    // A confirmação abre já com a frase: o leitor de tela a lê junto. Sem a contagem (falha na API), abre sem ela.
     api
       .outcomeCount(delivery.id)
       .catch(() => 0)
@@ -217,7 +249,6 @@ export function App() {
         setToDelete(delivery);
       });
   }
-
   async function confirmDelete() {
     const target = toDelete;
     if (!target || deleting) return;
