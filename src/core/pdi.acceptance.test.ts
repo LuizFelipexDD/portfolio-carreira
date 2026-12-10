@@ -57,7 +57,7 @@ describe("102 · Core", () => {
     it("O banco novo chega à versão 2, com a única linha do PDI e as colunas de pdi_action", () => {
       const db = new Database(join(dataDir, "portfolio.db"), { readonly: true });
       try {
-        expect(db.pragma("user_version", { simple: true })).toBe(2);
+        expect(db.pragma("user_version", { simple: true })).toBe(3); // 201: a 0003 entra no banco novo
         expect(db.prepare("SELECT id FROM pdi").all()).toEqual([{ id: 1 }]);
         const columns = (db.prepare("PRAGMA table_info(pdi_action)").all() as { name: string }[]).map((c) => c.name);
         expect(columns).toEqual(

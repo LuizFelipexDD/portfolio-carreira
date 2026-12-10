@@ -124,7 +124,7 @@ describe("Partida que atualiza o banco (sugestão 2 do Reviewer no 102)", () => 
     expect(inCopy.deliveries.map((d) => (d as { id: number }).id)).toEqual([1, 2, 3, 4]);
     // No banco migrado ela saiu; a de 19 dias (id 3) continua na Lixeira.
     const after = inspect(file);
-    expect(after.userVersion).toBe(2);
+    expect(after.userVersion).toBe(3); // 201: versão mais nova
     expect(after.deliveries).toEqual(V1_DELIVERIES);
   });
 });

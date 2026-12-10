@@ -1,0 +1,57 @@
+// Ticket 201 · Configuração de tela do Feedback (textos do protótipo M2 e SYSTEM.md seção 9).
+import type { RecordItem } from "./api.ts";
+import type { RecordKindUi } from "./records.ts";
+
+const TYPE_LABEL: Record<string, string> = { praise: "Elogio", improvement: "Ponto de melhoria" };
+const CONTEXT_LABEL: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
+
+export const FEEDBACK_UI: RecordKindUi = {
+  kind: "feedback",
+  plural: "feedbacks",
+  hash: "feedbacks",
+  singular: "Feedback",
+  pluralLabel: "Feedbacks",
+  article: "o",
+  order: "da mais recente para a mais antiga",
+  empty: "Nenhum Feedback ainda. Use + Registrar para guardar o primeiro.",
+  fields: [
+    { name: "date", kind: "date", label: "Quando?", required: true, defaultToday: true },
+    { name: "said", kind: "longtext", label: "O que disseram?", required: true, rows: 4 },
+    {
+      name: "type",
+      kind: "choice",
+      label: "Foi um Elogio ou um Ponto de melhoria?",
+      defaultValue: "praise",
+      options: [
+        { value: "praise", label: "Elogio" },
+        { value: "improvement", label: "Ponto de melhoria" },
+      ],
+    },
+    { name: "giver", kind: "text", label: "De quem?", extra: true, placeholder: "Ex.: minha gestora" },
+    {
+      name: "context",
+      kind: "choice",
+      label: "Em que momento?",
+      extra: true,
+      options: [
+        { value: "one_on_one", label: "1:1" },
+        { value: "appraisal", label: "Avaliação" },
+        { value: "informal", label: "Informal" },
+      ],
+    },
+  ],
+  titleOf: (item: RecordItem) => String(item.said ?? ""),
+  dateOf: (item: RecordItem) => (typeof item.date === "string" ? item.date : null),
+  renderRow: (item: RecordItem) => {
+    const meta = [item.giver ? `de ${item.giver}` : null, item.context ? CONTEXT_LABEL[String(item.context)] : null]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <>
+        <span className={item.type === "improvement" ? "tag tag-imp" : "tag"}>{TYPE_LABEL[String(item.type)]}</span>
+        {meta ? <span className="meta">{meta}</span> : null}
+        <span className="entry-title quote">“{String(item.said ?? "")}”</span>
+      </>
+    );
+  },
+};

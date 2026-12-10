@@ -153,6 +153,6 @@ describe("103 · PDI no Painel (GET /api/dashboard)", () => {
     const body = res.json();
     expect(body.pdi.todo).toEqual([]);
     expect(body.pdi.blocks[0]).toEqual({ term: "short", progress: 1, done: 1, total: 1 });
-    expect(Object.keys(body.counters)).toEqual(["deliveries"]);
+    expect(Object.keys(body.counters)).toEqual(["deliveries", "feedbacks"]);
   });
 });

@@ -96,12 +96,8 @@ test.describe("001 · Tela", () => {
     const deliveries = counter(page, new RegExp(`Entregas registradas em ${year}`));
     await expect(deliveries).toContainText(exactNumber(before));
 
-    // Os outros 3 contadores não têm dado no M0: mostram "—", nunca um número inventado.
-    for (const name of [
-      /Progresso do PDI/,
-      new RegExp(`Feedbacks em ${year}`),
-      new RegExp(`Cursos concluídos em ${year}`),
-    ]) {
+    // Contadores sem dado mostram "—", nunca um número inventado. Feedbacks ganhou número no ticket 201.
+    for (const name of [/Progresso do PDI/, new RegExp(`Cursos concluídos em ${year}`)]) {
       await expect(counter(page, name)).toContainText("—");
       await expect(counter(page, name)).not.toContainText(anyCount);
     }

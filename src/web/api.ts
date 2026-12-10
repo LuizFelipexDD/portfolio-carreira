@@ -2,8 +2,9 @@
 
 export type Delivery = { id: number; date: string; title: string; createdAt: string; updatedAt: string };
 /** pdi: contas de cada bloco e o checklist "O que fazer", prontos do core (ticket 103). */
-export type Dashboard = { year: number; counters: { deliveries: number }; pdi: PdiSummary };
-export type FieldErrors = Partial<Record<"title" | "date", string>>;
+export type Dashboard = { year: number; counters: { deliveries: number; feedbacks: number }; pdi: PdiSummary };
+/** Mensagem em português por campo, como o core devolve (400 { fields }). */
+export type FieldErrors = Partial<Record<string, string>>;
 
 export class ApiError extends Error {
   readonly fields: FieldErrors;
@@ -97,6 +98,30 @@ export type PdiSummary = {
 /** Gravação em JSON; o DELETE leva {} porque o servidor exige content-type JSON (ADR 0005). */
 const write = <T>(method: "POST" | "PUT" | "DELETE", path: string, body: unknown = {}) =>
   request<T>(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+// Ticket 201 · Tipos simples de registro (/api/<plural>, src/server/records.ts). 202 e 203 só acrescentam o tipo.
+export type FeedbackContext = "one_on_one" | "appraisal" | "informal";
+export type FeedbackType = "praise" | "improvement";
+export type Feedback = {
+  id: number;
+  date: string;
+  giver: string | null;
+  context: FeedbackContext | null;
+  said: string;
+  type: FeedbackType;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Item de qualquer tipo simples: id mais os campos da lista de campos. */
+export type RecordItem = { id: number } & Record<string, unknown>;
+
+export const recordsApi = (plural: string) => ({
+  list: () => request<RecordItem[]>(`/api/${plural}`),
+  create: (input: Record<string, unknown>) => write<RecordItem>("POST", `/api/${plural}`, input),
+  update: (id: number, input: Record<string, unknown>) => write<RecordItem>("PUT", `/api/${plural}/${id}`, input),
+  remove: (id: number) => write<null>("DELETE", `/api/${plural}/${id}`),
+});
 
 export const pdiApi = {
   get: () => request<Pdi>("/api/pdi"),
