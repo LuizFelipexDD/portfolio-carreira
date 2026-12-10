@@ -2,6 +2,12 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 404 · A IA lê tudo
+- No Claude, a IA agora vê também os Feedbacks, os Cursos, os Resultados e o PDI (Objetivos e Ações, com prazo e "atrasada"), além das Entregas. Ela só lê: não grava, não edita e não apaga. O que está na Lixeira ela não vê.
+- Listas muito grandes são cortadas em 100 itens, com aviso e sugestão de filtrar por ano.
+- Exemplos de perguntas no README: "o que preciso fazer esta semana?", "quais Feedbacks recebi no trimestre?".
+- Ainda não está no seu computador: falta a atualização (ticket 405).
+
 ## 2026-12-10 · Ticket 403 · Painel completo
 - No Painel, "Seu ano, mês a mês": 12 blocos com o total de registros de cada mês (Entregas, Resultados, Feedbacks e Cursos concluídos). Clique num mês para ver o que aconteceu nele. Dá para trocar o ano.
 - Na lateral, "Feedbacks recentes": os 5 mais novos, acima do "O que fazer". Apagado na Lixeira não conta nem aparece.
