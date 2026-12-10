@@ -115,7 +115,6 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 - **Problemas conhecidos:**
   - Janela "Docker Desktop - Filesharing": na 1ª vez que uma pasta do Windows é montada, o Docker pergunta se pode usá-la, e o comando fica parado, sem mensagem, até alguém clicar Yes. Pasta já liberada não pergunta de novo. Testes com `/backups` montado: reaproveite uma pasta em `.tmp/` já liberada.
   - Reabrir o Docker Desktop religa o container que estava lá e ele faz uma cópia comum. Numa atualização, a cópia de antes da migração é a que tem a hora de depois do `compose up` (ex.: 154545 foi a religada, 154627 a de antes da migração).
-  - O motor do Docker parou uma vez ("missing shared directory"); reiniciar o Docker Desktop resolveu. Causa não investigada.
+  - Docker fechado (`failed to connect to the docker API`) ou motor parado ("missing shared directory", causa não investigada): abrir ou reiniciar o Docker Desktop e esperar "Engine running".
   - Ensaio em outra porta: passe `-e APP_PORT=<porta>` (senão a checagem de Origin recusa) e `-e BACKUP_DIR=/data/backups` (cópias no volume, sem Filesharing). No Git Bash, `MSYS_NO_PATHCONV=1` evita que `/data/...` vire caminho do Windows.
   - Escrita simultânea pela tela e pela IA no mesmo banco: não testada (WAL, `busy_timeout` 5000). Hoje a IA só lê; testar antes de a IA gravar.
-  - Docker fechado: `failed to connect to the docker API` (simulado). Abrir o Docker Desktop e esperar "Engine running".
