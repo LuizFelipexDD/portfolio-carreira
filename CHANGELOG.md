@@ -2,6 +2,12 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 201 · Feedbacks
+- Novo item Feedbacks no menu: registre data, de quem veio, contexto (1:1, Avaliação ou Informal), o que foi dito e se foi Elogio ou Ponto de melhoria. Dá para editar e apagar; o que for apagado vai para a Lixeira por 30 dias.
+- O Painel mostra o número de Feedbacks no lugar do "—".
+- O projeto ganhou um ensaio de atualização no Docker, com nomes temporários, que não encosta no seu sistema real.
+- Ainda não está no seu computador: entra na atualização do ticket 204.
+
 ## 2026-12-09 · Ticket 104 · Sistema atualizado no seu computador (Marco 1 fechado)
 - A versão nova (tickets 101, 102 e 103) já está rodando no seu computador em http://localhost:3210, com suas Entregas antigas preservadas.
 - O passo a passo de atualização ficou em `docs/roteiro-104.md`.
