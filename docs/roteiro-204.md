@@ -24,7 +24,7 @@ Só faça isto depois de me dizer "ok" no chat. Antes disso, o time roda um ensa
 ## Passo 3 · Conferir a cópia de segurança
 Faça isto logo agora, antes de reiniciar o Docker ou o computador.
 1. Abra no Explorador a pasta `C:\PortifolioCarreira\backups`.
-2. Abra a pasta mais nova (com a data e hora de agora no nome).
+2. Abra a pasta mais nova. A hora no nome tem que ser de depois do passo 2 (ao abrir o Docker Desktop, o sistema antigo também faz uma cópia, e ela não vale para esta conferência).
 3. Abra o arquivo `manifest.json` (com o Bloco de Notas) e confira se aparece `"schemaVersion": 2`. Isso confirma que a cópia foi feita **antes** da atualização do banco.
 
 ## Passo 4 · Conferir o que já existia e o que é novo
