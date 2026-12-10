@@ -2,6 +2,14 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
+## Marco 3 · Ajustes de uso e PDI com vários Objetivos · PROPOSTO (espera o ok do usuário)
+Pedidos do usuário em 2026-12-10 (palavras dele resumidas):
+- Ao marcar uma Ação como Feita ou criar um Objetivo no PDI, o Painel só atualiza depois de recarregar a página; ele quer automático (Feedbacks e Cursos já atualizam).
+- O botão "+ Registrar" é feio; quer trocar.
+- Quer mais de um Objetivo no PDI, cada um com as suas Ações; a tela do PDI precisa mudar.
+- Em Cursos, ao clicar no campo do nome, o título "Situação" logo abaixo fica marrom; incomoda.
+Quebra proposta: 301 ajustes rápidos (Painel automático, "Situação" sem marrom, novo botão) · 302 PDI com vários Objetivos por prazo, com o Painel somando tudo (risco: migra dados reais) · 303 atualizar o seu sistema (HITL).
+
 ## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
