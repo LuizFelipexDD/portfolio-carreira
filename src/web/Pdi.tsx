@@ -436,7 +436,11 @@ function ProgressBar({ label, progress }: { label: string; progress: number | nu
   );
 }
 
-/** Ticket 401: recolhida mostra só o título e a seta; aberta mostra prazo, situação e o menu de 3 pontinhos. */
+/**
+ * Ticket 401: recolhida mostra só o título e a seta; aberta mostra prazo, situação e o menu de 3 pontinhos.
+ * Ticket 501: cabeçalho em 3 colunas fixas (título, pontinhos, seta). O menu e o miolo ficam sempre montados;
+ * fechados, o CSS os esconde (visibility) depois da animação, o que também os tira do Tab e do leitor de tela.
+ */
 function ActionCard({
   action,
   open,
@@ -453,8 +457,9 @@ function ActionCard({
   onDelete: () => void;
 }) {
   const bodyId = `pdi-act-body-${action.id}`;
+  const classes = ["pdi-act", action.overdue ? "late" : "", open ? "open" : ""].filter(Boolean).join(" ");
   return (
-    <div className={action.overdue ? "pdi-act late" : "pdi-act"}>
+    <div className={classes}>
       <div className="pdi-act-head">
         <button
           type="button"
@@ -466,46 +471,45 @@ function ActionCard({
         >
           <span className="pdi-act-title">{action.title}</span>
           {action.overdue && !open && <span className="sr">, Atrasada</span>}
-          <span className="pdi-chev" aria-hidden="true">
-            {open ? "▴" : "▾"}
+          <span className="pdi-chev">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path d="M5 7.5 L10 12.5 L15 7.5" />
+            </svg>
           </span>
         </button>
-        {open && (
+        <div className="pdi-act-menu">
           <CardMenu
             label={`Opções da Ação ${action.title}`}
             data={{ "data-edit": action.id, "data-del": action.id }}
             onEdit={onEdit}
             onDelete={onDelete}
           />
-        )}
+        </div>
       </div>
-      <div id={bodyId} hidden={!open}>
-        {open && (
-          <>
-            <div className="pdi-act-row">
-              <span>{action.dueDate ? `Prazo: ${isoNumericDate(action.dueDate)}` : "Sem prazo"}</span>
-              {action.overdue && <span className="pdi-late">Atrasada</span>}
-            </div>
-            <fieldset className="pdi-seg" aria-label={`Situação de ${action.title}`}>
-              {STATUSES.map(([status, label]) => (
-                <button
-                  key={status}
-                  type="button"
-                  aria-pressed={action.status === status}
-                  data-status={`${action.id}-${status}`}
-                  onClick={() => onStatus(status)}
-                >
-                  {label}
-                </button>
-              ))}
-            </fieldset>
-          </>
-        )}
+      <div id={bodyId} className="pdi-act-body">
+        <div className="pdi-act-inner">
+          <div className="pdi-act-row">
+            <span>{action.dueDate ? `Prazo: ${isoNumericDate(action.dueDate)}` : "Sem prazo"}</span>
+            {action.overdue && <span className="pdi-late">Atrasada</span>}
+          </div>
+          <fieldset className="pdi-seg" aria-label={`Situação de ${action.title}`}>
+            {STATUSES.map(([status, label]) => (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={action.status === status}
+                data-status={`${action.id}-${status}`}
+                onClick={() => onStatus(status)}
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
+        </div>
       </div>
     </div>
   );
 }
-
 /** Sem maxlength de propósito (decisão do PM): passar de 500 mostra o aviso ao salvar. */
 function GoalForm({
   initial,
