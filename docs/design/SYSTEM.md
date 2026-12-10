@@ -118,7 +118,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 ### Contador do Painel
 - Faixa única `--paper` com 4 células separadas por borda.
 - Número grande em serifa e legenda `--muted` abaixo ("Entregas registradas em 2026").
-- Os contadores de Entregas, Feedbacks e Cursos concluídos seguem o ano escolhido no Painel. No M1, Feedbacks e Cursos mostram "—" até existirem (Marco 2).
+- O contador de Entregas segue o ano escolhido no Painel. **M2:** "Feedbacks registrados" e "Cursos concluídos" contam tudo, sem filtro de ano (decisão do PM no M2), e deixam de mostrar "—"; com zero, mostram "0".
 
 ### Contador "Progresso do PDI" (ajustado a pedido do usuário em 2026-12-09)
 - Mostra o % do prazo escolhido e, ao lado, "N de M ações" em 14px `--muted`.
@@ -250,3 +250,45 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - **Confirmação de apagar:** abre com o foco em "Cancelar"; o resto da página fica `inert`, como na gaveta.
 - **Números grandes** (contadores, total do mês) com algarismos proporcionais; `tabular-nums` só em colunas que precisam alinhar (tabelas).
 - **No app real:** datas e números com `Intl.DateTimeFormat('pt-BR')` / `Intl.NumberFormat('pt-BR')`; avisar antes de sair com a gaveta preenchida e não salva; `translate="no"` em nomes de ferramentas (Python, AWS…).
+
+## 9. Marco 2 · Feedbacks, Cursos e Resultados
+Protótipo: `docs/design/prototypes/M2/index.html` (usa `tokens.css`; trocar de tela, abrir a gaveta, apagar e restaurar funcionam; botões no topo mostram Vazio e Falha ao recarregar). As três telas seguem a **Lista de Entregas**, a **Gaveta de registro**, a **Confirmação de apagar** e a **Lixeira**. Só o que é novo está abaixo.
+
+### Navegação
+Grupo REGISTROS: Entregas · Feedbacks · Resultados · Cursos. Título e subtítulo como Entregas: "N Feedbacks · da mais recente para a mais antiga". Vazio em caixa tracejada: "Nenhum Feedback ainda. Use + Registrar para guardar o primeiro." (igual para Curso e Resultado).
+
+### Linha de lista de cada tipo (mesma grade das Entregas: dia, conteúdo, "Editar" e "Apagar")
+- **Feedback:** dia · etiqueta "Elogio" ou "Ponto de melhoria" (já existentes) + meta "de Ana (gestora) · 1:1" (partes vazias somem) · citação serifada em itálico. Agrupado por mês.
+- **Curso:** dia da conclusão ("—" se Em andamento) · nome 17px 600 · etiqueta de situação + meta "Instituição · 40 h" · "Aprendi: …" em meta, se houver. Etiqueta "Concluído" usa `--ok`/`--ok-w` (texto sempre escrito); "Em andamento" usa a etiqueta neutra (`--ink` sobre `--track`). Ordem: cartão "Em andamento" primeiro, depois "Concluídos · mês" do mais recente ao mais antigo (Em andamento não tem data).
+- **Resultado:** dia · descrição 17px 600 + métrica em pílula `--acc-w`/`--acc-d` serifa 16px ("40%") · abaixo, as Entregas ligadas como etiquetas brancas com borda `--line` (só as não apagadas), ou "Sem Entrega ligada" em meta. Agrupado por mês.
+- Nomes acessíveis dos botões: "Editar Feedback …", "Apagar Curso …" (repetem o item).
+
+### Seletor de tipo e de situação (novo uso do Seletor segmentado)
+- **Tipo do Feedback:** "Elogio | Ponto de melhoria", `aria-pressed`, abre em Elogio, sempre uma opção ativa. Pergunta: "Foi um Elogio ou um Ponto de melhoria?".
+- **Situação do Curso:** "Em andamento | Concluído", abre em Em andamento. Só com "Concluído" aparece "Quando concluiu?"; ao voltar para Em andamento o campo some e a data é descartada ao salvar.
+- **Contexto do Feedback:** "1:1 | Avaliação | Informal", dentro de "Quer contar mais?", **opcional**: tocar de novo na opção ativa limpa a escolha (texto de ajuda visível).
+
+### Escolha múltipla de Entregas (Resultado)
+Rótulo "Entregas ligadas · N ligadas" (contagem ao vivo, `role="group"`), campo "Buscar Entrega" e lista rolável (até 220px) com uma caixa de 22px `--ok` por Entrega, da mais recente à mais antiga, com a data à direita; linha com 44px de altura. Sem filtro de nome: "Nenhuma Entrega com esse nome." Sem nenhuma Entrega: "Você ainda não tem Entregas. Registre uma Entrega para ligar aqui." Ligar é opcional. Edição já vem marcada; desmarcar tudo é permitido.
+
+### Gaveta: perguntas, obrigatórios e erros
+| Tipo | Obrigatórios | Opcionais (em "Quer contar mais?") | Erros (texto abaixo do campo, foco nele, nada apagado) |
+|---|---|---|---|
+| Feedback | "Quando?" · "O que disseram?" | De quem? · Contexto | "Escolha a data do Feedback." · "Escreva o que foi dito." |
+| Curso | "Qual é o nome do Curso?" · Situação | Instituição · Carga horária (horas, só número) · O que aprendi | "Escreva o nome do Curso." · "Use só números, ex.: 40." |
+| Resultado | "Quando?" · "Qual foi o impacto?" | Número ou métrica · Entregas ligadas | "Escolha a data do Resultado." · "Descreva o impacto." |
+Salvar: "Salvar Feedback" / "Salvar Curso" / "Salvar Resultado"; editar: "Editar …" e "Salvar alterações", sem seletor de tipo de registro.
+
+### Avisos, apagar e Lixeira
+- Salvar: "Feedback salvo em 48s". Editar: "Feedback atualizado." (Curso e Resultado, igual). Apagar: "Feedback apagado.", "Curso apagado.", "Resultado apagado." Confirmação: "Apagar o Feedback?" / "o Curso?" / "o Resultado?", mesmo texto de 30 dias e foco em "Cancelar".
+- Lixeira: etiquetas neutras "Feedback", "Curso", "Resultado" (título = início do texto, nome do Curso ou descrição). Restaurar: "Feedback restaurado.", "Curso restaurado.", "Resultado restaurado." (Entrega e Ação seguem no feminino). Vazio: "…Quando você apagar uma Entrega, um Feedback, um Resultado, um Curso ou uma Ação do PDI, ele fica aqui por 30 dias e pode ser restaurado."
+- **Entrega ligada a Resultado** (sugestão, o PM decide): a confirmação de apagar a Entrega acrescenta "Ela está ligada a N Resultados; eles continuam, sem mostrar esta Entrega." (N vem do core).
+
+### Falha ao recarregar (todas as listas e o Checklist)
+Faixa `--err-w` com texto `--err` e `role="alert"`: "Não foi possível atualizar a lista. O que está na tela continua valendo." + botão "Tentar de novo". A lista e o foco ficam onde estavam; ao dar certo: aviso "Lista atualizada."
+
+### Celular (≤ 600px)
+Linha em 2 colunas (dia | conteúdo), botões descem para baixo do texto; gaveta em tela inteira; confirmação na largura da tela com botões dividindo a linha; lista de Entregas do Resultado continua rolável dentro da gaveta.
+
+### Foco (todas as telas novas)
+Gaveta abre no primeiro campo e fecha devolvendo o foco ao botão de origem (ao salvar edição: "Editar" do item); erro leva o foco ao primeiro campo com problema; apagar leva o foco ao "Apagar" do item seguinte (ou ao título, se esvaziou); restaurar, ao próximo "Restaurar". Fundo `inert` com gaveta ou confirmação abertas. Nenhuma cor nova e nenhum contraste novo: todas as combinações já constam da seção 1.

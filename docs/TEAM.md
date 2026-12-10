@@ -32,6 +32,14 @@ Todos os agentes leem este arquivo antes de qualquer tarefa.
 É todo ticket que toca em dados reais do usuário, cópias de segurança, Docker do usuário, IA gravando dados ou migração. A seção "Riscos e cuidados" do ticket traz a regra que o código e os testes precisam seguir. O PM marca o ticket como de risco, o Arquiteto escreve a regra técnica, o FullStack segue, o Tester prova e o Reviewer confere.
 - O PM não revisa código nem investiga falhas técnicas: confere só os vereditos. Dúvida técnica sem dono vai para o Arquiteto.
 
+## Cuidados de tela (todo ticket com tela, desde a retro do M1)
+Os 2 retrabalhos do M1 vieram de foco de teclado, que nenhum ticket previa. Em todo ticket com tela, o FullStack faz e o Tester confere:
+- Ao fechar uma janela de confirmação, o foco volta ao botão que a abriu.
+- Com uma janela aberta, o Tab não sai dela (o fundo fica inerte, inclusive cabeçalho e menu).
+- Se a API falhar ao recarregar, a lista e o foco continuam na tela, com aviso em português.
+- Testes de tela localizam links e botões curtos com `exact: true`.
+- Toda conta e constante mostrada na tela (dias da Lixeira, contagens) vem do core, sem repetir na tela.
+
 ## Docker
 Durante os tickets, o time testa fora do Docker (`npm run dev` e testes). O build no Docker entra uma vez, no fim do marco, sempre com container e volume de nome temporário. O sistema real do usuário (container `portfolio-carreira`, volume `portfolio-data`, `backups/`) ninguém toca.
 

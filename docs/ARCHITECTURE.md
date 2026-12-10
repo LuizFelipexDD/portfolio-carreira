@@ -3,7 +3,6 @@
 > Mantido pelo Arquiteto. Curto de propósito: o porquê de cada escolha está nos ADRs (`docs/adr/`).
 
 ## Visão geral
-
 Um único container (`app`) roda o servidor da tela. O servidor MCP roda dentro do mesmo container quando o Claude se conecta. Os dois usam o mesmo módulo de regras (`src/core`), que é o único a tocar no banco SQLite e nos anexos.
 
 ```mermaid
@@ -17,7 +16,7 @@ flowchart LR
   C -->|backup diário| B[pasta do Windows<br/>BACKUP_DIR → /backups]
 ```
 
-## Mapa de pastas (alvo do M0)
+## Mapa de pastas
 
 ```
 src/
@@ -28,12 +27,13 @@ src/
   mcp/             adaptador MCP (stdio): main.ts e as ferramentas
   cli/             backup.ts, restore.ts, seed.ts
   web/             tela em React + Vite (segue docs/design/SYSTEM.md e o protótipo C)
+  testing/         bancos de versões antigas para testar migração (v1, v2...)
+scripts/           docker-rehearsal.ts: ensaio de atualização no Docker, só nomes m2-ensaio* (ticket 201)
 tests/
   e2e/             Playwright com o Edge (channel msedge)
 .githooks/         pre-commit → npm run check
 Dockerfile · compose.yaml · .dockerignore · .env.example · README.md
 ```
-
 Testes de regra, HTTP e MCP ficam ao lado do código (`*.test.ts`).
 
 ## Como rodar
@@ -49,6 +49,7 @@ Testes de regra, HTTP e MCP ficam ao lado do código (`*.test.ts`).
 | Checar tudo | `npm run check` (format, lint, tipos, testes) | Time e gancho |
 | Teste de aceitação | `npm run test:e2e` | Time |
 | Dados de exemplo | `npm run seed` (só em `./.data-dev/`; recusa o banco real) | Time |
+| Ensaio de atualização | `npm run rehearse:docker -- --from <ref> --to <ref>` (relatório em `.tmp/m2-ensaio/`) | Tester, fim do marco |
 
 Configuração em `.env` (copiar de `.env.example`): `APP_PORT=3210`, `TZ=America/Sao_Paulo`, `BACKUP_DIR=./backups`. Não há segredos.
 
@@ -62,6 +63,7 @@ Configuração em `.env` (copiar de `.env.example`): `APP_PORT=3210`, `TZ=Americ
 6. **Dados reais só no container.** Agentes do time nunca gravam no container `portfolio-carreira`, nunca criam `.mcp.json` no projeto e usam `./.data-dev/` ou banco em memória.
 7. **Sem internet na tela:** sem CDN, fontes externas ou análises de uso.
 8. Dependência nova ou serviço novo: só com ADR.
+9. **Tipos simples** (Feedback, Curso, Resultado) usam a base `src/core/records.ts` + rotas e tela genéricas; cada tipo novo entra com configuração e uma linha em `TRASHABLE`. Migração: um número por ticket, reservado no marco e integrado em ordem.
 
 ## Nomes no código
 
@@ -91,7 +93,7 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 | HTTP (`src/server`) | Contrato da API, Host/Origin, códigos de erro | Vitest + `app.inject()` do Fastify |
 | MCP (`src/mcp`) | Ferramentas, esquemas, mensagens para a IA | Vitest + `InMemoryTransport` e `Client` do SDK |
 | Tela de ponta a ponta | Histórias do usuário | Playwright com o Edge contra `npm run dev` |
-| Docker | Sobe, grava, reinicia, os dados continuam | Roteiro manual (HITL) até haver Docker |
+| Docker | Atualiza de uma versão para outra sem perder nada | `scripts/docker-rehearsal.ts` (nomes temporários) e roteiro HITL do usuário |
 
 ## Decisões-chave
 
@@ -105,13 +107,14 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 
 ## Ambiente do usuário
 
-> Estado técnico do computador do usuário, mantido pelo Arquiteto. O `STATUS.md` só aponta para cá. Conferido em 2026-12-09 (fim do M0).
+> Estado técnico do computador do usuário, mantido pelo Arquiteto. O `STATUS.md` só aponta para cá. Conferido em 2026-12-09 (fim do M1).
 
 - **Computador:** Windows 11 Home, 16 GB, WSL 2.6.3, virtualização ligada. Node 24.14, Git 2.53, Claude Code 2.1.337, Claude Desktop (Microsoft Store).
 - **Docker:** Docker Desktop 29.10.1, Compose v5.8.1, em `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (no PATH do usuário). Abre sozinho com o Windows (entrada Run do usuário). Contexto `desktop-linux`.
-- **Sistema real:** container `portfolio-carreira`, volume `portfolio-data`, cópias em `C:\PortifolioCarreira\backups`, endereço http://localhost:3210. Claude Code conectado pelo MCP `portfolio` (escopo de usuário). Agentes nunca mexem nesses nomes nem rodam compose up neles (TEAM.md, "Docker").
+- **Sistema real:** container `portfolio-carreira`, volume `portfolio-data`, cópias em `C:\PortifolioCarreira\backups`, endereço http://localhost:3210. Claude Code conectado pelo MCP `portfolio` (escopo de usuário). Roda a versão do fim do M1 (`951be29`), banco na versão 2 (Entregas + PDI). Agentes nunca mexem nesses nomes nem rodam compose up neles (TEAM.md, "Docker").
 - **Problemas conhecidos:**
   - Janela "Docker Desktop - Filesharing": na 1ª vez que uma pasta do Windows é montada, o Docker pergunta se pode usá-la, e o comando fica parado, sem mensagem, até alguém clicar Yes. Pasta já liberada não pergunta de novo. Testes com `/backups` montado: reaproveite uma pasta em `.tmp/` já liberada.
   - O motor do Docker parou uma vez ("missing shared directory"); reiniciar o Docker Desktop resolveu. Causa não investigada.
+  - Ensaio em outra porta: passe `-e APP_PORT=<porta>` (senão a checagem de Origin recusa) e `-e BACKUP_DIR=/data/backups` (cópias no volume, sem Filesharing). No Git Bash, `MSYS_NO_PATHCONV=1` evita que `/data/...` vire caminho do Windows.
   - Escrita simultânea pela tela e pela IA no mesmo banco: não testada (WAL, `busy_timeout` 5000). Hoje a IA só lê; testar antes de a IA gravar.
-  - Docker fechado: `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` (simulado). Abrir o Docker Desktop e esperar "Engine running".
+  - Docker fechado: `failed to connect to the docker API` (simulado). Abrir o Docker Desktop e esperar "Engine running".
