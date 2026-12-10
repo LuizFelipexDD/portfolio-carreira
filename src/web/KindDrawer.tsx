@@ -5,6 +5,11 @@ import { type FieldSpec, type FieldValues, initialValues, payloadOf, type Record
 
 export type RegisterKind = "delivery" | string;
 
+/** Primeiro campo da gaveta, fora do seletor de tipo (que só tem botões). */
+const firstField = (form: HTMLFormElement | null) =>
+  form?.querySelector<HTMLElement>(".field input, .field textarea, .field button[aria-pressed]") ??
+  form?.querySelector<HTMLElement>("input, textarea");
+
 /** Seletor "Entrega | Feedback" no topo da gaveta de registro (só ao criar). */
 export function KindSwitch({
   current,
@@ -24,7 +29,11 @@ export function KindSwitch({
             key={k.kind}
             type="button"
             aria-pressed={current === k.kind}
-            onClick={() => current !== k.kind && onPick(k.kind)}
+            onClick={(event) => {
+              if (current !== k.kind) onPick(k.kind);
+              // Já é este tipo: segue para o primeiro campo dele (ticket 202).
+              else firstField(event.currentTarget.form)?.focus();
+            }}
           >
             {k.label}
           </button>
@@ -52,11 +61,14 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const openedAt = useRef(Date.now());
   const formId = `f-${ui.kind}`;
-  const hasExtra = ui.fields.some((f) => f.extra);
+  // Campo com condição (ex.: "Quando concluiu?") só existe na gaveta enquanto ela vale.
+  const shown = ui.fields.filter((f) => !f.when || f.when(values));
+  const hasExtra = shown.some((f) => f.extra);
   const extraFilled = ui.fields.some((f) => f.extra && values[f.name]);
 
   useEffect(() => {
-    formRef.current?.querySelector<HTMLElement>("input, textarea, button[aria-pressed]")?.focus();
+    // O foco vai ao primeiro campo do tipo, não ao seletor "Entrega | ..." (ticket 202).
+    firstField(formRef.current)?.focus();
   }, []);
 
   const set = (name: string, value: string | null) => setValues((v) => ({ ...v, [name]: value }));
@@ -75,7 +87,7 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
       const fields = err instanceof ApiError ? err.fields : {};
       const named = Object.fromEntries(Object.entries(fields).filter((e): e is [string, string] => !!e[1]));
       setFieldErrors(named);
-      const first = ui.fields.find((f) => named[f.name]);
+      const first = shown.find((f) => named[f.name]);
       if (first) {
         setError("Confira o que está marcado acima.");
         if (first.extra) formRef.current?.querySelector("details")?.setAttribute("open", "");
@@ -120,11 +132,11 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
         </div>
         <form ref={formRef} className="db" id={formId} noValidate onSubmit={save} onKeyDown={onKeyDown}>
           {editing ? null : switcher}
-          {ui.fields.filter((f) => !f.extra).map(render)}
+          {shown.filter((f) => !f.extra).map(render)}
           {hasExtra ? (
             <details className="extra" open={extraFilled || undefined}>
               <summary>Quer contar mais?</summary>
-              {ui.fields.filter((f) => f.extra).map(render)}
+              {shown.filter((f) => f.extra).map(render)}
             </details>
           ) : null}
           <div className="err" role="alert">

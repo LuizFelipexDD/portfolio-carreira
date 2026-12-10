@@ -31,6 +31,11 @@ const COPIES_IN_VOLUME = "/data/backups";
 /** Tipos novos da versão "to": a rota responde e aceita 1 item; o contador é número. 202 e 203 somam uma linha. */
 const NEW_KINDS = [
   { plural: "feedbacks", counter: "feedbacks", sample: { date: "2026-12-01", said: "Ensaio: Feedback de teste" } },
+  {
+    plural: "courses",
+    counter: "coursesCompleted",
+    sample: { name: "Ensaio: Curso de teste", status: "completed", completedOn: "2026-12-01" },
+  },
 ] as const;
 
 /** Recusa qualquer nome fora do prefixo: o ensaio nunca mexe em outro recurso. */

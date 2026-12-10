@@ -11,13 +11,13 @@ type Props = {
   onDelete: (item: RecordItem) => void;
 };
 
-/** Lista genérica de um tipo simples (R3), agrupada por mês, da mais recente para a mais antiga. */
+/** Lista genérica de um tipo simples (R3), agrupada por mês (ou pelos grupos do tipo), na ordem que o core manda. */
 export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Props) {
   const headingId = `h-${ui.hash}`;
   const groups: { month: string; items: RecordItem[] }[] = [];
   for (const item of items ?? []) {
     const date = ui.dateOf(item);
-    const month = date ? monthOf(date) : "Sem data";
+    const month = ui.groupOf ? ui.groupOf(item) : date ? monthOf(date) : "Sem data";
     const last = groups[groups.length - 1];
     if (last?.month === month) last.items.push(item);
     else groups.push({ month, items: [item] });
@@ -66,6 +66,8 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
                         <time className="meta" dateTime={date}>
                           {dayMonth(date)}
                         </time>
+                      ) : ui.noDate ? (
+                        <span className="meta">{ui.noDate}</span>
                       ) : null}
                       {ui.renderRow(item)}
                     </div>
@@ -73,6 +75,7 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
                       <button
                         type="button"
                         className="lnk"
+                        data-redit={item.id}
                         aria-label={`Editar ${ui.singular} ${title}`}
                         onClick={() => onEdit(item)}
                       >

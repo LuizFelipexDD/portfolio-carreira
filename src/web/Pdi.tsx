@@ -2,6 +2,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, type Pdi, type PdiAction, type PdiBlock, type PdiStatus, type PdiTerm, pdiApi } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
+import { isoNumericDate } from "./format.ts";
 
 const TERMS: Record<PdiTerm, { name: string; range: string; question: string; word: string }> = {
   short: {
@@ -33,8 +34,6 @@ const STATUSES: [PdiStatus, string][] = [
 const MESSAGES = { title: "Escreva um título para a Ação.", dueDate: "Escolha o prazo." } as const;
 const LOAD_ERROR = "Não foi possível carregar o PDI.";
 
-/** dd/mm/aaaa a partir de AAAA-MM-DD, sem passar por Date (o dia nunca muda por causa do fuso). */
-const brDate = (iso: string) => iso.split("-").reverse().join("/");
 const messageOf = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback);
 const fieldsOf = (err: unknown): Record<string, string | undefined> =>
   err instanceof ApiError ? (err.fields as Record<string, string | undefined>) : {};
@@ -331,7 +330,7 @@ function ActionCard({
     <div className={action.overdue ? "pdi-act late" : "pdi-act"}>
       <div className="pdi-act-title">{action.title}</div>
       <div className="pdi-act-row">
-        <span>{action.dueDate ? `Prazo: ${brDate(action.dueDate)}` : "Sem prazo"}</span>
+        <span>{action.dueDate ? `Prazo: ${isoNumericDate(action.dueDate)}` : "Sem prazo"}</span>
         {action.overdue && <span className="pdi-late">Atrasada</span>}
       </div>
       <fieldset className="pdi-seg" aria-label={`Situação de ${action.title}`}>

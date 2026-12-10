@@ -163,6 +163,7 @@ export async function buildApp({
   registerPdiRoutes(app, portfolio);
   // Ticket 201: tipos simples na base comum. 202 e 203 acrescentam uma linha cada.
   registerRecordRoutes(app, "feedbacks", portfolio.feedbacks, "Este Feedback não existe ou está na Lixeira.");
+  registerRecordRoutes(app, "courses", portfolio.courses, "Este Curso não existe ou está na Lixeira.");
 
   app.setNotFoundHandler((request, reply) => {
     if (request.url.startsWith("/api/"))

@@ -2,7 +2,11 @@
 
 export type Delivery = { id: number; date: string; title: string; createdAt: string; updatedAt: string };
 /** pdi: contas de cada bloco e o checklist "O que fazer", prontos do core (ticket 103). */
-export type Dashboard = { year: number; counters: { deliveries: number; feedbacks: number }; pdi: PdiSummary };
+export type Dashboard = {
+  year: number;
+  counters: { deliveries: number; feedbacks: number; coursesCompleted: number };
+  pdi: PdiSummary;
+};
 /** Mensagem em português por campo, como o core devolve (400 { fields }). */
 export type FieldErrors = Partial<Record<string, string>>;
 

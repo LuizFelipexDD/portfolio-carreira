@@ -106,8 +106,10 @@ describe("001 · HTTP", () => {
       await post({ date: "2026-01-15", title: "A" });
       const { counters } = (await get("/api/dashboard?year=2026")).json();
 
-      // Contadores ainda sem tipo (Cursos): ausentes ou null, nunca um número. Feedbacks existe desde o 201.
-      for (const key of Object.keys(counters).filter((k) => k !== "deliveries" && k !== "feedbacks")) {
+      // Contadores ainda sem tipo: ausentes ou null, nunca um número. Feedbacks existe desde o 201; Cursos desde o 202.
+      for (const key of Object.keys(counters).filter(
+        (k) => !["deliveries", "feedbacks", "coursesCompleted"].includes(k),
+      )) {
         expect(counters[key] ?? null).toBeNull();
       }
     });
