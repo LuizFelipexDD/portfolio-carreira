@@ -59,7 +59,7 @@
   --fs-14: 14px;  /* rótulo do contador, erro, botões de tipo de registro */
   --fs-15: 15px;  /* navegação */
   --fs-16: 16px;  /* corpo, citação de Feedback */
-  --fs-17: 17px;  /* botão "+ Registrar" */
+  --fs-17: 17px;  /* só "Salvar" (o botão "Novo registro" não tem sombra dura) */
   --fs-18: 18px;  /* perguntas do formulário (serif) */
   --fs-19: 19px;  /* campo do título; nome do Objetivo do PDI (serif) */
   --fs-20: 20px;  /* títulos de seção h2; ano (serif) */
@@ -117,7 +117,7 @@
   --focus-offset-inset: -3px; /* dentro de grupos com overflow:hidden (seletor do PDI, segmentos) */
 
   /* ---------- Sombras ---------- */
-  --shadow-rec: 0 2px 0 var(--acc-d);              /* botão "+ Registrar" */
+  --shadow-rec: 0 2px 0 var(--acc-d);              /* só "Salvar" (o botão "Novo registro" não tem sombra dura) */
   --shadow-drawer: -8px 0 30px rgba(0, 0, 0, .12); /* gaveta ABERTA e caixa de confirmação.
                                                       Gaveta fechada: box-shadow:none (senão a sombra
                                                       vaza na borda direita da tela). Decisão M1. */
@@ -128,7 +128,7 @@
   --bar-h-lane: 6px;     /* progresso de cada prazo na tela PDI */
 
   /* ---------- Áreas de toque (altura mínima) ---------- */
-  --hit-rec: 52px;       /* "+ Registrar" */
+  --hit-rec: 48px;       /* "Novo registro" (M3; era 52px no "+ Registrar") */
   --hit-lg: 48px;        /* "Salvar", títulos de "Quer contar mais?" */
   --hit-md: 44px;        /* fechar, "+ Nova Ação do PDI" */
   --hit-year: 40px;      /* ‹ › do ano */

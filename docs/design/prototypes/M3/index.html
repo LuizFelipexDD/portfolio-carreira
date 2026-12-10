@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f3ec"><title>M3 · PDI com vários Objetivos e botão novo (protótipo)</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+.note{background:var(--note-bg);color:var(--note-ink);font-size:13px;padding:8px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note button{font-size:13px;border:1px solid var(--note-ink);background:transparent;border-radius:999px;padding:3px 12px;min-height:32px;cursor:pointer}
+.note button[aria-pressed=true]{background:var(--note-ink);color:#fff}
+.stage{container-type:inline-size;margin:0 auto;max-width:var(--page-max)}
+.stage.phone{max-width:390px;border-inline:1px dashed var(--line-hover)}
+.pad{padding:0 var(--page-pad)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px}
+.brand{font:600 26px var(--serif)}
+/* BOTÃO NOVO: "Novo registro" */
+.rec{display:inline-flex;align-items:center;gap:10px;min-height:var(--hit-rec);padding:0 22px 0 8px;border:0;border-radius:var(--r-pill);background:var(--acc);color:#fff;font-weight:600;font-size:var(--fs-16);cursor:pointer;touch-action:manipulation;transition:background var(--dur) var(--ease)}
+.rec .disc{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--acc-d);display:grid;place-items:center;font:600 22px/1 var(--serif)}
+.rec:hover{background:var(--acc-d)}.rec:active{background:var(--acc-d);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+.pair{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 4px}.pair figure{margin:0;font-size:12px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 0 16px}
+nav button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font-size:15px;cursor:pointer}
+nav button:hover{background:var(--acc-w)}nav button[aria-current=page]{background:var(--ink);color:#fff}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 18px}.meta{font-size:13px;color:var(--muted)}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.lane{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.when{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc-d);font-weight:700}
+.bar{height:6px;background:var(--track);border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok)}
+.lane>.sum{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.sec{background:var(--white);border:1px solid var(--field-line);border-radius:999px;min-height:36px;padding:0 14px;font-size:14px;cursor:pointer;touch-action:manipulation}
+.sec:hover{background:var(--acc-w)}.sec.del{color:var(--err)}.sec.sm{min-height:32px;font-size:13px;padding:0 12px}
+.sec[disabled]{color:var(--muted);cursor:not-allowed;background:var(--bg)}
+.goal{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--bg)}
+.gh{display:flex;gap:8px;align-items:flex-start;padding:12px 12px 8px}
+.tg{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;min-height:44px;cursor:pointer;display:block}
+.tg h3{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.tg .ar{font-size:13px;color:var(--muted)}
+.tg:focus-visible{outline-offset:-3px;border-radius:10px}
+.gb{padding:0 12px 12px}.gb .bar{margin:0 12px 10px}
+.gs{padding:0 12px}
+.act{border:1px solid var(--line);border-left-width:1px;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--white)}
+.act.late{border-left:4px solid var(--err)}.act .t{font-weight:600;overflow-wrap:anywhere}
+.chip{display:inline-block;max-width:100%;font-size:12px;font-weight:600;background:var(--track);color:var(--ink);border-radius:999px;padding:1px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--err-w);color:var(--err)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px;font-size:13px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--field-line);border-radius:999px;overflow:hidden;background:var(--white)}
+.seg button{flex:1;border:0;background:none;min-height:34px;font-size:13px;cursor:pointer;outline-offset:-3px}.seg button+button{border-left:1px solid var(--field-line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.add{width:100%;border:1px dashed var(--line-hover);background:transparent;border-radius:12px;min-height:44px;color:var(--muted);cursor:pointer;margin-top:4px}
+.add:hover:not([disabled]){background:var(--acc-w);color:var(--ink)}.add[disabled]{cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+.empty{border:2px dashed var(--line-hover);border-radius:14px;padding:18px;color:var(--muted);text-align:center;margin-bottom:10px}
+label.q{display:block;font:600 14px var(--sans);margin:10px 0 4px}.q i{font-style:normal;font-size:13px;color:var(--acc-d);margin-left:6px}
+.f{width:100%;border:1px solid var(--field-line);border-radius:10px;background:var(--white);padding:11px 13px;min-height:44px}
+.f[aria-invalid=true]{border-color:var(--err)}.err{color:var(--err);font-size:14px;margin:4px 0 0}
+.fa{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.save{min-height:44px;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:0 20px;font-weight:600;cursor:pointer}
+form.box{border:1px solid var(--field-line);background:var(--white);border-radius:12px;padding:6px 12px 12px;margin-bottom:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:18px;max-width:420px}
+.kpi b{font:600 40px/1 var(--serif)}
+.chk{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.chk input{width:22px;height:22px;accent-color:var(--ok);margin-top:3px}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20;display:none}.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--paper);z-index:21;display:none;flex-direction:column}
+.drawer.on{display:flex;box-shadow:var(--shadow-drawer)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line)}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:22px;cursor:pointer}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 22px}
+.types button{min-height:64px;border:1px solid var(--field-line);background:var(--white);border-radius:14px;font:600 18px var(--serif);cursor:pointer}.types button:hover{background:var(--acc-w)}
+.dlg{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:16px}.dlg.on{display:grid}
+.dlg>div{background:var(--paper);border-radius:16px;width:min(440px,100%);padding:22px 24px;box-shadow:var(--shadow-drawer)}
+.dlg .fa button{min-height:48px}.apagar{background:var(--err);color:#fff;border:0;border-radius:999px;padding:0 22px;font-weight:600;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;z-index:30;display:none;max-width:calc(100% - 28px);text-align:center}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:40}
+@container (max-width:1000px){.lanes{grid-template-columns:1fr}}
+@container (max-width:600px){.pad{padding:0 var(--page-pad-phone)}.rec{width:100%;justify-content:center}header .rec{order:3}}
+@media(max-width:600px){.dlg>div{border-radius:16px 16px 0 0;align-self:end}.dlg .fa button{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="note">Protótipo M3 · dados de exemplo · hoje = 10/12/2026. Ver:
+ <button data-st="dados" aria-pressed="true">Com dados</button><button data-st="vazio" aria-pressed="false">PDI vazio</button><button data-st="muitos" aria-pressed="false">Curto prazo com muitos Objetivos</button>
+ <button data-vw="phone" aria-pressed="false">Celular 390 px</button></div>
+<div class="stage" id="stage"><div id="app">
+<div class="pad"><header><div class="brand">Portfólio de Carreira</div><button class="rec" id="rec" aria-haspopup="dialog"><span class="disc" aria-hidden="true">+</span>Novo registro</button></header>
+<nav aria-label="Principal"><button data-v="painel">Painel</button><button data-v="pdi">PDI</button></nav>
+<main id="main" tabindex="-1"></main></div></div></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" inert>
+ <div class="dh"><h2 id="dt" tabindex="-1" style="font-size:20px">O que você quer registrar?</h2><button class="x" id="dx" aria-label="Fechar">×</button></div>
+ <div class="types"><button>Entrega</button><button>Feedback</button><button>Curso</button><button>Resultado</button></div>
+ <p class="meta" style="padding:0 22px">Protótipo: os formulários de cada tipo são os do M2.</p></aside>
+<div class="dlg" id="dlg"><div role="alertdialog" aria-modal="true" aria-labelledby="ct" aria-describedby="cd"><h2 id="ct" style="font-size:20px"></h2><p id="cd"></p>
+ <div class="fa"><button class="sec" id="cc" style="min-height:48px">Cancelar</button><button class="apagar" id="ca">Apagar</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],TODAY='2026-12-10';
+const Z=[{n:'Curto prazo',f:'até 6 meses',q:'Onde você quer chegar em até 6 meses?'},{n:'Médio prazo',f:'6 a 18 meses',q:'Onde você quer chegar em 6 a 18 meses?'},{n:'Longo prazo',f:'mais de 18 meses',q:'Onde você quer chegar em mais de 18 meses?'}];
+const ST={fazer:'A fazer',andamento:'Em andamento',feita:'Feita'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=s=>s.split('-').reverse().join('/'),late=a=>a.s!='feita'&&a.p<TODAY;
+let G,A,view='pdi',st='dados',nid=100,form=null,pend=null,origin=null;
+function load(){
+ G=[{id:1,z:0,t:'Melhorar a comunicação em reuniões',o:1},{id:2,z:0,t:'Aprender arquitetura de software',o:1},{id:3,z:1,t:'Chegar a Pleno',o:1},{id:4,z:2,t:'Sem objetivo definido',o:1}];
+ A=[{id:1,g:1,t:'Ler um livro sobre comunicação',p:'2026-12-20',s:'fazer'},{id:2,g:1,t:'Apresentar o resumo semanal ao time',p:'2026-12-05',s:'andamento'},{id:3,g:1,t:'Fazer um curso de oratória',p:'2027-02-10',s:'feita'},
+ {id:4,g:2,t:'Concluir o curso de arquitetura',p:'2027-03-01',s:'andamento'},{id:5,g:2,t:'Desenhar um sistema pequeno do zero',p:'2027-04-15',s:'fazer'},
+ {id:6,g:3,t:'Liderar um projeto de ponta a ponta',p:'2027-09-30',s:'fazer'},{id:7,g:4,t:'Estudar para a certificação de nuvem',p:'2028-03-01',s:'fazer'}];
+ if(st=='vazio'){G=[];A=[]}
+ if(st=='muitos'){['Reduzir o tempo de deploy','Mentorar uma pessoa nova','Documentar os sistemas do time','Entrar na guilda de segurança'].forEach((t,i)=>{G.push({id:20+i,z:0,t,o:0});A.push({id:30+i,g:20+i,t:'Primeira Ação de “'+t.slice(0,18)+'…”',p:'2027-0'+(i+1)+'-15',s:'fazer'})})}}
+const gA=g=>A.filter(a=>a.g==g.id),pct=l=>l.length?Math.round(l.filter(a=>a.s=='feita').length/l.length*100):0;
+const zA=z=>A.filter(a=>G.find(g=>g.id==a.g).z==z);
+const goal=id=>G.find(g=>g.id==id);
+const bar=(l,lbl)=>`<div class="bar" role="progressbar" aria-label="${esc(lbl)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(l)}"><i style="width:${pct(l)}%"></i></div>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3500)}
+function foc(sel,fb){const e=$(sel)||$(fb);e&&e.focus()}
+/* formulários */
+const gForm=(z,g)=>`<form class="box" data-gf="${z}" novalidate><label class="q" for="gt">Objetivo<i>obrigatório</i></label><textarea class="f" id="gt" name="objetivo" rows="2" maxlength="500" placeholder="Ex.: Chegar a Sênior">${g?esc(g.t):''}</textarea><p class="err" id="ge" role="alert"></p>
+ <div class="fa"><button type="button" class="sec" data-cancel>Cancelar</button><button class="save">${g?'Salvar Objetivo':'Adicionar Objetivo'}</button></div></form>`;
+function aForm(z,a,gid){const gs=G.filter(g=>g.z==z);return `<form class="box" data-af="${z}" novalidate>
+ <label class="q" for="at">Ação<i>obrigatório</i></label><input class="f" id="at" name="acao_titulo" autocomplete="off" value="${a?esc(a.t):''}" placeholder="Ex.: Fazer um curso de oratória">
+ <label class="q" for="ag">Objetivo<i>obrigatório</i></label><select class="f" id="ag" name="acao_objetivo">${gs.map(g=>`<option value="${g.id}" ${g.id==(a?a.g:gid)?'selected':''}>${esc(g.t)}</option>`).join('')}</select>
+ ${a?'<p class="hint">Trocar o Objetivo move a Ação para ele.</p>':''}
+ <label class="q" for="ap">Prazo<i>obrigatório</i></label><input class="f" id="ap" name="acao_prazo" type="date" value="${a?a.p:''}" style="max-width:190px"><p class="err" id="ae" role="alert"></p>
+ <div class="fa"><button type="button" class="sec" data-cancel>Cancelar</button><button class="save">${a?'Salvar Ação':'Adicionar Ação'}</button></div></form>`}
+/* PDI */
+function goalHtml(g){const l=gA(g),open=g.o,f=l.filter(a=>a.s=='feita').length,tr=Z[g.z].n.toLowerCase();
+ if(form&&form.k=='g'&&form.id==g.id)return gForm(g.z,g);
+ return `<article class="goal" aria-label="Objetivo: ${esc(g.t)}"><div class="gh"><button class="tg" data-tg="${g.id}" aria-expanded="${!!open}" aria-controls="gb${g.id}"><h3>${open?'− ':'+ '}${esc(g.t)}</h3><span class="ar">${l.length?`${f} de ${l.length} ações feitas (${pct(l)}%)`:'Nenhuma Ação ainda'}</span></button>
+  <div class="tools" style="margin:0"><button class="sec sm" data-eg="${g.id}" aria-label="Editar Objetivo ${esc(g.t)}">Editar</button><button class="sec sm del" data-dg="${g.id}" aria-label="Apagar Objetivo ${esc(g.t)}">Apagar</button></div></div>
+  ${l.length?bar(l,'Progresso do Objetivo '+g.t):''}
+  <div id="gb${g.id}" class="gs" ${open?'':'hidden'}>${l.length?'':'<p class="hint" style="padding-bottom:8px">Nenhuma Ação neste Objetivo. O que você vai fazer para chegar lá?</p>'}
+  ${[...l].sort((a,b)=>a.p<b.p?-1:1).map(a=>form&&form.k=='a'&&form.id==a.id?aForm(g.z,a):`<div class="act ${late(a)?'late':''}"><div class="t">${esc(a.t)}</div>
+   <div class="row"><span class="chip" title="${esc(g.t)}">Objetivo: ${esc(g.t)}</span><span>Prazo: ${fd(a.p)}</span>${late(a)?'<span class="tag">Atrasada</span>':''}</div>
+   <div class="seg" role="group" aria-label="Situação de ${esc(a.t)}">${Object.entries(ST).map(([k,v])=>`<button data-s="${a.id}|${k}" aria-pressed="${a.s==k}">${v}</button>`).join('')}</div>
+   <div class="tools"><button class="sec sm" data-ea="${a.id}" aria-label="Editar Ação ${esc(a.t)}">Editar</button><button class="sec sm del" data-da="${a.id}" aria-label="Apagar Ação ${esc(a.t)}">Apagar</button></div></div>`).join('')}
+  ${form&&form.k=='a'&&!form.id&&form.g==g.id?aForm(g.z,null,g.id):`<button class="add" data-na="${g.z}|${g.id}" style="margin-bottom:12px">+ Ação neste Objetivo</button>`}</div></article>`}
+function pdi(){const tot=A.length;let h=`<h1 id="ttl" tabindex="-1" style="font-size:24px">Seu PDI</h1><p class="sub">${tot?pct(A)+'% concluído · cada prazo reúne os seus Objetivos; cada Ação fica debaixo do seu Objetivo.':'Comece escrevendo onde você quer chegar em cada prazo. Depois, as Ações para chegar lá.'}</p><div class="lanes">`;
+ Z.forEach((z,i)=>{const gs=G.filter(g=>g.z==i),l=zA(i),many=gs.length>3;
+  h+=`<section class="lane" aria-labelledby="z${i}"><div class="sum"><div class="when" id="z${i}">${z.n} · ${z.f}</div>
+  <div class="meta">${gs.length} ${gs.length==1?'Objetivo':'Objetivos'} · ${l.filter(a=>a.s=='feita').length} de ${l.length} ações feitas (${pct(l)}%)</div>${l.length?bar(l,'Progresso do '+z.n.toLowerCase()):''}
+  ${many?`<div class="tools"><button class="sec sm" data-all="${i}|1">Abrir todos</button><button class="sec sm" data-all="${i}|0">Recolher todos</button></div>`:''}</div>`;
+  if(!gs.length&&!(form&&form.k=='g'&&!form.id&&form.z==i))h+=`<div class="empty">Nenhum Objetivo ainda. ${z.q}</div>`;
+  h+=gs.map(goalHtml).join('');
+  h+=form&&form.k=='g'&&!form.id&&form.z==i?gForm(i):`<button class="add" data-ng="${i}">+ Novo Objetivo</button>`;
+  h+=gs.length?(form&&form.k=='a'&&!form.id&&!form.g&&form.z==i?aForm(i,null,gs[0].id):`<button class="add" data-na="${i}|">+ Nova Ação do PDI</button>`)
+   :`<button class="add" disabled aria-describedby="nd${i}">+ Nova Ação do PDI</button><p class="hint" id="nd${i}">Crie um Objetivo antes: toda Ação fica debaixo de um Objetivo.</p>`;
+  h+='</section>'});return h+'</div>'}
+function painel(){const z=+($('[data-pz][aria-pressed=true]')||{dataset:{pz:0}}).dataset.pz,l=zA(z),pend=A.filter(a=>a.s!='feita').sort((a,b)=>a.p<b.p?-1:1).slice(0,6);
+ return `<h1 id="ttl" tabindex="-1" style="font-size:24px">Painel</h1><p class="sub">Só o que muda no M3.</p><div class="kpi"><b>${l.length?pct(l)+'%':'—'}</b> <span class="meta">${l.filter(a=>a.s=='feita').length} de ${l.length} ações</span><div class="meta">Progresso do PDI · curto prazo (soma de todos os Objetivos)</div>${l.length?bar(l,'Progresso do PDI'):''}</div>
+ <section style="max-width:420px"><h2 style="font-size:20px">O que fazer</h2>${pend.length?pend.map(a=>{const g=goal(a.g);return `<label class="chk"><input type="checkbox" data-c="${a.id}"><span>${esc(a.t)}<br><span class="meta">${late(a)?'<span class="tag">Atrasada</span> ':''}${Z[g.z].n} · até ${fd(a.p)}</span><br><span class="chip" title="${esc(g.t)}">Objetivo: ${esc(g.t)}</span></span></label>`}).join(''):'<p class="meta">'+(A.length?'Nenhuma Ação pendente. Tudo em dia.':'Seu PDI ainda não tem Ações. Abra o PDI e escreva a primeira.')+'</p>'}</section>`}
+function render(){$$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==view?'page':'false'));$('#main').innerHTML=view=='pdi'?pdi():painel()}
+/* gaveta do botão */
+const dr=$('#drawer');
+function openD(from){origin=from;dr.classList.add('on');$('#scrim').classList.add('on');dr.inert=false;$('#app').inert=true;$('#dt').focus()}
+function closeD(){dr.classList.remove('on');$('#scrim').classList.remove('on');dr.inert=true;$('#app').inert=false;origin.focus()}
+$('#rec').onclick=e=>openD(e.currentTarget);$('#dx').onclick=closeD;$('#scrim').onclick=closeD;
+/* apagar */
+function ask(t,d,fn,from){pend={fn,from};$('#ct').textContent=t;$('#cd').textContent=d;$('#dlg').classList.add('on');$('#app').inert=true;$('#cc').focus()}
+function closeDlg(){$('#dlg').classList.remove('on');$('#app').inert=false;pend.from.focus()}
+$('#cc').onclick=closeDlg;$('#dlg').onclick=e=>{if(e.target.id=='dlg')closeDlg()};
+$('#ca').onclick=()=>{$('#dlg').classList.remove('on');$('#app').inert=false;pend.fn()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#dlg').classList.contains('on'))closeDlg();else if(dr.classList.contains('on'))closeD()}});
+/* cliques */
+document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
+ if(x=g('[data-st]')){st=x.dataset.st;$$('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b==x));form=null;load();render();return}
+ if(x=g('[data-vw]')){const on=x.getAttribute('aria-pressed')!='true';x.setAttribute('aria-pressed',on);$('#stage').classList.toggle('phone',on);return}
+ if(x=g('nav [data-v]')){view=x.dataset.v;render();$('#ttl').focus();return}
+ const m=$('#main');if(!m.contains(e.target))return;
+ if(x=g('[data-tg]')){const o=goal(+x.dataset.tg);o.o=o.o?0:1;render();foc(`[data-tg="${o.id}"]`)}
+ else if(x=g('[data-all]')){const[z,v]=x.dataset.all.split('|');G.filter(o=>o.z==z).forEach(o=>o.o=+v);render();foc(`[data-all="${x.dataset.all}"]`)}
+ else if(x=g('[data-s]')){const[id,s]=x.dataset.s.split('|');A.find(a=>a.id==id).s=s;render();foc(`[data-s="${x.dataset.s}"]`)}
+ else if(x=g('[data-ng]')){form={k:'g',z:+x.dataset.ng};render();$('#gt').focus()}
+ else if(x=g('[data-eg]')){const o=goal(+x.dataset.eg);form={k:'g',id:o.id,z:o.z};render();$('#gt').focus()}
+ else if(x=g('[data-na]')){const[z,gid]=x.dataset.na.split('|');form={k:'a',z:+z,g:gid?+gid:0};render();$('#at').focus()}
+ else if(x=g('[data-ea]')){const a=A.find(a=>a.id==x.dataset.ea);form={k:'a',id:a.id,z:goal(a.g).z};render();$('#at').focus()}
+ else if(g('[data-cancel]')){const f=form;form=null;render();foc(f.k=='g'?(f.id?`[data-eg="${f.id}"]`:`[data-ng="${f.z}"]`):(f.id?`[data-ea="${f.id}"]`:`[data-na="${f.z}|${f.g||''}"]`),'#ttl')}
+ else if(x=g('[data-dg]')){const o=goal(+x.dataset.dg),n=gA(o).length;
+  ask('Apagar o Objetivo?',`“${o.t}” vai para a Lixeira por 30 dias${n?`, junto com ${n} ${n==1?'Ação':'Ações'}`:''}. Lá você pode restaurar.`,()=>{const i=G.indexOf(o);G.splice(i,1);A=A.filter(a=>a.g!=o.id);render();toast('Objetivo apagado.');const nx=$$('[data-dg]')[0];(nx||$('#ttl')).focus()},x)}
+ else if(x=g('[data-da]')){const a=A.find(a=>a.id==x.dataset.da);ask('Apagar a Ação do PDI?',`“${a.t}” vai para a Lixeira por 30 dias. Lá você pode restaurar.`,()=>{A=A.filter(y=>y!=a);render();toast('Ação apagada.');($$('[data-da]')[0]||$('#ttl')).focus()},x)}
+ if(x=g('[data-c]')){const a=A.find(a=>a.id==x.dataset.c);a.s='feita';render();toast('Ação “'+a.t+'” marcada como Feita.');foc('[data-c]','#ttl')}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.dataset.gf!==undefined){const t=$('#gt').value.trim(),er=$('#ge');if(!t||t.length>500){er.textContent=t?'O Objetivo pode ter até 500 caracteres.':'Escreva o Objetivo.';$('#gt').setAttribute('aria-invalid','true');$('#gt').setAttribute('aria-describedby','ge');$('#gt').focus();return}
+  let id;if(form.id){goal(form.id).t=t;id=form.id;toast('Objetivo atualizado.')}else{id=++nid;G.push({id,z:+f.dataset.gf,t,o:1});toast('Objetivo adicionado.')}form=null;render();foc(`[data-eg="${id}"]`,'#ttl')}
+ else{const t=$('#at').value.trim(),p=$('#ap').value,er=$('#ae');if(!t||!p){er.textContent=!t?'Escreva um título para a Ação.':'Escolha o prazo.';const b=!t?$('#at'):$('#ap');b.setAttribute('aria-invalid','true');b.focus();return}
+  const gid=+$('#ag').value;let id;if(form.id){Object.assign(A.find(a=>a.id==form.id),{t,p,g:gid});id=form.id;toast('Ação atualizada.')}else{id=++nid;A.push({id,g:gid,t,p,s:'fazer'});goal(gid).o=1;toast('Ação adicionada.')}form=null;render();foc(`[data-ea="${id}"]`,'#ttl')}});
+load();render();
+</script></body></html>

@@ -6,7 +6,7 @@ Referência viva: `docs/design/prototypes/C/index.html`. Em caso de dúvida, o p
 **Tokens prontos para código: [`docs/design/tokens.css`](tokens.css).** Cores, fontes, tamanhos, espaçamento, raios, sombras, áreas de toque, layout, movimento e breakpoints como variáveis CSS (`var(--acc)`, `var(--sp-12)`…). O FullStack importa esse arquivo e não escreve cor ou medida solta no código. O protótipo C usa os mesmos nomes no seu `:root`.
 
 Princípios:
-1. **Registrar em menos de 2 minutos.** O botão "+ Registrar" aparece em toda tela e pede só título e data.
+1. **Registrar em menos de 2 minutos.** O botão "Novo registro" aparece em toda tela e pede só título e data.
 2. **Calmo e legível.** Fundo cor de papel, títulos com serifa, muito respiro. Nada pisca nem chama atenção sem motivo.
 3. **Nunca depender só de cor.** Todo estado tem texto (ex.: "Elogio", "Feita", "obrigatório").
 4. **Termos do `docs/GLOSSARY.md`** em todos os textos.
@@ -23,7 +23,7 @@ Princípios:
 | `--ink` | `#2a2622` | Texto principal; fundo do item ativo (navegação, seletores) |
 | `--muted` | `#6b6259` | Texto secundário, datas, legendas |
 | `--line` | `#e6ddd0` | Bordas e divisórias |
-| `--acc` | `#b5532c` | Ação principal ("+ Registrar", "Salvar"), anel de foco |
+| `--acc` | `#b5532c` | Ação principal ("Novo registro", "Salvar"), anel de foco |
 | `--acc-d` | `#8f3f1f` | Hover da ação principal, links de "Ver todos →", rótulo de prazo do PDI |
 | `--acc-w` | `#f8e7dc` | Fundo de etiqueta e hover suave |
 | `--ok` | `#2f6b45` | Barras de progresso, checkbox marcado, texto de Elogio |
@@ -94,7 +94,7 @@ Feedback citado: itálico serifado 16px, entre aspas curvas.
 
 | Área | Computador (> 1000px) | Tablet (601–1000px) | Celular (≤ 600px) |
 |---|---|---|---|
-| Cabeçalho | Marca à esquerda, "+ Registrar" à direita | igual | "+ Registrar" ocupa a largura toda |
+| Cabeçalho | Marca à esquerda, "Novo registro" à direita | igual | "Novo registro" ocupa a largura toda |
 | Navegação | Uma linha com grupos: Painel, PDI · REGISTROS · CRESCIMENTO · Lixeira | quebra em linhas | quebra em linhas |
 | Contadores | 4 colunas numa faixa só | 2×2 | 2×2 |
 | Painel | Meses (4 colunas) + lateral de 340px | lateral vai para baixo | meses em 3 colunas |
@@ -107,9 +107,10 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 
 ## 5. Componentes
 
-### Botão principal "+ Registrar"
-- Pílula `--acc`, texto branco 17px 600, altura mínima de 52px. Fica sempre no cabeçalho.
-- Abre a gaveta de registro. Variante de salvar: "Salvar Entrega" (48px).
+### Botão principal "Novo registro" (M3, troca do "+ Registrar")
+- Pílula `--acc`, texto branco 16px 600, altura 48px (`--hit-rec`), sem sombra dura. À esquerda um disco branco de 32px com "+" em `--acc-d` (`aria-hidden`); o nome acessível é só "Novo registro". Fica sempre no cabeçalho e abre a gaveta de tipos (Entrega, Feedback, Curso, Resultado).
+- Estados: normal; hover `--acc-d`; **foco** com anel `--focus-ring` deslocado 3px (fora do botão, então vale também em celular); **ativo** `--acc-d` com sombra interna `inset 0 2px 0 rgba(0,0,0,.22)`. Contraste branco/`--acc` 4,95; "+" `--acc-d`/branco 7,13+. Celular: largura toda, 48px (acima dos 44px mínimos).
+- Variante de salvar: "Salvar Entrega" (48px). Textos de vazio que citavam "+ Registrar" passam a dizer "Use Novo registro para guardar a primeira."
 
 ### Navegação
 - Links em pílula. O item ativo fica com fundo `--ink` e texto branco, e tem `aria-current="page"`.
@@ -174,7 +175,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - Título "Entregas" e "N Entregas · da mais recente para a mais antiga". Agrupada por mês ("dezembro de 2026", h2), cada grupo num cartão `--paper`.
 - Linha: dia "07/12" em serifa `--muted`, título 17px 600, ferramentas em meta, e à direita "Editar" e "Apagar".
 - **Editar** abre a mesma gaveta já preenchida, com o título "Editar Entrega", sem o seletor de tipo, sem o relógio e com o botão "Salvar alterações". Aviso: "Entrega atualizada." (sem o título; o item já aparece na lista) e o foco volta ao "Editar" dela.
-- Vazio: "Nenhuma Entrega ainda. Use + Registrar para guardar a primeira." em caixa tracejada.
+- Vazio: "Nenhuma Entrega ainda. Use Novo registro para guardar a primeira." em caixa tracejada.
 
 ### Confirmação de apagar
 - Caixa `--paper` de 440px no centro, fundo escurecido, `role="alertdialog"`, `aria-modal`, rótulo e descrição ligados.
@@ -215,7 +216,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 
 ## 6. Padrões de registro (valem para Entrega, Feedback, Curso, Resultado…)
 
-1. Todo registro começa no **"+ Registrar"**, de qualquer tela, e abre a gaveta com o foco no primeiro campo.
+1. Todo registro começa no **"Novo registro"**, de qualquer tela, e abre a gaveta com o foco no primeiro campo.
 2. **Primeiro os obrigatórios**, em forma de pergunta ("O que você entregou?", "Quando?"). A data já vem com hoje.
 3. **Opcionais recolhidos**, cada um num `<details>` com o nome do campo do Brief. O usuário abre só o que quiser.
 4. **Salvar sempre visível** no rodapé da gaveta. Ctrl+Enter também salva.
@@ -228,7 +229,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 
 | Estado | Como aparece |
 |---|---|
-| Vazio | Texto em `--muted` que convida a registrar (ex.: "Nenhuma Entrega em março. Use + Registrar."). Mês vazio mostra "0 registros". |
+| Vazio | Texto em `--muted` que convida a registrar (ex.: "Nenhuma Entrega em março. Use Novo registro."). Mês vazio mostra "0 registros". |
 | Carregando | Os números dão lugar a blocos `--line` do mesmo tamanho. Nada de girador por menos de 1s. |
 | Erro | Texto na cor de erro, junto ao lugar do problema, com o que fazer. Nunca só borda vermelha. |
 | Sucesso | Aviso (toast) com o que foi salvo. |
@@ -255,7 +256,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 Protótipo: `docs/design/prototypes/M2/index.html` (usa `tokens.css`; trocar de tela, abrir a gaveta, apagar e restaurar funcionam; botões no topo mostram Vazio e Falha ao recarregar). As três telas seguem a **Lista de Entregas**, a **Gaveta de registro**, a **Confirmação de apagar** e a **Lixeira**. Só o que é novo está abaixo.
 
 ### Navegação
-Grupo REGISTROS: Entregas · Feedbacks · Resultados · Cursos. Título e subtítulo como Entregas: "N Feedbacks · da mais recente para a mais antiga". Vazio em caixa tracejada: "Nenhum Feedback ainda. Use + Registrar para guardar o primeiro." (igual para Curso e Resultado).
+Grupo REGISTROS: Entregas · Feedbacks · Resultados · Cursos. Título e subtítulo como Entregas: "N Feedbacks · da mais recente para a mais antiga". Vazio em caixa tracejada: "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro." (igual para Curso e Resultado).
 
 ### Linha de lista de cada tipo (mesma grade das Entregas: dia, conteúdo, "Editar" e "Apagar")
 - **Feedback:** dia · etiqueta "Elogio" ou "Ponto de melhoria" (já existentes) + meta "de Ana (gestora) · 1:1" (partes vazias somem) · citação serifada em itálico. Agrupado por mês.
@@ -287,8 +288,16 @@ Salvar: "Salvar Feedback" / "Salvar Curso" / "Salvar Resultado"; editar: "Editar
 ### Falha ao recarregar (todas as listas e o Checklist)
 Faixa `--err-w` com texto `--err` e `role="alert"`: "Não foi possível atualizar a lista. O que está na tela continua valendo." + botão "Tentar de novo". A lista e o foco ficam onde estavam; ao dar certo: aviso "Lista atualizada."
 
-### Celular (≤ 600px)
-Linha em 2 colunas (dia | conteúdo), botões descem para baixo do texto; gaveta em tela inteira; confirmação na largura da tela com botões dividindo a linha; lista de Entregas do Resultado continua rolável dentro da gaveta.
+### Celular e foco (M2)
+Linha em 2 colunas, botões abaixo do texto, gaveta e confirmação em tela cheia/largura toda (ver protótipo M2). Foco: gaveta abre no 1º campo e devolve ao botão de origem; erro vai ao 1º campo ruim; apagar vai ao próximo "Apagar"; restaurar, ao próximo "Restaurar"; fundo `inert` com gaveta ou confirmação abertas.
 
-### Foco (todas as telas novas)
-Gaveta abre no primeiro campo e fecha devolvendo o foco ao botão de origem (ao salvar edição: "Editar" do item); erro leva o foco ao primeiro campo com problema; apagar leva o foco ao "Apagar" do item seguinte (ou ao título, se esvaziou); restaurar, ao próximo "Restaurar". Fundo `inert` com gaveta ou confirmação abertas. Nenhuma cor nova e nenhum contraste novo: todas as combinações já constam da seção 1.
+## 10. Marco 3 · PDI com vários Objetivos
+Protótipo: `docs/design/prototypes/M3/index.html` (botões no topo: PDI vazio, muitos Objetivos, celular 390 px). Os 3 prazos continuam lado a lado; só o miolo muda.
+- **Cabeçalho do prazo:** rótulo, "N Objetivos · x de y ações feitas (z%)" e barra de 6px que **soma todos** os Objetivos. Com mais de 3 Objetivos aparecem "Abrir todos" e "Recolher todos".
+- **Cartão de Objetivo** (`--bg` com borda `--line`, raio 14px): título serifa 18px que é um botão de recolher/abrir (`aria-expanded`, "+"/"−", 44px, anel por dentro), "x de y ações feitas (z%)", barra própria, "Editar" e "Apagar" (nome acessível repete o Objetivo). Recolhido mostra só título e barra. Objetivo com Ações abre aberto; com mais de 3 no prazo, o usuário recolhe o que não precisa.
+- **Identificador na Ação:** etiqueta `--track` "Objetivo: nome" (uma linha, corta com reticências, nome inteiro no `title`), sempre com texto, antes do prazo. No Painel (checklist "O que fazer") a mesma etiqueta aparece abaixo da meta.
+- **Criar:** "+ Novo Objetivo" (tracejado) abre formulário no lugar: campo "Objetivo" obrigatório, até 500 caracteres; erro "Escreva o Objetivo." Ação: "+ Ação neste Objetivo" (Objetivo já escolhido) ou "+ Nova Ação do PDI" no fim do prazo; o formulário tem Ação, **Objetivo** (lista, obrigatório) e Prazo. Prazo sem Objetivo: o botão de Ação fica desativado com a frase "Crie um Objetivo antes: toda Ação fica debaixo de um Objetivo."
+- **Apagar Objetivo:** "Apagar o Objetivo?" + "“X” vai para a Lixeira por 30 dias, junto com N Ações. Lá você pode restaurar." (sem "junto com" se N = 0). Aviso "Objetivo apagado."; Lixeira: etiqueta "Objetivo do PDI · Curto prazo". Foco como no padrão (próximo "Apagar" ou título).
+- **Vazio:** prazo sem Objetivo: "Nenhum Objetivo ainda. Onde você quer chegar em até 6 meses?" (médio: "6 a 18 meses"; longo: "mais de 18 meses"). Objetivo sem Ação: "Nenhuma Ação neste Objetivo. O que você vai fazer para chegar lá?" Objetivo vindo da migração sem texto aparece como "Sem objetivo definido" e é editável.
+- **Mover Ação entre Objetivos:** cabe quase de graça, pela lista "Objetivo" do formulário de editar Ação (com a dica "Trocar o Objetivo move a Ação para ele."), sem arrastar. Fica fora do M3 se o PM não aprovar.
+- **Celular (390 px):** prazos, Objetivos e Ações em 1 coluna, sem rolagem lateral; botões de 44px; títulos longos quebram linha.
