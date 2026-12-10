@@ -47,11 +47,9 @@ const MESSAGES = {
   dueDate: "Escolha o prazo.",
   goal: "Escreva o Objetivo.",
   goalTooLong: "O Objetivo pode ter até 500 caracteres.",
-  goalChoose: "Escolha o Objetivo da Ação.",
 } as const;
 const GOAL_MAX = 500;
 const LOAD_ERROR = "Não foi possível carregar o PDI.";
-const NO_GOAL_HINT = "Crie um Objetivo antes: toda Ação fica debaixo de um Objetivo.";
 
 const messageOf = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback);
 const fieldsOf = (err: unknown): Record<string, string | undefined> =>
@@ -69,8 +67,6 @@ type Editing =
   | null;
 
 type ToDelete = { kind: "action"; action: PdiAction } | { kind: "goal"; goal: PdiGoalView } | null;
-
-type GoalOption = { id: number; text: string };
 
 /** onModalChange: avisa o App quando a confirmação abre ou fecha, para o topo e o menu também ficarem inert.
  *  onChanged: o load() do App, chamado depois de toda gravação que deu certo, para o Painel não depender de F5 (ticket 301). */
@@ -205,7 +201,7 @@ export function PdiView({ onToast, onModalChange, onChanged }: Props) {
     }
     if (toDelete.kind === "action") {
       if (editing?.kind === "action" && editing.id === toDelete.action.id) setEditing(null);
-      focusNext.current = `[data-na="${toDelete.action.term}"]`;
+      focusNext.current = `[data-nag="${toDelete.action.goalId}"]`;
     } else {
       if (editing !== null && editing.term === toDelete.goal.term) setEditing(null);
       focusNext.current = `[data-ng="${toDelete.goal.term}"]`;
@@ -291,15 +287,12 @@ type LaneProps = {
 };
 
 function Lane(props: LaneProps) {
-  const { block, editing, onEdit, onCancel, onSaveGoal, onSaveAction } = props;
+  const { block, editing, onEdit, onCancel, onSaveGoal } = props;
   const { term, goals, progress, done = 0, total = 0 } = block;
   const info = TERMS[term];
   const labelId = `pdi-lane-${term}`;
-  const hintId = `pdi-no-goal-${term}`;
   const mine = editing?.term === term ? editing : null;
   const creatingGoal = mine?.kind === "goal" && mine.id === null;
-  const creatingAction = mine?.kind === "action" && mine.id === null && mine.goalId === undefined;
-  const options: GoalOption[] = goals.map((g) => ({ id: g.id, text: g.text }));
 
   return (
     <section className="pdi-lane" aria-labelledby={labelId}>
@@ -317,7 +310,7 @@ function Lane(props: LaneProps) {
       {goals.length === 0 && !creatingGoal && <p className="pdi-empty">Nenhum Objetivo ainda. {info.question}</p>}
 
       {goals.map((goal) => (
-        <GoalCard key={goal.id} goal={goal} options={options} {...props} />
+        <GoalCard key={goal.id} goal={goal} {...props} />
       ))}
 
       {creatingGoal ? (
@@ -332,40 +325,12 @@ function Lane(props: LaneProps) {
           + Novo Objetivo
         </button>
       )}
-
-      {goals.length === 0 ? (
-        <>
-          <button type="button" className="pdi-add" data-na={term} disabled aria-describedby={hintId}>
-            + Nova Ação do PDI
-          </button>
-          <p className="meta pdi-hint" id={hintId}>
-            {NO_GOAL_HINT}
-          </p>
-        </>
-      ) : creatingAction ? (
-        <ActionForm
-          goals={options}
-          goalId={options[0]?.id}
-          onCancel={() => onCancel(`[data-na="${term}"]`)}
-          onSave={(goalId, title, dueDate) => onSaveAction(null, goalId, title, dueDate)}
-        />
-      ) : (
-        <button
-          type="button"
-          className="pdi-add"
-          data-na={term}
-          onClick={() => onEdit({ kind: "action", term, id: null })}
-        >
-          + Nova Ação do PDI
-        </button>
-      )}
     </section>
   );
 }
 
 function GoalCard({
   goal,
-  options,
   editing,
   onEdit,
   onCancel,
@@ -375,7 +340,7 @@ function GoalCard({
   onDelete,
   openActs,
   onToggle,
-}: LaneProps & { goal: PdiGoalView; options: GoalOption[] }) {
+}: LaneProps & { goal: PdiGoalView }) {
   const { id, term, text, actions, progress, done = 0, total = 0 } = goal;
   const mine = editing?.term === term ? editing : null;
 
@@ -417,7 +382,6 @@ function GoalCard({
             <ActionForm
               key={action.id}
               action={action}
-              goals={options}
               goalId={action.goalId}
               onCancel={() => onCancel(`[data-edit="${action.id}"]`)}
               onSave={(goalId, title, dueDate) => onSaveAction(action.id, goalId, title, dueDate)}
@@ -436,7 +400,6 @@ function GoalCard({
         )}
         {addingHere ? (
           <ActionForm
-            goals={options}
             goalId={id}
             onCancel={() => onCancel(`[data-nag="${id}"]`)}
             onSave={(goalId, title, dueDate) => onSaveAction(null, goalId, title, dueDate)}
@@ -607,52 +570,40 @@ function GoalForm({
   );
 }
 
-/** goals: só os Objetivos do mesmo prazo (decisão do PM); trocar move a Ação. */
+/** goalId: o Objetivo da Ação; fica fixo (o formulário não move a Ação). */
 function ActionForm({
   action,
-  goals,
-  goalId: initialGoal,
+  goalId,
   onCancel,
   onSave,
 }: {
   action?: PdiAction;
-  goals: GoalOption[];
-  goalId?: number;
+  goalId: number;
   onCancel: () => void;
   onSave: (goalId: number, title: string, dueDate: string) => Promise<string | null>;
 }) {
   const [title, setTitle] = useState(action?.title ?? "");
-  const [goalId, setGoalId] = useState(initialGoal ?? goals[0]?.id ?? 0);
   const [dueDate, setDueDate] = useState(action?.dueDate ?? "");
-  const [error, setError] = useState<{ field: "title" | "dueDate" | "goalId" | null; text: string }>({
+  const [error, setError] = useState<{ field: "title" | "dueDate" | null; text: string }>({
     field: null,
     text: "",
   });
   const [saving, setSaving] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
-  const goalRef = useRef<HTMLSelectElement>(null);
   const dueRef = useRef<HTMLInputElement>(null);
 
-  const fail = (field: "title" | "dueDate" | "goalId" | null, text: string) => {
+  const fail = (field: "title" | "dueDate" | null, text: string) => {
     setError({ field, text });
     if (field === "title") titleRef.current?.focus();
-    if (field === "goalId") goalRef.current?.focus();
     if (field === "dueDate") dueRef.current?.focus();
   };
 
   const fieldOf = (problem: string) =>
-    problem === MESSAGES.title
-      ? "title"
-      : problem === MESSAGES.dueDate
-        ? "dueDate"
-        : problem === MESSAGES.goalChoose
-          ? "goalId"
-          : null;
+    problem === MESSAGES.title ? "title" : problem === MESSAGES.dueDate ? "dueDate" : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!title.trim()) return fail("title", MESSAGES.title);
-    if (!goalId) return fail("goalId", MESSAGES.goalChoose);
     if (!dueDate) return fail("dueDate", MESSAGES.dueDate);
     setSaving(true);
     const problem = await onSave(goalId, title.trim(), dueDate);
@@ -679,29 +630,6 @@ function ActionForm({
         aria-describedby="pdi-act-err"
         onChange={(e) => setTitle(e.target.value)}
       />
-      <div className="pdi-label">
-        <label htmlFor="pdi-act-goal">Objetivo</label> <span className="meta">obrigatório</span>
-      </div>
-      <select
-        ref={goalRef}
-        id="pdi-act-goal"
-        name="acao_objetivo"
-        value={goalId}
-        aria-invalid={error.field === "goalId" || undefined}
-        aria-describedby={action ? "pdi-act-goal-hint pdi-act-err" : "pdi-act-err"}
-        onChange={(e) => setGoalId(Number(e.target.value))}
-      >
-        {goals.map((g) => (
-          <option key={g.id} value={g.id}>
-            {g.text}
-          </option>
-        ))}
-      </select>
-      {action && (
-        <p className="meta pdi-hint" id="pdi-act-goal-hint">
-          Trocar o Objetivo move a Ação para ele.
-        </p>
-      )}
       <div className="pdi-label">
         <label htmlFor="pdi-act-due">Prazo</label> <span className="meta">obrigatório</span>
       </div>

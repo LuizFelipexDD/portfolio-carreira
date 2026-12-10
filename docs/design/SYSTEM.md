@@ -34,7 +34,7 @@ Princípios:
 | `--field-line` | `#d6cab8` | Bordas de campos e seletores segmentados |
 | `--err` | `#a1281b` | Mensagens de erro; etiqueta "Atrasada"; botão "Apagar"; "sai de vez" com 3 dias ou menos |
 | `--err-w` | `#fbe4e0` | Fundo da etiqueta "Atrasada" (M1) |
-| `--line-hover` | `#cdbfa9` | Borda no hover do mês; borda tracejada de "+ Nova Ação do PDI" |
+| `--line-hover` | `#cdbfa9` | Borda no hover do mês; borda tracejada de "+ Novo Objetivo" e "+ Ação neste Objetivo" |
 | `--scrim` | `rgba(42,38,34,.35)` | Fundo escurecido atrás da gaveta |
 | `--note-bg` / `--note-ink` | `#efe5d4` / `#5b4a2c` | Faixa "Dados de exemplo" (só em protótipo) |
 
@@ -165,8 +165,8 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - **Ação atrasada:** borda esquerda de 4px `--err` e etiqueta "Atrasada" ao lado do prazo (nunca só a cor). Recolhida: mantém a borda, e "Atrasada" fica só para leitor de tela.
 - **Criar e editar Ação:** formulário no lugar do cartão, com "Ação" e "Prazo" (os dois obrigatórios), "Cancelar" e "Adicionar Ação" / "Salvar Ação". Erros: "Escreva um título para a Ação." e "Escolha o prazo.". Nova Ação nasce como A fazer.
 - Salvar Ação editada: aviso "Ação atualizada.", sem o título.
-- Apagar Ação usa a Confirmação de apagar. Depois o foco vai para "+ Nova Ação do PDI" do mesmo bloco.
-- Bloco sem Ações: "Nenhuma Ação ainda. O que você vai fazer para chegar lá?" e, sem barra, o botão "+ Nova Ação do PDI". PDI todo vazio: o subtítulo vira "Comece escrevendo onde você quer chegar em cada prazo. Depois, as Ações para chegar lá."
+- Apagar Ação usa a Confirmação de apagar. Depois o foco vai para "+ Ação neste Objetivo" do mesmo Objetivo (402).
+- Bloco sem Ações: "Nenhuma Ação ainda. O que você vai fazer para chegar lá?" e, sem barra, o botão "+ Ação neste Objetivo". PDI todo vazio: o subtítulo vira "Comece escrevendo onde você quer chegar em cada prazo. Depois, as Ações para chegar lá."
 
 ### Botão secundário (pílula com contorno)
 - "Editar", "Apagar", "Restaurar" e "Cancelar". Fundo branco, borda `--field-line`, texto 14px, altura mínima 36px (32px dentro do cartão de Ação). Hover: fundo `--acc-w`.
@@ -297,8 +297,8 @@ Protótipo: `docs/design/prototypes/M3/index.html` (botões no topo: PDI vazio, 
 - **Cabeçalho do prazo:** rótulo, "N Objetivos · x de y ações feitas (z%)" e barra de 6px que **soma todos** os Objetivos. Com mais de 3 Objetivos aparecem "Abrir todos" e "Recolher todos".
 - **Cartão de Objetivo** (`--bg` com borda `--line`, raio 14px): título serifa 18px que é um botão de recolher/abrir (`aria-expanded`, "+"/"−", 44px, anel por dentro), "x de y ações feitas (z%)", barra própria e o menu de 3 pontinhos com "Editar" e "Excluir" (401; nome acessível repete o Objetivo). Recolhido mostra só título e barra. Objetivo com Ações abre aberto; com mais de 3 no prazo, o usuário recolhe o que não precisa.
 - **Identificador na Ação:** na tela PDI não aparece (401: a Ação já fica dentro do cartão do Objetivo). No Painel (checklist "O que fazer") a mesma etiqueta aparece abaixo da meta.
-- **Criar:** "+ Novo Objetivo" (tracejado) abre formulário no lugar: campo "Objetivo" obrigatório, até 500 caracteres; erro "Escreva o Objetivo." Ação: "+ Ação neste Objetivo" (Objetivo já escolhido) ou "+ Nova Ação do PDI" no fim do prazo; o formulário tem Ação, **Objetivo** (lista, obrigatório) e Prazo. Prazo sem Objetivo: o botão de Ação fica desativado com a frase "Crie um Objetivo antes: toda Ação fica debaixo de um Objetivo."
+- **Criar:** "+ Novo Objetivo" (tracejado) abre formulário no lugar: campo "Objetivo" obrigatório, até 500 caracteres; erro "Escreva o Objetivo." Ação: só pelo "+ Ação neste Objetivo"; o formulário tem só Ação e Prazo, e a Ação fica naquele Objetivo (402). Prazo sem Objetivo não tem botão de Ação.
 - **Apagar Objetivo:** "Apagar o Objetivo?" + "“X” vai para a Lixeira por 30 dias, junto com N Ações. Lá você pode restaurar." (sem "junto com" se N = 0). Aviso "Objetivo apagado."; Lixeira: etiqueta "Objetivo do PDI · Curto prazo". Foco como no padrão (próximo "Apagar" ou título).
 - **Vazio:** prazo sem Objetivo: "Nenhum Objetivo ainda. Onde você quer chegar em até 6 meses?" (médio: "6 a 18 meses"; longo: "mais de 18 meses"). Objetivo sem Ação: "Nenhuma Ação neste Objetivo. O que você vai fazer para chegar lá?" Objetivo vindo da migração sem texto aparece como "Sem objetivo definido" e é editável.
-- **Mover Ação entre Objetivos:** cabe quase de graça, pela lista "Objetivo" do formulário de editar Ação (com a dica "Trocar o Objetivo move a Ação para ele."), sem arrastar. Fica fora do M3 se o PM não aprovar.
+- **Mover Ação entre Objetivos:** saiu da tela no 402 (o formulário não tem mais o campo "Objetivo"). Volta só se o usuário pedir.
 - **Celular (390 px):** prazos, Objetivos e Ações em 1 coluna, sem rolagem lateral; botões de 44px; títulos longos quebram linha.
