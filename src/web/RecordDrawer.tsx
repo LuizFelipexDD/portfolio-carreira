@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Delivery } from "./api.ts";
 import { todayIso } from "./format.ts";
 
@@ -8,10 +8,15 @@ type Props = {
   onSaved: (delivery: Delivery, seconds: number, edited: boolean) => void;
   /** Ticket 101: com uma Entrega, a gaveta vira "Editar Entrega", já preenchida. */
   editing?: Delivery | null;
+  /**
+   * Ticket 201: seletor "Entrega | Feedback" no topo, só ao criar. Exceção ao "RecordDrawer intacto" do R3,
+   * pedida em docs/design/SYSTEM.md:195 (o seletor fica na mesma gaveta); a mudança só acrescenta esta prop.
+   */
+  switcher?: ReactNode;
 };
 
 /** Gaveta "Nova Entrega" ou "Editar Entrega": só os obrigatórios (título e data). */
-export function RecordDrawer({ open, onClose, onSaved, editing = null }: Props) {
+export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher }: Props) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayIso);
   const [error, setError] = useState("");
@@ -82,6 +87,7 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null }: Props) 
           </button>
         </div>
         <form className="db" id="f-ent" noValidate onSubmit={save} onKeyDown={onKeyDown}>
+          {editing ? null : switcher}
           <label className="q" htmlFor="e-title">
             O que você entregou? <span className="req">obrigatório</span>
           </label>

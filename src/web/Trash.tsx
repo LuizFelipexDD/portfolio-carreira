@@ -2,7 +2,9 @@ import type { TrashItem } from "./api.ts";
 import { daysLeftInTrash, shortNumericDate } from "./format.ts";
 
 /** Nome de cada tipo na etiqueta. Cada tipo novo da Lixeira entra com uma linha. */
-const KIND_LABEL: Record<string, string> = { delivery: "Entrega", pdi_action: "Ação do PDI" };
+const KIND_LABEL: Record<string, string> = { delivery: "Entrega", pdi_action: "Ação do PDI", feedback: "Feedback" };
+/** Tipos de nome masculino: "Apagado em" (o padrão é "Apagada em", de Entrega e Ação). */
+const MASCULINE = new Set(["feedback"]);
 const TERM_LABEL: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
 
 /** "Entrega" ou "Ação do PDI · Curto prazo" (docs/design/SYSTEM.md). */
@@ -58,7 +60,7 @@ export function Trash({ items, error, busyKey, onRestore }: Props) {
                   <span className="tipo">{tagOf(item)}</span>
                   <span className="entry-title">{item.title}</span>
                   <span className="meta">
-                    Apagada em {shortNumericDate(item.deletedAt)} ·{" "}
+                    {MASCULINE.has(item.kind) ? "Apagado" : "Apagada"} em {shortNumericDate(item.deletedAt)} ·{" "}
                     <span className={days <= 3 ? "soon" : undefined}>{leaving(days)}</span>
                   </span>
                 </div>

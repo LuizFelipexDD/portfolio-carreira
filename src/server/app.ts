@@ -9,6 +9,7 @@ import Fastify, {
 } from "fastify";
 import { isValidationError, openPortfolioForServer, type Portfolio, parseYear } from "../core/index.ts";
 import { registerPdiRoutes } from "./pdi.ts";
+import { registerRecordRoutes } from "./records.ts";
 import { registerTrashRoutes } from "./trash.ts";
 
 const DEFAULT_WEB_DIR = fileURLToPath(new URL("../../dist/web/", import.meta.url));
@@ -160,6 +161,8 @@ export async function buildApp({
   // Ticket 101: editar, apagar para a Lixeira e restaurar.
   registerTrashRoutes(app, portfolio);
   registerPdiRoutes(app, portfolio);
+  // Ticket 201: tipos simples na base comum. 202 e 203 acrescentam uma linha cada.
+  registerRecordRoutes(app, "feedbacks", portfolio.feedbacks, "Este Feedback não existe ou está na Lixeira.");
 
   app.setNotFoundHandler((request, reply) => {
     if (request.url.startsWith("/api/"))

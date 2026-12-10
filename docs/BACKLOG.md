@@ -2,12 +2,12 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. O Marco 0 (tickets 001 a 004) e o Marco 1 (tickets 101 a 104) foram fechados em 2026-12-09.
 
-## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · EM PLANEJAMENTO
+## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · EM CONSTRUÇÃO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
-| 201 | Feedbacks completos, contador e script de ensaio Docker (cria a base comum) | AFK | sim | nada | aguarda ok da quebra |
-| 202 | Cursos completos, contador "Cursos concluídos" e 2 acertos do M1 | AFK | sim | 201 (integrar antes) | aguarda ok da quebra |
-| 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrar antes) | aguarda ok da quebra |
+| 201 | Feedbacks completos, contador e script de ensaio Docker (cria a base comum) | AFK | sim | nada | feito (main) |
+| 202 | Cursos completos, contador "Cursos concluídos" e 2 acertos do M1 | AFK | sim | 201 (integrado) | em construção (.tmp/wt/202, porta 3302) |
+| 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrado) | testes prontos; depois do 202 |
 | 204 | Atualizar o sistema no computador do usuário | HITL | sim | 201, 202, 203 | aguarda |
 
 ## Marco 1 · PDI com atividades e Entregas editáveis (spec `docs/specs/M1.md`) · FECHADO

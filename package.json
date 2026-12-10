@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "check": "biome check . && tsc --noEmit && vitest run",
     "seed": "node --env-file-if-exists=.env src/cli/seed.ts",
-    "backup": "node --env-file-if-exists=.env src/cli/backup.ts"
+    "backup": "node --env-file-if-exists=.env src/cli/backup.ts",
+    "rehearse:docker": "node scripts/docker-rehearsal.ts"
   },
   "dependencies": {
     "@fastify/static": "11.0.0",

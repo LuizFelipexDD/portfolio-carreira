@@ -2,12 +2,21 @@ import type Database from "better-sqlite3";
 import { type BackupResult, backupDatabase } from "./backup.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
+import { createFeedbacks } from "./feedback.ts";
 import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
 export { isValidationError, MigrationBackupError, SchemaBehindError, ValidationError } from "./errors.ts";
+export {
+  FEEDBACK_CONTEXTS,
+  FEEDBACK_MESSAGES,
+  FEEDBACK_TYPES,
+  type Feedback,
+  type FeedbackContext,
+  type FeedbackType,
+} from "./feedback.ts";
 export {
   PDI_MESSAGES,
   PDI_STATUSES,
@@ -34,9 +43,12 @@ export type Delivery = {
   updatedAt: string;
 };
 
-/** pdi não segue o ano: é o PDI ativo de agora (ticket 103). Fica fora de counters de propósito. */
+/**
+ * pdi não segue o ano: é o PDI ativo de agora (ticket 103). Fica fora de counters de propósito.
+ * feedbacks conta tudo fora da Lixeira, sem filtro de ano (ticket 201, R5); só deliveries segue o ano.
+ */
 export type Dashboard = {
-  counters: { deliveries: number };
+  counters: { deliveries: number; feedbacks: number };
   pdi: PdiSummary;
 };
 
@@ -177,9 +189,12 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   };
 
   const pdi = createPdi(db, { today: () => localToday(timeZone) });
+  /** Feedbacks (ticket 201), na base comum de records.ts. */
+  const feedbacks = createFeedbacks(db);
 
   return {
     deliveries,
+    feedbacks,
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),
@@ -188,7 +203,10 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
 
     dashboard(year: number): Dashboard {
       const { from, to } = yearRange(parse(Year, year, "year"));
-      return { counters: { deliveries: countByYear.get(from, to)?.n ?? 0 }, pdi: pdi.summary() };
+      return {
+        counters: { deliveries: countByYear.get(from, to)?.n ?? 0, feedbacks: feedbacks.count() },
+        pdi: pdi.summary(),
+      };
     },
 
     /** Backup em backupDir/AAAA-MM-DD_HHMMSS/ (ADR 0003). Mantém os 30 mais recentes. */

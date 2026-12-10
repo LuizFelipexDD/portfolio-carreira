@@ -196,8 +196,9 @@ function Todo({
 }
 
 export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
-  // Feedbacks e Cursos mostram "—" até existirem (Marco 2), sem número inventado.
+  // Cursos mostram "—" até existirem (ticket 202), sem número inventado. Feedbacks: conta do core, sem ano (201, R5).
   const deliveries = error ? null : dashboard?.counters.deliveries;
+  const feedbacks = error ? null : dashboard?.counters.feedbacks;
   const pdi = error ? null : dashboard?.pdi;
   return (
     <section className="view on" aria-labelledby="h-painel">
@@ -207,7 +208,7 @@ export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
       <div className="kpis">
         <Counter id="k-ent" label={`Entregas registradas em ${year}`} value={deliveries} />
         <PdiCounter pdi={pdi} />
-        <Counter id="k-fb" label={`Feedbacks em ${year}`} value={null} />
+        <Counter id="k-fb" label="Feedbacks registrados" value={feedbacks} />
         <Counter id="k-cur" label={`Cursos concluídos em ${year}`} value={null} />
       </div>
       <div className="dash">

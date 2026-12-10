@@ -2,20 +2,40 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { Deliveries } from "./Deliveries.tsx";
+import { FEEDBACK_UI } from "./feedbackUi.tsx";
 import { greetingDate } from "./format.ts";
+import { KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
 import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
+import type { RecordKindUi } from "./records.ts";
 import { Trash } from "./Trash.tsx";
+import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
 
-type View = "painel" | "entregas" | "lixeira" | "pdi";
+/** Tipos simples de registro (R3): cada tipo novo entra com uma linha aqui e o seu arquivo de interface. */
+const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI];
 
-const VIEWS: Record<string, View> = { "#entregas": "entregas", "#lixeira": "lixeira", "#pdi": "pdi" };
-const readView = (): View => VIEWS[location.hash] ?? "painel";
+const VIEWS: Record<string, string> = {
+  "#entregas": "entregas",
+  "#lixeira": "lixeira",
+  "#pdi": "pdi",
+  ...Object.fromEntries(RECORD_KINDS.map((k) => [`#${k.hash}`, k.hash])),
+};
+/** Tipos do seletor da gaveta "+ Registrar" (ticket 201). */
+const REGISTER_KINDS = [
+  { kind: "delivery", label: "Entrega" },
+  ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
+];
+const RESTORED: Record<string, string> = {
+  delivery: "Entrega restaurada.",
+  pdi_action: "Ação restaurada.",
+  ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, restoredText(k)])),
+};
+const readView = (): string => VIEWS[location.hash] ?? "painel";
 const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : "Não foi possível carregar os dados.");
 
 export function App() {
-  const [view, setView] = useState<View>(readView);
+  const [view, setView] = useState<string>(readView);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -34,6 +54,31 @@ export function App() {
   const [trashError, setTrashError] = useState<string | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const pendingFocus = useRef<{ list: "deliveries" | "trash"; run: () => void } | null>(null);
+  // Troca de gaveta pelo seletor "Entrega | Feedback": o foco fica na gaveta nova.
+  const switching = useRef(false);
+
+  // Também é o aviso das telas que gravam por conta própria (PDI, ticket 102).
+  const showToast = useCallback((text: string) => {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 3500);
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    setEditing(null);
+  }, []);
+
+  const loadRef = useRef<() => unknown>(() => undefined);
+  const kinds = useRecordKinds({
+    kinds: RECORD_KINDS,
+    recButton,
+    switching,
+    switcher: (kind) => switcher(kind),
+    showToast,
+    onChanged: () => loadRef.current(),
+  });
+  const { loadAll } = kinds;
 
   // A Lixeira carrega à parte: se só ela falhar, o Painel e as Entregas seguem normais.
   const loadTrash = useCallback(async (): Promise<boolean> => {
@@ -50,6 +95,7 @@ export function App() {
   /** Devolve o que chegou: sem a lista nova, o foco pendente daquela tela não tem onde cair. */
   const load = useCallback(async (): Promise<{ deliveries: boolean; trash: boolean }> => {
     const trash = loadTrash();
+    const records = loadAll();
     let deliveriesOk = false;
     try {
       const [dash, list] = await Promise.all([api.dashboard(), api.deliveries()]);
@@ -60,8 +106,10 @@ export function App() {
     } catch (err) {
       setLoadError(messageOf(err));
     }
+    await records;
     return { deliveries: deliveriesOk, trash: await trash };
-  }, [loadTrash]);
+  }, [loadTrash, loadAll]);
+  loadRef.current = load;
 
   useEffect(() => {
     load();
@@ -81,19 +129,15 @@ export function App() {
     if (view === "lixeira") loadTrash();
   }, [view, loadTrash]);
 
-  const closeDrawer = useCallback(() => {
-    setDrawerOpen(false);
-    setEditing(null);
-  }, []);
-
   // Ao fechar, o foco volta para quem abriu ("+ Registrar" ou o "Editar" da Entrega) depois que a página deixa de ser inert.
   const wasOpen = useRef(false);
   useEffect(() => {
     if (wasOpen.current && !drawerOpen) {
       const back = returnFocus.current;
       returnFocus.current = null;
-      (back?.isConnected ? back : recButton.current)?.focus();
+      if (!switching.current) (back?.isConnected ? back : recButton.current)?.focus();
     }
+    if (!drawerOpen) switching.current = false;
     wasOpen.current = drawerOpen;
   }, [drawerOpen]);
 
@@ -110,13 +154,6 @@ export function App() {
   useEffect(() => {
     if (trashItems !== null) runPendingFocus("trash");
   }, [trashItems, runPendingFocus]);
-
-  // Também é o aviso das telas que gravam por conta própria (PDI, ticket 102).
-  const showToast = useCallback((text: string) => {
-    setToast(text);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(""), 3500);
-  }, []);
 
   /**
    * Se a lista nova não chegou, o foco pendente não espera a próxima carga (que viria quando o usuário já está
@@ -194,7 +231,7 @@ export function App() {
     try {
       await api.restore(item);
       focusNext("trash", "[data-rest]", Math.max(index, 0), "h-lixeira");
-      showToast(item.kind === "pdi_action" ? "Ação restaurada." : "Entrega restaurada.");
+      showToast(RESTORED[item.kind] ?? "Item restaurado.");
     } catch (err) {
       showToast(messageOf(err));
     } finally {
@@ -203,7 +240,7 @@ export function App() {
     }
   }
 
-  const modalOpen = drawerOpen || toDelete !== null;
+  const modalOpen = drawerOpen || toDelete !== null || kinds.modalOpen;
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -213,6 +250,27 @@ export function App() {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [drawerOpen, closeDrawer]);
+
+  const kindView = RECORD_KINDS.find((k) => k.hash === view);
+
+  /** "+ Registrar": na tela de um tipo (ex.: Feedbacks) já abre nele; nas outras, na Entrega. */
+  function openRegister() {
+    if (kindView) kinds.openNew(kindView.kind);
+    else setDrawerOpen(true);
+  }
+  function pickKind(kind: RegisterKind) {
+    switching.current = true;
+    if (kind === "delivery") {
+      kinds.close();
+      setDrawerOpen(true);
+    } else {
+      closeDrawer();
+      kinds.openNew(kind);
+    }
+  }
+  function switcher(current: RegisterKind) {
+    return <KindSwitch current={current} kinds={REGISTER_KINDS} onPick={pickKind} />;
+  }
 
   function onSaved(delivery: Delivery, seconds: number, edited: boolean) {
     closeDrawer();
@@ -241,13 +299,7 @@ export function App() {
               <p className="title">Portfólio de Carreira</p>
               <p className="greet">{greetingDate()} · aconteceu algo hoje? Registre agora.</p>
             </div>
-            <button
-              ref={recButton}
-              className="rec"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setDrawerOpen(true)}
-            >
+            <button ref={recButton} className="rec" type="button" aria-haspopup="dialog" onClick={openRegister}>
               + Registrar
             </button>
           </div>
@@ -265,6 +317,11 @@ export function App() {
               <a href="#entregas" aria-current={view === "entregas" ? "page" : undefined}>
                 Entregas
               </a>
+              {RECORD_KINDS.map((k) => (
+                <a key={k.kind} href={`#${k.hash}`} aria-current={view === k.hash ? "page" : undefined}>
+                  {k.pluralLabel}
+                </a>
+              ))}
             </div>
             <div className="g">
               <a href="#lixeira" aria-current={view === "lixeira" ? "page" : undefined}>
@@ -278,6 +335,8 @@ export function App() {
             <PdiView onToast={showToast} onModalChange={setPdiModal} />
           ) : view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} onToast={showToast} onChanged={load} />
+          ) : kindView ? (
+            kinds.renderList(kindView)
           ) : view === "lixeira" ? (
             <Trash items={trashItems} error={trashError} busyKey={restoring} onRestore={restore} />
           ) : (
@@ -285,7 +344,14 @@ export function App() {
           )}
         </main>
       </div>
-      <RecordDrawer open={drawerOpen} onClose={closeDrawer} onSaved={onSaved} editing={editing} />
+      <RecordDrawer
+        open={drawerOpen}
+        onClose={closeDrawer}
+        onSaved={onSaved}
+        editing={editing}
+        switcher={switcher("delivery")}
+      />
+      {kinds.modals}
       <ConfirmDelete
         target={toDelete ? { what: "a Entrega", title: toDelete.title } : null}
         busy={deleting}

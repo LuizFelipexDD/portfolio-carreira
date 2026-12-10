@@ -8,12 +8,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Tipos que podem ir para a Lixeira. Cada tipo novo entra com uma linha.
- * A tabela precisa ter id, title, updated_at e deleted_at. Os nomes vêm só daqui, nunca de fora.
+ * A tabela precisa ter id, updated_at e deleted_at. Os nomes vêm só daqui, nunca de fora.
+ * title: coluna que vira o título do item na Lixeira (no Feedback, o que foi dito; ticket 201, R4).
  * term: coluna do bloco do PDI, para o rótulo "Ação do PDI · Curto prazo" (NULL nos tipos sem bloco).
  */
 const TRASHABLE = [
-  { kind: "delivery", table: "delivery", term: "NULL" },
-  { kind: "pdi_action", table: "pdi_action", term: "term" },
+  { kind: "delivery", table: "delivery", title: "title", term: "NULL" },
+  { kind: "pdi_action", table: "pdi_action", title: "title", term: "term" },
+  { kind: "feedback", table: "feedback", title: "said", term: "NULL" },
 ] as const;
 
 export type TrashKind = (typeof TRASHABLE)[number]["kind"];
@@ -27,8 +29,8 @@ type TrashRow = { kind: TrashKind; id: number; title: string; deleted_at: string
 export function createTrash(db: Database.Database) {
   const listAll = db.prepare<[], TrashRow>(
     `${TRASHABLE.map(
-      ({ kind, table, term }) =>
-        `SELECT '${kind}' AS kind, id, title, deleted_at, ${term} AS term FROM ${table} WHERE deleted_at IS NOT NULL`,
+      ({ kind, table, title, term }) =>
+        `SELECT '${kind}' AS kind, id, ${title} AS title, deleted_at, ${term} AS term FROM ${table} WHERE deleted_at IS NOT NULL`,
     ).join(" UNION ALL ")} ORDER BY deleted_at DESC, id DESC`,
   );
 
