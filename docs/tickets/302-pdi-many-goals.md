@@ -13,7 +13,8 @@ A tela PDI deixa de ter um Objetivo por prazo. Em Curto, Médio e Longo o usuár
 6. Quando ele apaga um Objetivo, a confirmação diz "N Ações vão junto". Ao confirmar, Objetivo e Ações somem das listas, saem da conta das barras e aparecem na Lixeira. Restaurar traz o Objetivo com as Ações de volta.
 7. No Painel, o checklist "O que fazer" mostra de qual Objetivo é cada Ação, e a barra do prazo bate com a da tela PDI.
 8. Prazo com Ações e sem Objetivo (caso do banco antigo) mostra o Objetivo "Sem objetivo definido", que pode ser renomeado.
-9. Num celular (390 px), Objetivos e Ações aparecem um embaixo do outro, sem rolagem lateral.
+9. Quando ele edita uma Ação e troca o Objetivo por outro do mesmo prazo, então ela aparece debaixo do novo Objetivo e as barras dos dois se ajustam. A lista de Objetivos da edição mostra só os do prazo dela.
+10. Num celular (390 px), Objetivos e Ações aparecem um embaixo do outro, sem rolagem lateral.
 
 ## Riscos e cuidados
 Toca em dados reais do usuário? **Sim**: o PDI existente muda de formato (Objetivos viram linhas; Ações ganham ligação com o Objetivo). Em cópias? **Sim**: migração só depois da cópia (ADR 0007). No Docker do usuário? Não aqui (é o 303). A IA grava algo? Não. Migração? **Sim**, e precisa manter tudo que existe.
@@ -24,7 +25,7 @@ Itens que o PM exige como produto: nada do que existe hoje se perde; cópia ante
 Regras técnicas (Arquiteto; ADR 0002, 0007). **Começa com o 301 na main.**
 1. **Migração `0006-pdi-goal.sql`, só aditiva** (hoje o banco está na 5). `CREATE TABLE pdi_goal (id INTEGER PRIMARY KEY, pdi_id INTEGER NOT NULL REFERENCES pdi (id), term TEXT NOT NULL CHECK (term IN ('short','medium','long')), text TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)`; `ALTER TABLE pdi_action ADD COLUMN goal_id INTEGER REFERENCES pdi_goal (id) ON DELETE CASCADE`; índices em `pdi_goal (pdi_id, term)` e `pdi_action (goal_id)`. As colunas `pdi.short_goal`, `medium_goal` e `long_goal` ficam no banco e deixam de ser lidas e gravadas (nada de DROP).
 2. **Conversão dentro da mesma migração (SQL, na mesma transação):** para cada prazo, se o texto antigo, depois de `TRIM`, não está vazio, ele vira um Objetivo; se está vazio e o prazo tem **qualquer** Ação (inclusive na Lixeira), nasce o Objetivo "Sem objetivo definido"; prazo sem texto e sem Ações não ganha Objetivo. Depois, `UPDATE pdi_action SET goal_id = <Objetivo do prazo>` em todas as Ações, inclusive as da Lixeira. `created_at` e `updated_at` do Objetivo vêm de `pdi.updated_at`. Nenhuma coluna antiga da Ação muda. Fim esperado: nenhuma Ação com `goal_id` NULL.
-3. **`pdi_action.term` continua preenchido** e é sempre igual ao `term` do Objetivo: na criação, vem do Objetivo; o prazo do Objetivo nunca muda (editar só troca o texto); mover Ação de Objetivo está fora de escopo. Isso mantém a Lixeira e a ordem de hoje e faz a imagem do M2 continuar abrindo o banco novo e mostrando todas as Ações (caminho de volta).
+3. **`pdi_action.term` continua preenchido** e é sempre igual ao `term` do Objetivo: na criação, vem do Objetivo; o prazo do Objetivo nunca muda (editar só troca o texto); mover Ação de Objetivo só vale entre Objetivos do **mesmo prazo** (na edição da Ação, `goalId` novo do mesmo `term`; outro prazo dá erro em português), então `term` nunca muda (decisão do PM, 2026-12-10). Isso mantém a Lixeira e a ordem de hoje e faz a imagem do M2 continuar abrindo o banco novo e mostrando todas as Ações (caminho de volta).
 4. **Objetivo:** texto obrigatório, aparado, de 1 a 500 caracteres visíveis (`visibleLength`), mensagens em português. Ação: `goalId` obrigatório e de um Objetivo ativo, senão `fields.goalId` = "Escolha o Objetivo da Ação." e nada é gravado. Título (até 200) e prazo seguem como hoje.
 5. **Apagar Objetivo**, numa transação: grava o mesmo `deleted_at` no Objetivo e nas Ações dele que estão ativas. **Restaurar** limpa o `deleted_at` do Objetivo e só das Ações com `deleted_at` **igual** ao dele; as Ações apagadas antes continuam na Lixeira.
 6. **Lixeira:** `pdi_goal` entra em `TRASHABLE` (título `text`, rótulo "Objetivo do PDI · <prazo>"). As Ações levadas junto não aparecem soltas na Lixeira (a listagem esconde Ação cujo Objetivo está na Lixeira). Restaurar uma Ação com o Objetivo na Lixeira dá 409, com a mensagem "Restaure primeiro o Objetivo desta Ação.". Purge: igual ao 101; Objetivo purgado leva as Ações dele (CASCADE), e nunca existe Ação ativa com Objetivo apagado.
@@ -51,4 +52,4 @@ docs/TEAM.md, este ticket, docs/specs/M3.md, docs/specs/M1.md, docs/tickets/102-
 Core (migração com dados antigos, Objetivos, Ações, Lixeira, progresso), HTTP e tela (E2E_PORT da delegação).
 
 ## Fora de escopo
-Vários PDIs separados; histórico de PDIs; mover Ação entre Objetivos (salvo decisão do Designer); reordenar Objetivos; a IA ver o PDI.
+Vários PDIs separados; histórico de PDIs; mover Ação para Objetivo de outro prazo; reordenar Objetivos; a IA ver o PDI.
