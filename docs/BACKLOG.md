@@ -2,6 +2,13 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
+## Marco 4 · Painel completo e IA que enxerga tudo (spec `docs/specs/M4.md`) · EM ANDAMENTO
+| Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
+|---|---|---|---|---|---|
+| 403 | Painel: resumo mês a mês e Feedbacks recentes | AFK | não | nada | feito (main 9d164c6) |
+| 404 | A IA lê Feedbacks, Cursos, Resultados e o PDI (só leitura) | AFK | não | nada | em revisão e teste |
+| 405 | Atualizar o sistema real (inclui 401, 402, 403, 404) | HITL | sim | 403, 404 | a fazer |
+
 ## Ajustes do Marco 3 · PDI mais limpo (spec `docs/specs/M3-ajustes.md`) · FEITO (falta atualizar o sistema real)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|

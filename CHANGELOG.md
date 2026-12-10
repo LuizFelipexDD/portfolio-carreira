@@ -2,6 +2,11 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 403 · Painel completo
+- No Painel, "Seu ano, mês a mês": 12 blocos com o total de registros de cada mês (Entregas, Resultados, Feedbacks e Cursos concluídos). Clique num mês para ver o que aconteceu nele. Dá para trocar o ano.
+- Na lateral, "Feedbacks recentes": os 5 mais novos, acima do "O que fazer". Apagado na Lixeira não conta nem aparece.
+- Ainda não está no seu computador: falta a atualização (ticket 405).
+
 ## 2026-12-10 · Ticket 402 · Formulário de Ação sem o campo "Objetivo"
 - O formulário de Ação agora tem só "Ação" e "Prazo". O Objetivo vem do botão "+ Ação neste Objetivo".
 - Saiu o botão "+ Nova Ação do PDI" do fim de cada prazo. Ao editar, a Ação continua no mesmo Objetivo.
