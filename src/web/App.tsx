@@ -8,6 +8,7 @@ import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
 import { RECORD_KINDS } from "./recordKinds.ts";
+import { ThemeMenu } from "./ThemeMenu.js";
 import { Trash } from "./Trash.tsx";
 import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
 
@@ -361,6 +362,7 @@ export function App() {
               <p className="title">Portfólio de Carreira</p>
               <p className="greet">{greetingDate()} · aconteceu algo hoje? Registre agora.</p>
             </div>
+            <ThemeMenu />
             <button ref={recButton} className="rec" type="button" aria-haspopup="dialog" onClick={openRegister}>
               <span className="disc" aria-hidden="true">
                 +

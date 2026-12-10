@@ -39,7 +39,7 @@ h2,
   top: var(--sp-8);
   z-index: var(--z-skip);
   background: var(--ink);
-  color: var(--white);
+  color: var(--on-ink);
   padding: var(--sp-10) var(--sp-16);
   border-radius: var(--r-pill);
   border: 0;
@@ -72,6 +72,10 @@ header {
 .page-title {
   font-size: var(--fs-24);
 }
+.top > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .greet {
   color: var(--muted);
   margin: var(--sp-2) 0 0;
@@ -81,7 +85,7 @@ header {
   font-weight: var(--fw-semibold);
   font-size: var(--fs-16);
   background: var(--acc);
-  color: var(--white);
+  color: var(--on-acc);
   border: 0;
   border-radius: var(--r-pill);
   display: inline-flex;
@@ -97,8 +101,8 @@ header {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--white);
-  color: var(--acc-d);
+  background: var(--on-acc);
+  color: var(--rec-plus);
   display: grid;
   place-items: center;
   font: var(--fw-semibold) 22px / 1 var(--serif);
@@ -343,7 +347,7 @@ input {
   font: inherit;
   font-weight: var(--fw-semibold);
   background: var(--acc);
-  color: var(--white);
+  color: var(--on-acc);
   border: 0;
   border-radius: var(--r-pill);
   padding: var(--sp-12) var(--sp-24);
@@ -362,7 +366,7 @@ input {
   bottom: var(--sp-24);
   transform: translateX(-50%);
   background: var(--ink);
-  color: var(--white);
+  color: var(--on-ink);
   padding: var(--sp-12) var(--sp-20);
   border-radius: var(--r-pill);
   z-index: var(--z-toast);
@@ -520,7 +524,7 @@ input {
 .danger {
   border: 0;
   background: var(--err);
-  color: var(--white);
+  color: var(--on-acc);
 }
 @media (max-width: 600px) {
   .entry:has(> .acts) {
@@ -644,7 +648,7 @@ input {
 }
 .pdi-seg button[aria-pressed="true"] {
   background: var(--ink);
-  color: var(--white);
+  color: var(--on-ink);
 }
 .pdi-act-buttons {
   display: flex;
@@ -1078,7 +1082,7 @@ fieldset.field > legend.q {
 }
 .pdi-act-toggle:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: -3px;
+  outline-offset: var(--focus-offset-inset);
 }
 .pdi-act-toggle .pdi-act-title {
   grid-column: 1;
@@ -1216,7 +1220,7 @@ fieldset.field > legend.q {
   background: var(--white);
   border: var(--bw) solid var(--line);
   border-radius: var(--r-card-sm);
-  box-shadow: var(--shadow-drawer);
+  box-shadow: var(--shadow-menu);
   padding: var(--sp-4);
 }
 .pdi-menu-list [role="menuitem"] {
@@ -1419,4 +1423,59 @@ fieldset.field > legend.q {
   flex-shrink: 0;
   align-self: flex-start;
   margin: calc(var(--sp-6) * -1) calc(var(--sp-8) * -1) 0 0;
+}
+
+/* Ticket 503 · Botão de Tema (44 px) à esquerda do "Novo registro"; no celular fica na linha da marca. */
+.theme-menu .pdi-icon-btn {
+  display: grid;
+  place-items: center;
+  border: var(--bw) solid var(--field-line);
+  color: var(--ink);
+}
+.theme-icon {
+  width: var(--chev-icon);
+  height: var(--chev-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--chev-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-menu .pdi-menu-list {
+  min-width: 18rem;
+}
+.pdi-menu-list [role="menuitemradio"] {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  text-align: left;
+  min-height: var(--hit-md);
+  padding: 0 var(--sp-12);
+  border: 0;
+  border-radius: var(--r-field);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pdi-menu-list [role="menuitemradio"]:hover,
+.pdi-menu-list [role="menuitemradio"]:focus-visible {
+  background: var(--acc-w);
+}
+.pdi-menu-list [aria-checked="true"] {
+  font-weight: var(--fw-semibold);
+}
+@media (max-width: 600px) {
+  .top > .theme-menu {
+    align-self: flex-start;
+  }
+}
+
+/* 503: durante a troca de tema nada anima (theme.js liga esta classe por 2 quadros). */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: precisa vencer as transições específicas só durante a troca */
+  transition: none !important;
 }
