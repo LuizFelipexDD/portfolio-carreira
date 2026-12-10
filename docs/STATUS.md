@@ -2,7 +2,7 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Agora:** Marco 5 (`docs/specs/M5.md`): 501, 502 e 503 na main (validados); 504 (atualizar o sistema real, substitui o 405) com roteiro e ensaio no Docker temporário em andamento; espera o "ok" do usuário, que executa o roteiro.
+- **Agora:** Marco 5 (`docs/specs/M5.md`): 501, 502 e 503 na main (validados); 504 (atualizar o sistema real, substitui o 405): roteiro `docs/roteiro-504.md` e ensaio no Docker temporário prontos (PASS); espera o "ok" do usuário, que executa o roteiro. Retro: `docs/retro/M5.md`.
 - **Antes:** Marco 4 (`docs/specs/M4.md`): 403 e 404 na main; 405: roteiro `docs/roteiro-405.md` e ensaio no Docker temporário prontos (PASS); espera o "ok" do usuário, que executa o roteiro. Os ajustes 401 e 402 também só chegam ao sistema real no 405.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
 - **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
@@ -35,4 +35,4 @@
 | 501 | 0 | feito (main) |
 | 502 | 1 | feito (main) |
 | 503 | 0 | feito (main) |
-| 504 | 0 | roteiro e ensaio em andamento; espera o ok do usuário |
+| 504 | 0 | roteiro e ensaio prontos (PASS); espera o ok do usuário |

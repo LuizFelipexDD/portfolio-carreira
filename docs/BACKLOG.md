@@ -8,7 +8,7 @@
 | 502 | Menu de 3 pontinhos em Entregas, Feedbacks, Resultados e Cursos | AFK | não | nada | feito (main) |
 | 501 | Seta fixa e bonita, pontinhos à esquerda, animação fluida | AFK | não | Designer | feito (main) |
 | 503 | Tema claro e escuro | AFK | não | 501 | feito (main) |
-| 504 | Atualizar o sistema real (inclui 401 a 404 e 501 a 503; substitui o 405) | HITL | sim | 501–503 | roteiro e ensaio em andamento |
+| 504 | Atualizar o sistema real (inclui 401 a 404 e 501 a 503; substitui o 405) | HITL | sim | 501–503 | roteiro e ensaio prontos; espera o ok do usuário |
 
 ## Marco 4 · Painel completo e IA que enxerga tudo (spec `docs/specs/M4.md`) · EM ANDAMENTO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
