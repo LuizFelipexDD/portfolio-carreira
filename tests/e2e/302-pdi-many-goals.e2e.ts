@@ -3,7 +3,7 @@
 // (src/server/migration-0006.acceptance.test.ts), porque o servidor de tela parte sempre de um banco novo.
 // Nomes visíveis vêm do protótipo do M3 (docs/specs/tests/302.md); sem classes CSS. Cada teste zera o PDI pela API.
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
-import { actionChoose, choose, expandAction, goalMenu } from "./pdi-compat.ts";
+import { choose, expandAction, goalMenu } from "./pdi-compat.ts";
 
 const BLOCKS = {
   short: "Curto prazo · até 6 meses",
@@ -78,14 +78,13 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await expect(goalCard(page, second)).toBeVisible();
   });
 
-  test("Critério 3 · Sem Objetivo o botão de Ação fica desativado e explica; com Objetivo a Ação nasce debaixo dele, com o nome", async ({
+  // 402: o botão de Ação do prazo saiu; sem Objetivo não há botão de Ação, e a Ação nasce pelo do Objetivo.
+  test("Critério 3 · Sem Objetivo não há botão de Ação; com Objetivo a Ação nasce debaixo dele pelo botão do Objetivo", async ({
     page,
     request,
   }) => {
     await openPdi(page);
-    const add = region(page, "medium").getByRole("button", { name: "+ Nova Ação do PDI", exact: true });
-    await expect(add).toBeDisabled();
-    await expect(add).toHaveAccessibleDescription("Crie um Objetivo antes: toda Ação fica debaixo de um Objetivo.");
+    await expect(region(page, "medium").getByRole("button", { name: /Ação/ })).toHaveCount(0);
 
     const g1 = unique("Chegar a Pleno");
     const g2 = unique("Mentorar");
@@ -93,12 +92,11 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await apiGoal(request, "medium", g2);
     await apiGoal(request, "short", unique("De outro prazo"));
     await page.reload();
-    await region(page, "medium").getByRole("button", { name: "+ Nova Ação do PDI", exact: true }).click();
+    await region(page, "medium")
+      .getByRole("button", { name: `+ Ação no Objetivo ${g2}`, exact: true })
+      .click();
     const title = unique("Liderar um projeto");
     await page.getByLabel("Ação", { exact: true }).fill(title);
-    const select = page.getByLabel("Objetivo", { exact: true });
-    await expect(select.getByRole("option")).toHaveText([g1, g2]);
-    await select.selectOption({ label: g2 });
     await page.getByLabel("Prazo", { exact: true }).fill("2030-03-01");
     await page.getByRole("button", { name: "Adicionar Ação", exact: true }).click();
     const card = goalCard(page, g2);
@@ -240,30 +238,7 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     );
   });
 
-  test("Critério 9 · Editar a Ação e trocar o Objetivo (só os do mesmo prazo) a move e ajusta as duas barras", async ({
-    page,
-    request,
-  }) => {
-    const from = unique("De");
-    const to = unique("Para");
-    const fromId = (await apiGoal(request, "short", from)).id;
-    await apiGoal(request, "short", to);
-    await apiGoal(request, "long", unique("Longe"));
-    const title = unique("Mover-me");
-    await apiAction(request, fromId, title, "done");
-    await openPdi(page);
-    await expect(goalBar(page, from)).toHaveAttribute("aria-valuenow", "100");
-
-    await actionChoose(page, title, "Editar");
-    const select = page.getByLabel("Objetivo", { exact: true });
-    await expect(select.getByRole("option")).toHaveText([from, to]);
-    await select.selectOption({ label: to });
-    await page.getByRole("button", { name: "Salvar Ação", exact: true }).click();
-    await expect(goalCard(page, to).getByText(title, { exact: true })).toBeVisible();
-    await expect(goalCard(page, from).getByText(title, { exact: true })).toHaveCount(0);
-    await expect(goalBar(page, to)).toHaveAttribute("aria-valuenow", "100");
-    await expect(goalBar(page, from)).toHaveCount(0);
-  });
+  // 402: o Critério 9 (mover a Ação pela tela) saiu, por decisão do PM; o 402-remove-goal-select cobre editar sem mover.
 
   test("Critério 10 · Em 390 px os Objetivos e as Ações ficam um embaixo do outro, sem rolagem lateral", async ({
     page,

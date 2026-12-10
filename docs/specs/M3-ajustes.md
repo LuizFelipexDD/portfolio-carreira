@@ -1,4 +1,4 @@
-# Marco 4 · PDI mais limpo
+# Ajustes do Marco 3 · PDI mais limpo (401, 402)
 
 ## Problema
 Com vários Objetivos, a tela PDI ficou cheia: cada Ação mostra tudo o tempo todo, há botões "Editar" e "Apagar" em toda parte e a etiqueta "Objetivo: nome" repete o que o cartão já diz.

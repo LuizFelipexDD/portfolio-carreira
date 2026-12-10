@@ -2,6 +2,11 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 402 · Formulário de Ação sem o campo "Objetivo"
+- O formulário de Ação agora tem só "Ação" e "Prazo". O Objetivo vem do botão "+ Ação neste Objetivo".
+- Saiu o botão "+ Nova Ação do PDI" do fim de cada prazo. Ao editar, a Ação continua no mesmo Objetivo.
+- Ainda não está no seu computador: falta a atualização.
+
 ## 2026-12-10 · Ticket 401 · PDI mais limpo
 - Cada Ação aparece fechada, só com o título. A setinha abre e mostra prazo e situação.
 - Objetivo e Ação ganharam um menu de 3 pontinhos com Editar e Excluir, no lugar dos botões.

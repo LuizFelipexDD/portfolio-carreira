@@ -1,9 +1,9 @@
 // Ticket 102 · Validação final (Tester): a Ação do PDI passando pela Lixeira só com o teclado, e a Lixeira a 390 px.
 // Regras de docs/design/SYSTEM.md: confirmação com foco em Cancelar; depois de apagar, "Ação apagada." e foco em
-// "+ Nova Ação do PDI" do mesmo bloco; na Lixeira, etiqueta "Ação do PDI · <bloco>" e "Apagada em dd/mm/aaaa · sai
+// "+ Ação neste Objetivo" do mesmo Objetivo (402); na Lixeira, etiqueta "Ação do PDI · <bloco>" e "Apagada em dd/mm/aaaa · sai
 // de vez em N dias"; restaurar diz "Ação restaurada.", a Ação volta ao seu bloco e o foco nunca fica no <body>.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { actionMenu, chooseByKeyboard, expandAction, postAction } from "./pdi-compat.ts";
+import { actionMenu, addActionInGoal, chooseByKeyboard, ensureGoal, expandAction, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -38,6 +38,7 @@ test.describe("102 · Ação do PDI pela Lixeira, teclado e 390 px", () => {
   }) => {
     const title = unique("Ação ida e volta");
     await apiCreate(request, baseURL ?? "", "medium", title);
+    const goalId = await ensureGoal(request, baseURL ?? "", "medium");
     await page.goto("/#pdi");
     const medium = page.getByRole("region", { name: MEDIUM });
 
@@ -50,7 +51,7 @@ test.describe("102 · Ação do PDI pela Lixeira, teclado e 390 px", () => {
     await expect(dialog.getByRole("button", { name: "Apagar", exact: true })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status")).toHaveText("Ação apagada.");
-    await expect(medium.getByRole("button", { name: "+ Nova Ação do PDI" })).toBeFocused();
+    await expect(addActionInGoal(medium, goalId)).toBeFocused(); // 402: o do mesmo Objetivo
     await expect(medium.getByText(title, { exact: true })).toHaveCount(0);
 
     // A Lixeira pelo menu, na mesma página (sem recarregar).

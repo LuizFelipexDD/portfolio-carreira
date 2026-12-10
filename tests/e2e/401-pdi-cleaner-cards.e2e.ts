@@ -3,7 +3,6 @@
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { actionMenu, actionToggle, choose, expandAction, goalMenu, resetPdi } from "./pdi-compat.ts";
 
-const SHORT = "Curto prazo · até 6 meses";
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + offsetDays * 86_400_000));
@@ -200,7 +199,7 @@ test.describe("401 · Cartões do PDI", () => {
     await expect(actionMenu(page, renamed)).toBeFocused();
 
     const fresh = unique("Nova");
-    await page.getByRole("region", { name: SHORT }).getByRole("button", { name: "+ Nova Ação do PDI" }).click();
+    await page.getByRole("button", { name: `+ Ação no Objetivo ${goal}`, exact: true }).click(); // 402
     await page.getByLabel("Ação", { exact: true }).fill(fresh);
     await page.getByLabel("Prazo", { exact: true }).fill(dayIn(5));
     await page.getByRole("button", { name: "Adicionar Ação", exact: true }).click();

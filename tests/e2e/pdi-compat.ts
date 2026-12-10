@@ -49,6 +49,17 @@ export async function actionChoose(s: Scope, title: string, item: "Editar" | "Ex
   await choose(actionMenu(s, title), item);
 }
 
+// 402 · O formulário da Ação não tem mais o campo "Objetivo" e o botão "+ Nova Ação do PDI" do prazo saiu:
+// a Ação nasce pelo "+ Ação neste Objetivo" de dentro do Objetivo.
+/** "+ Ação neste Objetivo" de um Objetivo pelo texto; sem texto, o do 1º Objetivo do escopo. */
+export const addActionIn = (s: Scope, goalText?: string) =>
+  goalText === undefined
+    ? s.getByRole("button", { name: /^\+ Ação no Objetivo / }).first()
+    : s.getByRole("button", { name: `+ Ação no Objetivo ${goalText}`, exact: true });
+
+/** "+ Ação neste Objetivo" do Objetivo pelo id (o que ensureGoal devolve). */
+export const addActionInGoal = (s: Scope, goalId: number) => s.locator(`[data-nag="${goalId}"]`);
+
 type Term = "short" | "medium" | "long";
 type Action = { id: number; title: string; status: string; dueDate: string | null };
 type Block = { term: Term; goals: { id: number; text: string; actions: Action[] }[] };

@@ -80,7 +80,7 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
     const block = page.getByRole("region", { name: SHORT });
 
     await goTo(page, "PDI");
-    await block.getByRole("button", { name: "+ Nova Ação do PDI", exact: true }).click();
+    await block.getByRole("button", { name: `+ Ação no Objetivo ${goalText}`, exact: true }).click(); // 402
     await page.getByLabel("Ação", { exact: true }).fill(title);
     await page.getByLabel("Prazo", { exact: true }).fill(dayIn(15));
     await page.getByRole("button", { name: "Adicionar Ação", exact: true }).click();

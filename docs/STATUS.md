@@ -2,7 +2,7 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Marco atual:** **Marco 4** (PDI mais limpo; spec `docs/specs/M4.md`). 401 integrado na main e conferido no Docker com nomes temporários. Falta o usuário atualizar o sistema real (`docker compose up -d --build`) e confirmar; então marcar o marco como fechado.
+- **Agora:** ajustes do M3 (`docs/specs/M3-ajustes.md`): 401 na main; 402 (tirar o campo "Objetivo" da Ação) na main. O usuário pediu para iniciar o **Marco 4** (tema sendo escolhido com ele). Atualização do sistema real dos ajustes 401 e 402: ainda não feita.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
 - **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
 - **Main:** Marcos 0 a 3 completos mais o 401, sem push. O sistema real roda o Marco 3.
@@ -27,3 +27,4 @@
 | 302 | 1 | feito (main) |
 | 303 | 0 | feito (uso real confirmado) |
 | 401 | 0 | feito (main) |
+| 402 | 0 | feito (main) |

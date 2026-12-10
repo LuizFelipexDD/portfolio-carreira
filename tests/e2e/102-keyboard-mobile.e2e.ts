@@ -1,12 +1,14 @@
 // Ticket 102 · Momento 2: teclado, foco e celular (390 px) na tela PDI.
 // Regras de docs/design/SYSTEM.md: confirmação abre com foco em Cancelar, o resto da página fica inert,
 // Esc/Cancelar/clique fora fecham sem mudar nada; depois de uma ação o foco nunca fica no <body>;
-// depois de apagar a Ação, o foco vai para "+ Nova Ação do PDI" do mesmo bloco. Títulos únicos, sem ordem.
+// depois de apagar a Ação, o foco vai para "+ Ação neste Objetivo" do mesmo Objetivo (402). Títulos únicos, sem ordem.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import {
   actionChoose,
   actionMenu,
   actionToggle,
+  addActionIn,
+  addActionInGoal,
   chooseByKeyboard,
   ensureGoal,
   expandAction,
@@ -81,11 +83,11 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     baseURL,
   }) => {
     const title = unique("Ação pelo teclado");
-    await ensureGoal(request, baseURL ?? "", "short"); // 302: sem Objetivo o botão de Ação fica desativado
+    const goalId = await ensureGoal(request, baseURL ?? "", "short");
     await openPdi(page);
     const region = page.getByRole("region", { name: SHORT });
 
-    await region.getByRole("button", { name: "+ Nova Ação do PDI" }).focus();
+    await addActionInGoal(region, goalId).focus(); // 402: a Ação nasce dentro do Objetivo
     await page.keyboard.press("Enter");
     const titleField = page.getByLabel("Ação", { exact: true });
     await expect(titleField).toBeFocused();
@@ -158,13 +160,14 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     });
   }
 
-  test("Foco · depois de apagar pelo teclado, o foco vai para + Nova Ação do PDI do mesmo bloco", async ({
+  test("Foco · depois de apagar pelo teclado, o foco vai para + Ação neste Objetivo do mesmo Objetivo", async ({
     page,
     request,
     baseURL,
   }) => {
     const title = unique("Apagar Ação pelo teclado");
     await apiCreate(request, baseURL ?? "", "long", title);
+    const goalId = await ensureGoal(request, baseURL ?? "", "long");
     await openPdi(page);
 
     await expandAction(page, title);
@@ -174,9 +177,7 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     await page.keyboard.press("Enter");
 
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
-    await expect(
-      page.getByRole("region", { name: LONG }).getByRole("button", { name: "+ Nova Ação do PDI" }),
-    ).toBeFocused();
+    await expect(addActionInGoal(page.getByRole("region", { name: LONG }), goalId)).toBeFocused();
   });
 
   test("390 px · blocos, formulário da Ação e confirmação cabem na tela", async ({ page, request, baseURL }) => {
@@ -210,7 +211,7 @@ test.describe("102 · Teclado, foco e 390 px", () => {
     expect(group).not.toBeNull();
     if (group) expect(group.x + group.width).toBeLessThanOrEqual(390);
 
-    await page.getByRole("region", { name: MEDIUM }).getByRole("button", { name: "+ Nova Ação do PDI" }).click();
+    await addActionIn(page.getByRole("region", { name: MEDIUM })).click();
     await expect(page.getByLabel("Ação", { exact: true })).toBeInViewport();
     await noHorizontalScroll(page);
     await page.getByRole("button", { name: "Cancelar", exact: true }).click();

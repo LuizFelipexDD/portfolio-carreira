@@ -1,5 +1,5 @@
 # 401 · PDI mais limpo: Ação recolhível e menu de 3 pontinhos
-Marco: 4 · Rótulo: AFK · Bloqueado por: nada · Risco: não
+Marco: 3 (ajustes) · Rótulo: AFK · Bloqueado por: nada · Risco: não
 
 ## Resultado para o usuário
 Na tela PDI, cada Ação aparece fechada (só título e setinha). Objetivo e Ação ganham um menu de 3 pontinhos com Editar e Excluir.

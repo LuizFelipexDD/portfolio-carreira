@@ -3,7 +3,15 @@
 // Sem depender de ordem: cada teste usa títulos únicos; o do PDI vazio zera o PDI pela API antes.
 // Nomes visíveis vêm do protótipo C (docs/specs/tests/102.md).
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
-import { actionChoose, actionToggle, ensureGoal, expandAction, postAction, resetPdi } from "./pdi-compat.ts";
+import {
+  actionChoose,
+  actionToggle,
+  addActionInGoal,
+  ensureGoal,
+  expandAction,
+  postAction,
+  resetPdi,
+} from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -42,9 +50,9 @@ async function apiResetPdi(request: APIRequestContext, baseURL: string) {
 
 async function addAction(page: Page, term: Term, title: string, dueDate: string) {
   // 302: a Ação nasce num Objetivo; o helper garante um no prazo pela API antes de abrir o formulário.
-  await ensureGoal(page.request, new URL(page.url()).origin, term);
+  const goalId = await ensureGoal(page.request, new URL(page.url()).origin, term);
   await page.reload();
-  await region(page, term).getByRole("button", { name: "+ Nova Ação do PDI" }).click();
+  await addActionInGoal(region(page, term), goalId).click(); // 402: pelo botão do Objetivo
   await page.getByLabel("Ação", { exact: true }).fill(title);
   await page.getByLabel("Prazo", { exact: true }).fill(dueDate);
   await page.getByRole("button", { name: "Adicionar Ação" }).click();
@@ -115,7 +123,10 @@ test.describe("102 · Tela PDI", () => {
     const r = region(page, "long");
     const before = await r.locator(".pdi-act-toggle").count(); // 401: uma seta por Ação
 
-    await r.getByRole("button", { name: "+ Nova Ação do PDI" }).click();
+    await r
+      .getByRole("button", { name: /^\+ Ação no Objetivo / })
+      .first()
+      .click();
     await page.getByLabel("Prazo", { exact: true }).fill(dayIn(400));
     await page.getByRole("button", { name: "Adicionar Ação" }).click();
     await expect(page.getByText("Escreva um título para a Ação.")).toBeVisible();
