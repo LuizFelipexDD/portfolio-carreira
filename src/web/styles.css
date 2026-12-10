@@ -79,18 +79,36 @@ header {
 .rec {
   font: inherit;
   font-weight: var(--fw-semibold);
-  font-size: var(--fs-17);
+  font-size: var(--fs-16);
   background: var(--acc);
   color: var(--white);
   border: 0;
   border-radius: var(--r-pill);
-  padding: var(--sp-14) var(--sp-26);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-10);
+  padding: 0 var(--sp-22) 0 var(--sp-8);
   cursor: pointer;
   min-height: var(--hit-rec);
-  box-shadow: var(--shadow-rec);
+  touch-action: manipulation;
+  transition: background var(--dur) var(--ease);
+}
+.rec .disc {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--acc-d);
+  display: grid;
+  place-items: center;
+  font: var(--fw-semibold) 22px / 1 var(--serif);
 }
 .rec:hover {
   background: var(--acc-d);
+}
+.rec:active {
+  background: var(--acc-d);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.22);
 }
 
 nav {
@@ -374,6 +392,7 @@ input {
   }
   .rec {
     width: 100%;
+    justify-content: center;
   }
   .kpi .n {
     font-size: var(--fs-30);
@@ -807,6 +826,15 @@ input {
   padding: 0;
   margin: 0;
   min-inline-size: 0;
+}
+/* Legenda de grupo (ex.: Situação do Curso): a margem fica no fieldset, porque o navegador ignora a da legend
+   e o anel de foco do campo de cima (3px + 3px) encostava no título (ticket 301). */
+fieldset.field {
+  margin-top: var(--sp-14);
+}
+fieldset.field > legend.q {
+  margin-top: 0;
+  padding: 0;
 }
 .field textarea {
   width: 100%;

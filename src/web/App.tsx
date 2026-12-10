@@ -17,7 +17,7 @@ const VIEWS: Record<string, string> = {
   "#pdi": "pdi",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [`#${k.hash}`, k.hash])),
 };
-/** Tipos do seletor da gaveta "+ Registrar" (ticket 201). */
+/** Tipos do seletor da gaveta "Novo registro" (ticket 201). */
 const REGISTER_KINDS = [
   { kind: "delivery", label: "Entrega" },
   ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
@@ -136,7 +136,7 @@ export function App() {
     if (view === "lixeira") loadTrash();
   }, [view, loadTrash]);
 
-  // Ao fechar, o foco volta para quem abriu ("+ Registrar" ou o "Editar" da Entrega) depois que a página deixa de ser inert.
+  // Ao fechar, o foco volta para quem abriu ("Novo registro" ou o "Editar" da Entrega) depois que a página deixa de ser inert.
   const wasOpen = useRef(false);
   useEffect(() => {
     if (wasOpen.current && !drawerOpen) {
@@ -301,7 +301,7 @@ export function App() {
 
   const kindView = RECORD_KINDS.find((k) => k.hash === view);
 
-  /** "+ Registrar": na tela de um tipo (ex.: Feedbacks) já abre nele; nas outras, na Entrega. */
+  /** "Novo registro": na tela de um tipo (ex.: Feedbacks) já abre nele; nas outras, na Entrega. */
   function openRegister() {
     if (kindView) kinds.openNew(kindView.kind);
     else setDrawerOpen(true);
@@ -348,7 +348,10 @@ export function App() {
               <p className="greet">{greetingDate()} · aconteceu algo hoje? Registre agora.</p>
             </div>
             <button ref={recButton} className="rec" type="button" aria-haspopup="dialog" onClick={openRegister}>
-              + Registrar
+              <span className="disc" aria-hidden="true">
+                +
+              </span>
+              Novo registro
             </button>
           </div>
           <nav aria-label="Seções">
@@ -380,7 +383,7 @@ export function App() {
         </header>
         <main id="conteudo" tabIndex={-1}>
           {view === "pdi" ? (
-            <PdiView onToast={showToast} onModalChange={setPdiModal} />
+            <PdiView onToast={showToast} onModalChange={setPdiModal} onChanged={load} />
           ) : view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} onToast={showToast} onChanged={load} />
           ) : kindView ? (

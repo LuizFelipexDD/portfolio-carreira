@@ -12,7 +12,7 @@ export const COURSE_UI: RecordKindUi = {
   pluralLabel: "Cursos",
   article: "o",
   order: "em andamento primeiro, depois do mais recente ao mais antigo",
-  empty: "Nenhum Curso ainda. Use + Registrar para guardar o primeiro.",
+  empty: "Nenhum Curso ainda. Use Novo registro para guardar o primeiro.",
   fields: [
     { name: "name", kind: "text", label: "Qual é o nome do Curso?", required: true },
     {
