@@ -2,12 +2,17 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Marco 3 · Ajustes de uso e PDI com vários Objetivos (spec `docs/specs/M3.md`) · EM ANDAMENTO
+## Marco 4 · PDI mais limpo (spec `docs/specs/M4.md`) · EM ANDAMENTO
+| Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
+|---|---|---|---|---|---|
+| 401 | Ação recolhível e menu de 3 pontinhos no Objetivo e na Ação | AFK | não | nada | em construção |
+
+## Marco 3 · Ajustes de uso e PDI com vários Objetivos (spec `docs/specs/M3.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 301 | Ajustes rápidos: Painel automático, "Situação" sem marrom, botão "Novo registro" | AFK | não | nada | feito (main 82031e4) |
 | 302 | PDI com vários Objetivos por prazo, Ações ligadas a um Objetivo | AFK | sim | 301 | feito (main 142aada) |
-| 303 | Atualizar o sistema no computador do usuário | HITL | sim | 301, 302 | a fazer |
+| 303 | Atualizar o sistema no computador do usuário | HITL | sim | 301, 302 | feito (uso real confirmado) |
 
 ## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |

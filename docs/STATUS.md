@@ -2,13 +2,12 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Marco atual:** **Marco 3** (ajustes de uso e PDI com vários Objetivos; spec `docs/specs/M3.md`). 301 e 302 integrados na main (142aada). Falta o 303: ensaio Docker final (Tester), `docs/roteiro-303.md` (Arquiteto), ok explícito do usuário e atualização real. Depois, fechar com relatório, retro `docs/retro/M3.md` e handoff.
-- **Marco 2:** fechado em 2026-12-10 (retro `docs/retro/M2.md`, handoff `docs/handoff-M2.md`).
-- **Marcos 0 e 1:** fechados em 2026-12-09 (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
-- **Main:** Marcos 0, 1 e 2 completos, mais 301 e 302 do M3, sem push. O sistema real ainda roda a main do fim do M2 (83650a2), banco na versão 5; o M3 traz a versão 6.
+- **Marco atual:** **Marco 4** (PDI mais limpo; spec `docs/specs/M4.md`). Ticket 401 com o FullStack. Depois: Reviewer e Tester, ensaio no Docker e comando para o usuário atualizar.
+- **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
+- **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
+- **Main:** Marcos 0 a 3 completos, sem push. O sistema real já roda o Marco 3.
 - **Fluxo v3 em vigor:** o usuário aprovou as 3 mudanças da retro e tirou o teto de delegações. Regras em `docs/TEAM.md`.
-- **Consumo de referência:** o M0 gastou ~3 milhões de tokens em 4 tickets (~750 mil por ticket). Medir de novo no fechamento do M1.
-- **Referência antiga:** `docs/specs/proposta-tickets-M0-M2.md`. Os tickets do M2 de hoje seguem `docs/specs/M2.md`.
+- **Consumo de referência:** o M0 gastou ~3 milhões de tokens em 4 tickets (~750 mil por ticket).
 - **Detalhes técnicos do ambiente:** `docs/ARCHITECTURE.md`, seção "Ambiente do usuário".
 - **Pendências do usuário (sem pressa):** Lixeira 30 dias (confirmar); cópia em HD externo; IA ler PDFs (só nome e data).
 - **Pendências do time (sobras do M2, em `docs/BACKLOG.md`):** limite de tempo na contagem ao apagar Entrega (`api.ts:23`); D-02 (trocar de tela durante a espera).
@@ -19,13 +18,12 @@
 | Ticket | Retrabalhos | Estado |
 |---|---|---|
 | 001–004 | 2 (M0) | feito (uso real confirmado) |
-| 101 | 1 | feito |
-| 102 | 1 | feito |
-| 103 | 0 | feito |
-| 104 | 0 | feito (uso real confirmado) |
+| 101–104 | 2 (M1) | feito (uso real confirmado) |
 | 201 | 1 | feito (main) |
 | 202 | 0 | feito (main) |
 | 203 | 2 | feito (main) |
 | 204 | 0 | feito (uso real confirmado) |
 | 301 | 0 | feito (main) |
 | 302 | 1 | feito (main) |
+| 303 | 0 | feito (uso real confirmado) |
+| 401 | 0 | em construção |
