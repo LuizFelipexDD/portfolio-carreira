@@ -2,13 +2,12 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Marco 3 · Ajustes de uso e PDI com vários Objetivos · PROPOSTO (espera o ok do usuário)
-Pedidos do usuário em 2026-12-10 (palavras dele resumidas):
-- Ao marcar uma Ação como Feita ou criar um Objetivo no PDI, o Painel só atualiza depois de recarregar a página; ele quer automático (Feedbacks e Cursos já atualizam).
-- O botão "+ Registrar" é feio; quer trocar.
-- Quer mais de um Objetivo no PDI, cada um com as suas Ações; a tela do PDI precisa mudar.
-- Em Cursos, ao clicar no campo do nome, o título "Situação" logo abaixo fica marrom; incomoda.
-Quebra proposta: 301 ajustes rápidos (Painel automático, "Situação" sem marrom, novo botão) · 302 PDI com vários Objetivos por prazo, com o Painel somando tudo (risco: migra dados reais) · 303 atualizar o seu sistema (HITL).
+## Marco 3 · Ajustes de uso e PDI com vários Objetivos (spec `docs/specs/M3.md`) · EM ANDAMENTO
+| Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
+|---|---|---|---|---|---|
+| 301 | Ajustes rápidos: Painel automático, "Situação" sem marrom, botão "Novo registro" | AFK | não | nada | feito (main 82031e4) |
+| 302 | PDI com vários Objetivos por prazo, Ações ligadas a um Objetivo | AFK | sim | 301 | feito (main 142aada) |
+| 303 | Atualizar o sistema no computador do usuário | HITL | sim | 301, 302 | a fazer |
 
 ## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -27,6 +26,7 @@ Quebra proposta: 301 ajustes rápidos (Painel automático, "Situação" sem marr
 | 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | feito (uso real confirmado) |
 
 ## Ideias futuras
+- Sobras do M3 (não bloqueiam): "Abrir/Recolher todos" do protótipo, não construído; rodar o reparo de Ações sem Objetivo só quando o banco está na versão 6 (sugestão do Reviewer); mensagem da API para Objetivo vazio é "Escreva o Objetivo: ele não pode ficar vazio." e a da tela "Escreva o Objetivo." (aceito); testes com mais de um PDI (`pdi_id` diferente de 1) não foram feitos; `docs/design/SYSTEM.md` tem 303 linhas.
 - Sobras do M2 (não bloqueiam): limite de tempo de 2 s só na contagem de Resultados ao apagar Entrega (`src/web/api.ts:23`; sem ele, se o servidor travar, o teclado fica preso até apertar Esc); D-02 do Tester (trocar de tela durante a espera mostra a confirmação na outra tela; teste `test.fail` em `tests/e2e/203-r2-tester.e2e.ts`).
 - Pequenas melhorias do M1: centralizar formatação de data/prazo e recarregar lista com foco se o checklist falhar.
 - Marco 2, aprovado pelo usuário na retro do M1: o primeiro ticket de risco inclui um script de ensaio Docker guardado no projeto (caminho do Docker, porta, pasta de cópias e limpeza prontos; só nomes temporários `m2-ensaio*`).

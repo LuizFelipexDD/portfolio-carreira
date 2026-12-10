@@ -2,6 +2,18 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 302 · PDI com vários Objetivos
+- Em cada prazo (Curto, Médio, Longo) agora cabem vários Objetivos, cada um com as suas Ações. Cada Ação mostra de qual Objetivo faz parte, também no checklist do Painel.
+- O progresso soma todas as Ações. Dá para editar um Objetivo, mover uma Ação para outro Objetivo do mesmo prazo e apagar (Objetivo e Ações vão juntos para a Lixeira; a confirmação diz quantas Ações vão).
+- Os Objetivos que você já tinha viram o primeiro Objetivo de cada prazo, com as Ações no lugar. Ação sem Objetivo definido fica em "Sem objetivo definido".
+- Ainda não está no seu computador: entra na atualização do ticket 303.
+
+## 2026-12-10 · Ticket 301 · Ajustes rápidos
+- O Painel atualiza sozinho ao marcar uma Ação como Feita ou criar um Objetivo, sem recarregar a página.
+- Em Cursos, o título "Situação" não fica mais marrom quando você clica no nome.
+- O botão "+ Registrar" virou "Novo registro", maior e mais fácil de tocar.
+- Ainda não está no seu computador: entra na atualização do ticket 303.
+
 ## 2026-12-10 · Ticket 204 · Sistema atualizado no seu computador (Marco 2 fechado)
 - A versão nova (Feedbacks, Cursos e Resultados, tickets 201, 202 e 203) está rodando no seu computador em http://localhost:3210, com Entregas, PDI e Lixeira de antes preservados.
 - Uma cópia de segurança foi feita antes da atualização do banco. Você conferiu e confirmou que está tudo funcionando.
