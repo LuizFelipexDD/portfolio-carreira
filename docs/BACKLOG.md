@@ -2,11 +2,11 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Ajustes do Marco 3 · PDI mais limpo (spec `docs/specs/M3-ajustes.md`) · EM ANDAMENTO
+## Ajustes do Marco 3 · PDI mais limpo (spec `docs/specs/M3-ajustes.md`) · FEITO (falta atualizar o sistema real)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 401 | Ação recolhível e menu de 3 pontinhos no Objetivo e na Ação | AFK | não | nada | feito (main) |
-| 402 | Tirar o campo "Objetivo" do formulário de Ação | AFK | não | nada | em construção |
+| 402 | Tirar o campo "Objetivo" do formulário de Ação | AFK | não | nada | feito (main) |
 
 ## Marco 3 · Ajustes de uso e PDI com vários Objetivos (spec `docs/specs/M3.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
