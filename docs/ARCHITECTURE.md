@@ -107,13 +107,14 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 
 ## Ambiente do usuário
 
-> Estado técnico do computador do usuário, mantido pelo Arquiteto. O `STATUS.md` só aponta para cá. Conferido em 2026-12-09 (fim do M1).
+> Estado técnico do computador do usuário, mantido pelo Arquiteto. O `STATUS.md` só aponta para cá. Conferido em 2026-12-10 (fim do M2).
 
 - **Computador:** Windows 11 Home, 16 GB, WSL 2.6.3, virtualização ligada. Node 24.14, Git 2.53, Claude Code 2.1.337, Claude Desktop (Microsoft Store).
 - **Docker:** Docker Desktop 29.10.1, Compose v5.8.1, em `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (no PATH do usuário). Abre sozinho com o Windows (entrada Run do usuário). Contexto `desktop-linux`.
-- **Sistema real:** container `portfolio-carreira`, volume `portfolio-data`, cópias em `C:\PortifolioCarreira\backups`, endereço http://localhost:3210. Claude Code conectado pelo MCP `portfolio` (escopo de usuário). Roda a versão do fim do M1 (`951be29`), banco na versão 2 (Entregas + PDI). Agentes nunca mexem nesses nomes nem rodam compose up neles (TEAM.md, "Docker").
+- **Sistema real:** container `portfolio-carreira`, volume `portfolio-data`, cópias em `C:\PortifolioCarreira\backups`, endereço http://localhost:3210. Claude Code conectado pelo MCP `portfolio` (escopo de usuário). Roda a main do fim do M2 (código de `83650a2`, igual em `3d2515e`), banco na versão 5 (Entregas, PDI, Feedbacks, Cursos, Resultados). Atualizado pelo usuário em 2026-12-10 às 15h46: o log mostra "Cópia feita antes de atualizar o banco: 2026-12-10_154627" (`schemaVersion: 2`) e o servidor no ar, saudável. A versão 5 não foi lida no banco (deduzida do log e do código). Agentes nunca mexem nesses nomes nem rodam compose up neles (TEAM.md, "Docker").
 - **Problemas conhecidos:**
   - Janela "Docker Desktop - Filesharing": na 1ª vez que uma pasta do Windows é montada, o Docker pergunta se pode usá-la, e o comando fica parado, sem mensagem, até alguém clicar Yes. Pasta já liberada não pergunta de novo. Testes com `/backups` montado: reaproveite uma pasta em `.tmp/` já liberada.
+  - Reabrir o Docker Desktop religa o container que estava lá e ele faz uma cópia comum. Numa atualização, a cópia de antes da migração é a que tem a hora de depois do `compose up` (ex.: 154545 foi a religada, 154627 a de antes da migração).
   - O motor do Docker parou uma vez ("missing shared directory"); reiniciar o Docker Desktop resolveu. Causa não investigada.
   - Ensaio em outra porta: passe `-e APP_PORT=<porta>` (senão a checagem de Origin recusa) e `-e BACKUP_DIR=/data/backups` (cópias no volume, sem Filesharing). No Git Bash, `MSYS_NO_PATHCONV=1` evita que `/data/...` vire caminho do Windows.
   - Escrita simultânea pela tela e pela IA no mesmo banco: não testada (WAL, `busy_timeout` 5000). Hoje a IA só lê; testar antes de a IA gravar.
