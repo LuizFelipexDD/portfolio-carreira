@@ -65,16 +65,22 @@ const lines = (text: string) =>
     .map((l) => l.trim())
     .filter(Boolean);
 
-/** Foto do Docker e da pasta de cópias do projeto. Igual antes e depois, ou o ensaio falha. */
+/** Cada arquivo dentro da pasta de cópias, com caminho relativo, tamanho e data (A-01: a pasta sozinha mede 0). */
+function filesIn(dir: string, prefix = ""): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((entry) => {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return filesIn(full, rel);
+      const s = statSync(full);
+      return [`${rel} ${s.size} ${s.mtime.toISOString()}`];
+    });
+}
+
+/** Foto do Docker e da pasta de cópias do projeto: nada de antes pode sumir ou mudar, ou o ensaio falha. */
 function snapshot() {
-  const copies = existsSync(PROJECT_COPIES)
-    ? readdirSync(PROJECT_COPIES)
-        .sort()
-        .map((name) => {
-          const s = statSync(join(PROJECT_COPIES, name));
-          return `${name} ${s.size} ${s.mtime.toISOString()}`;
-        })
-    : ["(sem pasta)"];
+  const copies = existsSync(PROJECT_COPIES) ? filesIn(PROJECT_COPIES) : ["(sem pasta)"];
   return {
     containers: lines(sh("docker", "ps", "-a", "--format", "{{.Names}} {{.ID}}").stdout).sort(),
     volumes: lines(sh("docker", "volume", "ls", "--format", "{{.Name}}").stdout).sort(),
@@ -83,6 +89,21 @@ function snapshot() {
   };
 }
 type Snapshot = ReturnType<typeof snapshot>;
+
+/**
+ * O que a foto de antes tinha e a de depois não tem (sumiu ou mudou). Recursos novos de fora do ensaio, como a
+ * imagem base baixada no build, não reprovam; os do ensaio são pegos por leftovers(). A pasta de cópias é exata.
+ */
+function lost(before: Snapshot, after: Snapshot): string[] {
+  const out: string[] = [];
+  for (const key of ["containers", "volumes", "images", "copies"] as const) {
+    const now = new Set(after[key]);
+    for (const line of before[key]) if (!now.has(line)) out.push(`${key}: sumiu ou mudou ${line}`);
+  }
+  const was = new Set(before.copies);
+  for (const line of after.copies) if (!was.has(line)) out.push(`copies: apareceu ${line}`);
+  return out;
+}
 
 /** Recursos do ensaio que existem agora (por prefixo). */
 function leftovers(): string[] {
@@ -289,8 +310,9 @@ async function main(): Promise<number> {
 
   const after = snapshot();
   const rest = leftovers();
-  const snapshotOk = same(before, after);
-  if (snapshotOk) pass("foto do Docker e da pasta de cópias igual antes e depois");
+  const changes = lost(before, after);
+  const snapshotOk = changes.length === 0;
+  if (snapshotOk) pass("foto: nada de antes sumiu ou mudou no Docker, e a pasta de cópias está igual arquivo por arquivo");
   if (!rest.length) pass(`nada com ${PREFIX} sobrou`);
   const ok = !error && snapshotOk && !rest.length;
 
@@ -301,7 +323,7 @@ async function main(): Promise<number> {
     "",
     ...checks,
     ...(error ? [`- FALHA · ${error instanceof Error ? error.message : String(error)}`] : []),
-    ...(snapshotOk ? [] : ["- FALHA · a foto de depois é diferente da de antes (veja log.txt)"]),
+    ...(snapshotOk ? [] : ["- FALHA · a foto de depois perdeu ou mudou itens da de antes:", ...changes.map((c) => `  - ${c}`)]),
     ...(rest.length ? [`- FALHA · sobrou: ${rest.join(", ")}`] : []),
     "",
     "## Foto antes",

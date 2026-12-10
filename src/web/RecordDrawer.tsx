@@ -8,7 +8,10 @@ type Props = {
   onSaved: (delivery: Delivery, seconds: number, edited: boolean) => void;
   /** Ticket 101: com uma Entrega, a gaveta vira "Editar Entrega", já preenchida. */
   editing?: Delivery | null;
-  /** Ticket 201: seletor "Entrega | Feedback" no topo, só ao criar. */
+  /**
+   * Ticket 201: seletor "Entrega | Feedback" no topo, só ao criar. Exceção ao "RecordDrawer intacto" do R3,
+   * pedida em docs/design/SYSTEM.md:195 (o seletor fica na mesma gaveta); a mudança só acrescenta esta prop.
+   */
   switcher?: ReactNode;
 };
 

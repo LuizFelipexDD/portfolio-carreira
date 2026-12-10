@@ -1,40 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, type Dashboard, type Delivery, type RecordItem, recordsApi, type TrashItem } from "./api.ts";
+import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { Deliveries } from "./Deliveries.tsx";
 import { FEEDBACK_UI } from "./feedbackUi.tsx";
 import { greetingDate } from "./format.ts";
-import { KindDrawer, KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
+import { KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
 import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
-import { RecordList } from "./RecordList.tsx";
+import type { RecordKindUi } from "./records.ts";
 import { Trash } from "./Trash.tsx";
+import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
 
-type View = "painel" | "entregas" | "lixeira" | "pdi" | "feedbacks";
+/** Tipos simples de registro (R3): cada tipo novo entra com uma linha aqui e o seu arquivo de interface. */
+const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI];
 
-const VIEWS: Record<string, View> = {
+const VIEWS: Record<string, string> = {
   "#entregas": "entregas",
   "#lixeira": "lixeira",
   "#pdi": "pdi",
-  "#feedbacks": "feedbacks",
+  ...Object.fromEntries(RECORD_KINDS.map((k) => [`#${k.hash}`, k.hash])),
 };
 /** Tipos do seletor da gaveta "+ Registrar" (ticket 201). */
 const REGISTER_KINDS = [
   { kind: "delivery", label: "Entrega" },
-  { kind: FEEDBACK_UI.kind, label: FEEDBACK_UI.singular },
-] as const;
+  ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
+];
 const RESTORED: Record<string, string> = {
   delivery: "Entrega restaurada.",
   pdi_action: "Ação restaurada.",
-  feedback: "Feedback restaurado.",
+  ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, restoredText(k)])),
 };
-const feedbacksApi = recordsApi(FEEDBACK_UI.plural);
-const readView = (): View => VIEWS[location.hash] ?? "painel";
+const readView = (): string => VIEWS[location.hash] ?? "painel";
 const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : "Não foi possível carregar os dados.");
 
 export function App() {
-  const [view, setView] = useState<View>(readView);
+  const [view, setView] = useState<string>(readView);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -52,25 +53,32 @@ export function App() {
   const [restoring, setRestoring] = useState<string | null>(null);
   const [trashError, setTrashError] = useState<string | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const pendingFocus = useRef<{ list: "deliveries" | "trash" | "feedbacks"; run: () => void } | null>(null);
-  // Ticket 201 · Feedbacks: lista, gaveta genérica e confirmação de apagar.
-  const [feedbacks, setFeedbacks] = useState<RecordItem[] | null>(null);
-  const [fbError, setFbError] = useState<string | null>(null);
-  const [fbDrawer, setFbDrawer] = useState<{ editing: RecordItem | null } | null>(null);
-  const [fbDelete, setFbDelete] = useState<RecordItem | null>(null);
-  const fbReturn = useRef<HTMLElement | null>(null);
+  const pendingFocus = useRef<{ list: "deliveries" | "trash"; run: () => void } | null>(null);
+  // Troca de gaveta pelo seletor "Entrega | Feedback": o foco fica na gaveta nova.
   const switching = useRef(false);
 
-  const loadFeedbacks = useCallback(async (): Promise<boolean> => {
-    try {
-      setFeedbacks(await feedbacksApi.list());
-      setFbError(null);
-      return true;
-    } catch (err) {
-      setFbError(messageOf(err));
-      return false;
-    }
+  // Também é o aviso das telas que gravam por conta própria (PDI, ticket 102).
+  const showToast = useCallback((text: string) => {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 3500);
   }, []);
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    setEditing(null);
+  }, []);
+
+  const loadRef = useRef<() => unknown>(() => undefined);
+  const kinds = useRecordKinds({
+    kinds: RECORD_KINDS,
+    recButton,
+    switching,
+    switcher: (kind) => switcher(kind),
+    showToast,
+    onChanged: () => loadRef.current(),
+  });
+  const { loadAll } = kinds;
 
   // A Lixeira carrega à parte: se só ela falhar, o Painel e as Entregas seguem normais.
   const loadTrash = useCallback(async (): Promise<boolean> => {
@@ -85,9 +93,9 @@ export function App() {
   }, []);
 
   /** Devolve o que chegou: sem a lista nova, o foco pendente daquela tela não tem onde cair. */
-  const load = useCallback(async (): Promise<{ deliveries: boolean; trash: boolean; feedbacks: boolean }> => {
+  const load = useCallback(async (): Promise<{ deliveries: boolean; trash: boolean }> => {
     const trash = loadTrash();
-    const fb = loadFeedbacks();
+    const records = loadAll();
     let deliveriesOk = false;
     try {
       const [dash, list] = await Promise.all([api.dashboard(), api.deliveries()]);
@@ -98,8 +106,10 @@ export function App() {
     } catch (err) {
       setLoadError(messageOf(err));
     }
-    return { deliveries: deliveriesOk, trash: await trash, feedbacks: await fb };
-  }, [loadTrash, loadFeedbacks]);
+    await records;
+    return { deliveries: deliveriesOk, trash: await trash };
+  }, [loadTrash, loadAll]);
+  loadRef.current = load;
 
   useEffect(() => {
     load();
@@ -119,49 +129,20 @@ export function App() {
     if (view === "lixeira") loadTrash();
   }, [view, loadTrash]);
 
-  const closeDrawer = useCallback(() => {
-    setDrawerOpen(false);
-    setEditing(null);
-  }, []);
-
   // Ao fechar, o foco volta para quem abriu ("+ Registrar" ou o "Editar" da Entrega) depois que a página deixa de ser inert.
   const wasOpen = useRef(false);
   useEffect(() => {
     if (wasOpen.current && !drawerOpen) {
       const back = returnFocus.current;
       returnFocus.current = null;
-      // Trocar para Feedback no seletor fecha esta gaveta, mas o foco fica na gaveta nova.
       if (!switching.current) (back?.isConnected ? back : recButton.current)?.focus();
     }
     if (!drawerOpen) switching.current = false;
     wasOpen.current = drawerOpen;
   }, [drawerOpen]);
 
-  // Gaveta do Feedback: ao fechar, o foco volta a quem abriu (ou a "+ Registrar").
-  const fbOpen = fbDrawer !== null;
-  const wasFbOpen = useRef(false);
-  useEffect(() => {
-    if (wasFbOpen.current && !fbOpen && !switching.current) {
-      const back = fbReturn.current;
-      fbReturn.current = null;
-      (back?.isConnected ? back : recButton.current)?.focus();
-    }
-    if (!fbOpen) switching.current = false;
-    wasFbOpen.current = fbOpen;
-  }, [fbOpen]);
-  const wasFbDelete = useRef(false);
-  useEffect(() => {
-    const open = fbDelete !== null;
-    if (wasFbDelete.current && !open) {
-      const back = fbReturn.current;
-      fbReturn.current = null;
-      if (back?.isConnected) back.focus();
-    }
-    wasFbDelete.current = open;
-  }, [fbDelete]);
-
   // Foco depois de apagar ou restaurar: espera a lista nova daquela tela (as duas listas chegam em tempos diferentes).
-  const runPendingFocus = useCallback((list: "deliveries" | "trash" | "feedbacks") => {
+  const runPendingFocus = useCallback((list: "deliveries" | "trash") => {
     const pending = pendingFocus.current;
     if (pending?.list !== list) return;
     pendingFocus.current = null;
@@ -173,29 +154,19 @@ export function App() {
   useEffect(() => {
     if (trashItems !== null) runPendingFocus("trash");
   }, [trashItems, runPendingFocus]);
-  useEffect(() => {
-    if (feedbacks !== null) runPendingFocus("feedbacks");
-  }, [feedbacks, runPendingFocus]);
-
-  // Também é o aviso das telas que gravam por conta própria (PDI, ticket 102).
-  const showToast = useCallback((text: string) => {
-    setToast(text);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(""), 3500);
-  }, []);
 
   /**
    * Se a lista nova não chegou, o foco pendente não espera a próxima carga (que viria quando o usuário já está
    * em outro lugar): vai já para o título da tela.
    */
-  function settlePendingFocus(list: "deliveries" | "trash" | "feedbacks", loaded: boolean, fallbackId: string) {
+  function settlePendingFocus(list: "deliveries" | "trash", loaded: boolean, fallbackId: string) {
     if (loaded || pendingFocus.current?.list !== list) return;
     pendingFocus.current = null;
     document.getElementById(fallbackId)?.focus();
   }
 
   /** Depois da lista nova: foca o mesmo lugar da lista (o item seguinte) ou, sem itens, o título da tela. */
-  function focusNext(list: "deliveries" | "trash" | "feedbacks", selector: string, index: number, fallbackId: string) {
+  function focusNext(list: "deliveries" | "trash", selector: string, index: number, fallbackId: string) {
     pendingFocus.current = {
       list,
       run: () => {
@@ -269,70 +240,36 @@ export function App() {
     }
   }
 
-  const modalOpen = drawerOpen || toDelete !== null || fbOpen || fbDelete !== null;
+  const modalOpen = drawerOpen || toDelete !== null || kinds.modalOpen;
 
   useEffect(() => {
-    if (!drawerOpen && !fbOpen) return;
+    if (!drawerOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      closeDrawer();
-      setFbDrawer(null);
+      if (event.key === "Escape") closeDrawer();
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [drawerOpen, fbOpen, closeDrawer]);
+  }, [drawerOpen, closeDrawer]);
 
-  /** "+ Registrar": na tela Feedbacks já abre no Feedback; nas outras, na Entrega. */
+  const kindView = RECORD_KINDS.find((k) => k.hash === view);
+
+  /** "+ Registrar": na tela de um tipo (ex.: Feedbacks) já abre nele; nas outras, na Entrega. */
   function openRegister() {
-    if (view === "feedbacks") setFbDrawer({ editing: null });
+    if (kindView) kinds.openNew(kindView.kind);
     else setDrawerOpen(true);
   }
   function pickKind(kind: RegisterKind) {
     switching.current = true;
     if (kind === "delivery") {
-      setFbDrawer(null);
+      kinds.close();
       setDrawerOpen(true);
     } else {
       closeDrawer();
-      setFbDrawer({ editing: null });
+      kinds.openNew(kind);
     }
   }
-  const switcher = (current: RegisterKind) => <KindSwitch current={current} kinds={REGISTER_KINDS} onPick={pickKind} />;
-
-  function onFeedbackSaved(_item: RecordItem, seconds: number, edited: boolean) {
-    setFbDrawer(null);
-    load();
-    showToast(edited ? "Feedback atualizado." : `Feedback salvo em ${seconds}s`);
-  }
-  function editFeedback(item: RecordItem) {
-    fbReturn.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setFbDrawer({ editing: item });
-  }
-  function askDeleteFeedback(item: RecordItem) {
-    fbReturn.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setFbDelete(item);
-  }
-  const cancelFbDelete = useCallback(() => setFbDelete(null), []);
-  async function confirmFbDelete() {
-    const target = fbDelete;
-    if (!target || deleting) return;
-    const opener = fbReturn.current;
-    const index = opener ? [...document.querySelectorAll("[data-rdel]")].indexOf(opener) : -1;
-    setDeleting(true);
-    try {
-      await feedbacksApi.remove(target.id);
-      fbReturn.current = null;
-      setFbDelete(null);
-      focusNext("feedbacks", "[data-rdel]", Math.max(index, 0), "h-feedbacks");
-      showToast("Feedback apagado.");
-      settlePendingFocus("feedbacks", (await load()).feedbacks, "h-feedbacks");
-    } catch (err) {
-      setFbDelete(null);
-      showToast(messageOf(err));
-      await load();
-    } finally {
-      setDeleting(false);
-    }
+  function switcher(current: RegisterKind) {
+    return <KindSwitch current={current} kinds={REGISTER_KINDS} onPick={pickKind} />;
   }
 
   function onSaved(delivery: Delivery, seconds: number, edited: boolean) {
@@ -380,9 +317,11 @@ export function App() {
               <a href="#entregas" aria-current={view === "entregas" ? "page" : undefined}>
                 Entregas
               </a>
-              <a href="#feedbacks" aria-current={view === "feedbacks" ? "page" : undefined}>
-                Feedbacks
-              </a>
+              {RECORD_KINDS.map((k) => (
+                <a key={k.kind} href={`#${k.hash}`} aria-current={view === k.hash ? "page" : undefined}>
+                  {k.pluralLabel}
+                </a>
+              ))}
             </div>
             <div className="g">
               <a href="#lixeira" aria-current={view === "lixeira" ? "page" : undefined}>
@@ -396,15 +335,8 @@ export function App() {
             <PdiView onToast={showToast} onModalChange={setPdiModal} />
           ) : view === "painel" ? (
             <Panel dashboard={dashboard} year={year} error={loadError} onToast={showToast} onChanged={load} />
-          ) : view === "feedbacks" ? (
-            <RecordList
-              ui={FEEDBACK_UI}
-              items={feedbacks}
-              error={fbError}
-              onRetry={loadFeedbacks}
-              onEdit={editFeedback}
-              onDelete={askDeleteFeedback}
-            />
+          ) : kindView ? (
+            kinds.renderList(kindView)
           ) : view === "lixeira" ? (
             <Trash items={trashItems} error={trashError} busyKey={restoring} onRestore={restore} />
           ) : (
@@ -419,21 +351,7 @@ export function App() {
         editing={editing}
         switcher={switcher("delivery")}
       />
-      {fbDrawer ? (
-        <KindDrawer
-          ui={FEEDBACK_UI}
-          editing={fbDrawer.editing}
-          switcher={switcher(FEEDBACK_UI.kind)}
-          onClose={() => setFbDrawer(null)}
-          onSaved={onFeedbackSaved}
-        />
-      ) : null}
-      <ConfirmDelete
-        target={fbDelete ? { what: "o Feedback", title: FEEDBACK_UI.titleOf(fbDelete) } : null}
-        busy={deleting}
-        onCancel={cancelFbDelete}
-        onConfirm={confirmFbDelete}
-      />
+      {kinds.modals}
       <ConfirmDelete
         target={toDelete ? { what: "a Entrega", title: toDelete.title } : null}
         busy={deleting}

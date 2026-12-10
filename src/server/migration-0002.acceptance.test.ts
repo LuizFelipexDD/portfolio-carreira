@@ -97,7 +97,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
     expect(inCopy.deliveries).toEqual(V1_DELIVERIES);
   });
 
-  it("Risco 2 · Na partida seguinte, já na versão 2, sai a cópia comum com schemaVersion 2", async () => {
+  it("Risco 2 · Na partida seguinte, já na versão mais nova (3 desde o 201), sai a cópia comum com schemaVersion 3", async () => {
     await (await buildApp({ dataDir, port: 3212, backupDir, now: () => NOW })).close();
     const later = new Date(NOW.getTime() + 60_000);
 
