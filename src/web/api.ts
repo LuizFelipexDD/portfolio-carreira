@@ -6,6 +6,27 @@ export type Dashboard = {
   year: number;
   counters: { deliveries: number; feedbacks: number; coursesCompleted: number };
   pdi: PdiSummary;
+  /** Ticket 403: os 12 meses do ano, prontos do core (a tela não conta nada). */
+  months: MonthSummary[];
+  /** Ticket 403: os 5 Feedbacks mais recentes, sem filtro de ano. */
+  recentFeedbacks: RecentFeedback[];
+};
+export type MonthItemKind = "delivery" | "outcome" | "feedback" | "course";
+export type MonthSummary = {
+  month: number;
+  total: number;
+  deliveries: number;
+  outcomes: number;
+  feedbacks: number;
+  courses: number;
+  items: { kind: MonthItemKind; id: number; date: string; text: string }[];
+};
+export type RecentFeedback = {
+  id: number;
+  date: string;
+  type: "praise" | "improvement";
+  giver: string | null;
+  said: string;
 };
 /** Mensagem em português por campo, como o core devolve (400 { fields }). */
 export type FieldErrors = Partial<Record<string, string>>;
@@ -33,7 +54,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  dashboard: () => request<Dashboard>("/api/dashboard"),
+  dashboard: (year?: number) =>
+    request<Dashboard>(year === undefined ? "/api/dashboard" : `/api/dashboard?year=${encodeURIComponent(year)}`),
   deliveries: () => request<Delivery[]>("/api/deliveries"),
   createDelivery: (input: { date: string; title: string }) =>
     request<Delivery>("/api/deliveries", {

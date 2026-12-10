@@ -144,6 +144,11 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - O mês atual ganha o sufixo "· mês atual" em `--acc`.
 - Ao clicar, abre embaixo o detalhe do mês. O mês ativo fica com borda `--acc` e `aria-pressed`.
 - Mês sem registro: "0 registros" e **borda tracejada `--line-hover`**, com o texto na cor normal. Sem opacidade (S1 resolvida no M1).
+- Ticket 403 (decisões do Fullstack):
+  - Detalhe do mês: só leitura; cada linha tem etiqueta (Entrega, Resultado, Feedback, Curso), texto cortado em ~120 caracteres e data dd/mm/aaaa, mais novo primeiro. Mês vazio aberto: "Nada registrado neste mês.".
+  - Seletor de ano ‹ › sem limite na tela (o servidor aceita 1900 a 9999). Trocar de ano fecha o mês aberto. No celular os botões ‹ › sobem para 44px (`--hit-md`).
+  - Falha ao recarregar: os blocos ficam e aparece, acima deles, o texto "Não foi possível atualizar os meses. O que está na tela pode estar desatualizado." (texto simples, sem `role=alert`: o alerta do checklist já avisa); o ano mostrado não muda.
+  - "Feedbacks recentes": etiqueta Elogio / Ponto de melhoria · data · quem deu (some se vazio), trecho em ~140 caracteres.
 
 ### Feedback na lista
 - Etiqueta de tipo, com texto sempre escrito: "Elogio" (`--ok` / `--ok-w`) ou "Ponto de melhoria" (`--warn` / `--warn-w`).

@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, type Dashboard, type PdiAction, type PdiSummary, type PdiTerm, pdiApi } from "./api.ts";
+import {
+  ApiError,
+  type Dashboard,
+  type MonthItemKind,
+  type MonthSummary,
+  type PdiAction,
+  type PdiSummary,
+  type PdiTerm,
+  pdiApi,
+  type RecentFeedback,
+} from "./api.ts";
 import { isoNumericDate } from "./format.ts";
 
 type Props = {
@@ -9,6 +19,8 @@ type Props = {
   onToast: (text: string) => void;
   /** Busca o Painel de novo (o App guarda os dados). deliveries: false se o Painel não veio. */
   onChanged: () => Promise<{ deliveries: boolean }>;
+  /** Troca o ano do Painel (o App busca de novo). */
+  onYear: (year: number) => void | Promise<void>;
 };
 
 /** Nome do prazo: botão do seletor, legenda e meta do checklist (docs/design/SYSTEM.md). */
@@ -225,7 +237,167 @@ function Todo({
   );
 }
 
-export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
+const MONTHS = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
+const KIND_LABEL: Record<MonthItemKind, string> = {
+  delivery: "Entrega",
+  outcome: "Resultado",
+  feedback: "Feedback",
+  course: "Curso",
+};
+const FB_LABEL = { praise: "Elogio", improvement: "Ponto de melhoria" } as const;
+const MONTHS_STALE = "Não foi possível atualizar os meses. O que está na tela pode estar desatualizado.";
+
+/** Corta o texto num tamanho curto para a lista (sem quebrar no meio da palavra quando der). */
+function excerpt(text: string, max = 120): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+function monthName(month: number): string {
+  return MONTHS[month - 1] ?? "";
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "Seu ano, mês a mês": seletor de ano, 12 blocos e a lista do mês escolhido (ticket 403). */
+function MonthGrid({
+  months,
+  year,
+  stale,
+  onYear,
+}: {
+  months: MonthSummary[] | null | undefined;
+  year: number;
+  stale: boolean;
+  onYear: Props["onYear"];
+}) {
+  const [open, setOpen] = useState<number | null>(null);
+  // Trocar de ano fecha o mês aberto.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: só o ano zera a escolha.
+  useEffect(() => setOpen(null), [year]);
+  const now = new Date();
+  const currentMonth = now.getFullYear() === year ? now.getMonth() + 1 : null;
+  const chosen = open === null ? undefined : months?.find((m) => m.month === open);
+
+  return (
+    <section className="year" aria-labelledby="h-ano">
+      <div className="yearbar">
+        <h2 id="h-ano">Seu ano, mês a mês</h2>
+        {/* biome-ignore lint/a11y/useSemanticElements: seletor de botões, não um formulário. */}
+        <div className="yr" role="group" aria-label="Ano">
+          <button type="button" aria-label="Ano anterior" onClick={() => onYear(year - 1)}>
+            ‹
+          </button>
+          <strong aria-live="polite">{year}</strong>
+          <button type="button" aria-label="Próximo ano" onClick={() => onYear(year + 1)}>
+            ›
+          </button>
+        </div>
+      </div>
+      {stale && <p className="months-warn">{MONTHS_STALE}</p>}
+      {months === undefined ? (
+        <p className="meta">Carregando…</p>
+      ) : months === null ? null : (
+        <>
+          <div className="months">
+            {months.map((m) => (
+              <button
+                key={m.month}
+                type="button"
+                className={`m${m.total === 0 ? " empty" : ""}${m.month === currentMonth ? " now" : ""}`}
+                aria-pressed={open === m.month}
+                onClick={() => setOpen(open === m.month ? null : m.month)}
+              >
+                <span className="mn">{monthName(m.month).slice(0, 3)}</span>
+                <span className="tot">
+                  <b>{m.total}</b> {m.total === 1 ? "registro" : "registros"}
+                </span>
+                <span className="bd">
+                  {plural(m.deliveries, "entrega", "entregas")} · {plural(m.outcomes, "resultado", "resultados")}
+                  <br />
+                  {plural(m.feedbacks, "feedback", "feedbacks")} · {plural(m.courses, "curso", "cursos")}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="detail" aria-live="polite">
+            {chosen ? (
+              <>
+                <strong>
+                  {monthName(chosen.month)} de {year}
+                </strong>
+                {chosen.items.length === 0 ? (
+                  <p className="none">Nada registrado neste mês.</p>
+                ) : (
+                  <ul aria-label={`Registros de ${monthName(chosen.month)} de ${year}`}>
+                    {chosen.items.map((item) => (
+                      <li key={`${item.kind}-${item.id}`}>
+                        <span className="tipo">{KIND_LABEL[item.kind]}</span> <span>{excerpt(item.text)}</span>{" "}
+                        <span className="meta">{isoNumericDate(item.date)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <p className="meta">Clique em um mês para ver o que aconteceu nele.</p>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Aside "Feedbacks recentes": os 5 mais novos, sem filtro de ano (ticket 403). */
+function RecentFeedbacks({ items }: { items: RecentFeedback[] | null | undefined }) {
+  return (
+    <section className="recent-fb" aria-labelledby="h-fb">
+      <h2 id="h-fb">Feedbacks recentes</h2>
+      {items === undefined ? (
+        <p className="meta">Carregando…</p>
+      ) : items === null ? null : items.length === 0 ? (
+        <p className="none">Nenhum Feedback ainda.</p>
+      ) : (
+        <ul className="fb" aria-label="Feedbacks recentes">
+          {items.map((f) => (
+            <li key={f.id}>
+              <span className="meta">
+                <span className={f.type === "improvement" ? "tag tag-imp" : "tag"}>{FB_LABEL[f.type]}</span> ·{" "}
+                {isoNumericDate(f.date)}
+                {f.giver ? ` · ${f.giver}` : ""}
+              </span>
+              <q>{excerpt(f.said, 140)}</q>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a className="more" href="#feedbacks">
+        Ver todos os Feedbacks →
+      </a>
+    </section>
+  );
+}
+
+export function Panel({ dashboard, year, error, onToast, onChanged, onYear }: Props) {
   // Feedbacks e Cursos concluídos: contas do core, sem ano (201 e 202, R5/R6). Entregas seguem o ano.
   // Ticket 202 (R8): se recarregar falha com dados já na tela, eles ficam e o checklist mostra o aviso.
   const stale = error !== null && dashboard !== null;
@@ -248,11 +420,18 @@ export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
       <div className="dash">
         <div>
           {error && !stale && <p className="err-box">{error}</p>}
+          <MonthGrid
+            months={shown === null ? null : shown?.months}
+            year={shown?.year ?? year}
+            stale={stale}
+            onYear={onYear}
+          />
           <a className="more" href="#entregas">
             Ver todas as Entregas →
           </a>
         </div>
         <aside aria-label="Lateral do Painel">
+          <RecentFeedbacks items={shown === null ? null : shown?.recentFeedbacks} />
           <Todo pdi={pdi} stale={stale} onToast={onToast} onChanged={onChanged} />
         </aside>
       </div>

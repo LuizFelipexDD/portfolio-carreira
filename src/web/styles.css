@@ -1142,3 +1142,164 @@ fieldset.field > legend.q {
 .pdi-goal-head .pdi-menu {
   margin: calc(var(--sp-8) * -1) calc(var(--sp-8) * -1) 0 0;
 }
+
+/* Ticket 403 · Painel: "Seu ano, mês a mês" e "Feedbacks recentes" (protótipo C) */
+.yearbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  flex-wrap: wrap;
+  margin: 0 0 var(--sp-12);
+}
+.yearbar h2 {
+  margin: 0;
+}
+.yr {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+}
+.yr strong {
+  font-family: var(--serif);
+  font-size: var(--fs-20);
+  min-width: 3.2em;
+  text-align: center;
+}
+.year .yr button {
+  min-width: var(--hit-year);
+  min-height: var(--hit-year);
+  border: var(--bw) solid var(--field-line);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--fs-18);
+  cursor: pointer;
+}
+.year .yr button:hover {
+  border-color: var(--line-hover);
+}
+.months-warn {
+  color: var(--err);
+  font-size: var(--fs-14);
+  margin: 0 0 var(--sp-10);
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-10);
+}
+.months .m {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  min-height: var(--month-min-h);
+  min-width: 0;
+  padding: var(--sp-12);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-month);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.months .m:hover {
+  border-color: var(--line-hover);
+}
+.months .m.empty {
+  border-style: dashed;
+  border-color: var(--line-hover);
+}
+.months .m[aria-pressed="true"] {
+  border-color: var(--acc);
+  box-shadow: var(--shadow-selected);
+}
+.months .mn {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-caps-month);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.months .m.now .mn::after {
+  content: " · mês atual";
+  color: var(--acc);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.months .tot {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+.months .tot b {
+  font-family: var(--serif);
+  font-size: var(--fs-28);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-month-total);
+  color: var(--ink);
+}
+.months .bd {
+  font-size: var(--fs-12);
+  line-height: var(--lh-small);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.detail {
+  margin-top: var(--sp-14);
+  padding: var(--sp-14) var(--sp-16);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-month);
+  background: var(--paper);
+}
+.detail ul {
+  list-style: none;
+  margin: var(--sp-8) 0 0;
+  padding: 0;
+}
+.detail li {
+  padding: var(--sp-8) 0;
+  border-bottom: var(--bw) solid var(--line);
+  overflow-wrap: anywhere;
+}
+.detail li:last-child {
+  border-bottom: 0;
+}
+.recent-fb {
+  margin-bottom: var(--sp-28);
+}
+.recent-fb h2 {
+  margin: 0 0 var(--sp-6);
+}
+.fb {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recent-fb .fb li {
+  padding: var(--sp-10) 0;
+  border-bottom: var(--bw) solid var(--line);
+}
+.recent-fb .fb .meta {
+  display: block;
+}
+.recent-fb .fb q {
+  display: block;
+  margin-top: var(--sp-4);
+  line-height: var(--lh-quote);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-8);
+  }
+  .months .m {
+    padding: var(--sp-10) var(--sp-8);
+  }
+  .year .yr button {
+    min-width: var(--hit-md);
+    min-height: var(--hit-md);
+  }
+}

@@ -41,6 +41,8 @@ const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : "N�
 export function App() {
   const [view, setView] = useState<string>(readView);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  /** Ticket 403: ano do Painel (contador de Entregas e meses). Padrão: o ano atual; o load sempre busca este. */
+  const yearRef = useRef(new Date().getFullYear());
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -105,7 +107,11 @@ export function App() {
     const records = loadAll();
     let deliveriesOk = false;
     try {
-      const [dash, list] = await Promise.all([api.dashboard(), api.deliveries()]);
+      const [dash, list] = await Promise.all([
+        // Ano atual vai sem ?year= (o servidor usa o ano de hoje; contrato dos testes 301).
+        api.dashboard(yearRef.current === new Date().getFullYear() ? undefined : yearRef.current),
+        api.deliveries(),
+      ]);
       setDashboard(dash);
       setDeliveries(list);
       setLoadError(null);
@@ -327,7 +333,15 @@ export function App() {
     showToast(edited ? "Entrega atualizada." : `Entrega “${delivery.title}” salva em ${seconds}s`);
   }
 
-  const year = dashboard?.year ?? new Date().getFullYear();
+  const year = dashboard?.year ?? yearRef.current;
+
+  /** Ticket 403: troca o ano do Painel. Se a busca falha, volta ao ano que está na tela (os dados ficam). */
+  const changeYear = async (next: number) => {
+    const before = yearRef.current;
+    yearRef.current = next;
+    const { deliveries: ok } = await load();
+    if (!ok) yearRef.current = before;
+  };
 
   return (
     <>
@@ -385,7 +399,14 @@ export function App() {
           {view === "pdi" ? (
             <PdiView onToast={showToast} onModalChange={setPdiModal} onChanged={load} />
           ) : view === "painel" ? (
-            <Panel dashboard={dashboard} year={year} error={loadError} onToast={showToast} onChanged={load} />
+            <Panel
+              dashboard={dashboard}
+              year={year}
+              error={loadError}
+              onToast={showToast}
+              onChanged={load}
+              onYear={changeYear}
+            />
           ) : kindView ? (
             kinds.renderList(kindView)
           ) : view === "lixeira" ? (
