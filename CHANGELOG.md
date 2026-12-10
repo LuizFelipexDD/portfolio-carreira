@@ -2,6 +2,11 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 204 · Sistema atualizado no seu computador (Marco 2 fechado)
+- A versão nova (Feedbacks, Cursos e Resultados, tickets 201, 202 e 203) está rodando no seu computador em http://localhost:3210, com Entregas, PDI e Lixeira de antes preservados.
+- Uma cópia de segurança foi feita antes da atualização do banco. Você conferiu e confirmou que está tudo funcionando.
+- O passo a passo ficou em `docs/roteiro-204.md`.
+
 ## 2026-12-10 · Ticket 203 · Resultados
 - Novo item Resultados no menu: registre o que uma Entrega gerou, ligado a uma Entrega sua. Do mais recente para o mais antigo. Dá para editar e apagar; o que for apagado vai para a Lixeira por 30 dias.
 - Ao apagar uma Entrega que tem Resultados ligados, a confirmação avisa "ligada a N Resultados": eles continuam, só deixam de mostrar a Entrega. Se você restaurar a Entrega, a ligação volta.

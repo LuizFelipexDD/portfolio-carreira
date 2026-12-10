@@ -1,14 +1,14 @@
 # Backlog
 
-> Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. O Marco 0 (tickets 001 a 004) e o Marco 1 (tickets 101 a 104) foram fechados em 2026-12-09.
+> Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · EM CONSTRUÇÃO
+## Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 201 | Feedbacks completos, contador e script de ensaio Docker (cria a base comum) | AFK | sim | nada | feito (main) |
 | 202 | Cursos completos, contador "Cursos concluídos" e 2 acertos do M1 | AFK | sim | 201 (integrado) | feito (main) |
 | 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrado) | feito (main) |
-| 204 | Atualizar o sistema no computador do usuário | HITL | sim | 201, 202, 203 | roteiro pronto, ensaio PASS; espera o ok do usuário |
+| 204 | Atualizar o sistema no computador do usuário | HITL | sim | 201, 202, 203 | feito (uso real confirmado) |
 
 ## Marco 1 · PDI com atividades e Entregas editáveis (spec `docs/specs/M1.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
