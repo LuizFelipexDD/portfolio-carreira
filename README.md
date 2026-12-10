@@ -38,7 +38,13 @@ Com o sistema rodando (`docker compose up -d --build`), rode uma vez:
 claude mcp add --scope user --transport stdio portfolio -- docker exec -i portfolio-carreira node src/mcp/main.ts
 ```
 
-Depois pergunte ao Claude Code "quais são minhas entregas?". Ele usa a ferramenta `list_items` e lê os mesmos dados da tela. Por enquanto a IA só lê; criar, editar e apagar vem depois.
+Depois é só perguntar. O Claude Code usa a ferramenta `list_items` e lê os mesmos dados da tela: Entregas, Feedbacks, Cursos, Resultados e o PDI (o que está na Lixeira não aparece). Perguntas de exemplo:
+
+- "O que preciso fazer esta semana?" (lê as Ações do PDI, com prazo e atrasadas)
+- "Quais Feedbacks recebi no trimestre?"
+- "Quais Resultados tive este ano?"
+
+A IA só lê; criar, editar e apagar vem depois. Listas muito longas vêm cortadas nas 100 mais recentes, e a IA avisa e pode pedir um ano só.
 
 ## Desenvolver
 
