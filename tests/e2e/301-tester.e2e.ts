@@ -1,7 +1,7 @@
 // Ticket 301 · Testes do Tester: casos que o teste do FullStack não cobre (restaurar da Lixeira,
 // espaço, X, Tab preso, todos os formulários com legenda, nome acessível exato).
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { allActions, postAction } from "./pdi-compat.ts";
+import { actionChoose, allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (d: number) =>
@@ -47,10 +47,7 @@ test("301 Tester · Apagar no PDI e restaurar na Lixeira atualizam o Painel sem 
   await expect(pdiCounter(page)).toContainText("0 de 1 ação");
 
   await goTo(page, "PDI");
-  await page
-    .getByRole("region", { name: SHORT })
-    .getByRole("button", { name: `Apagar Ação ${title}`, exact: true })
-    .click();
+  await actionChoose(page.getByRole("region", { name: SHORT }), title, "Excluir"); // 401: menu de 3 pontinhos
   await page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();
   await expect(page.getByText("Ação apagada.")).toBeVisible();
   await goTo(page, "Painel");

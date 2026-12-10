@@ -3,7 +3,7 @@
 // Sem depender de ordem: cada teste usa títulos únicos; o do PDI vazio zera o PDI pela API antes.
 // Nomes visíveis vêm do protótipo C (docs/specs/tests/102.md).
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
-import { ensureGoal, postAction, resetPdi } from "./pdi-compat.ts";
+import { actionChoose, actionToggle, ensureGoal, expandAction, postAction, resetPdi } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -20,11 +20,9 @@ type Term = keyof typeof BLOCKS;
 
 const region = (page: Page, term: Term) => page.getByRole("region", { name: BLOCKS[term] });
 
-/** O cartão da Ação: o ancestral mais próximo do botão "Editar Ação T" que contém o título. */
+/** O cartão da Ação: o ancestral mais próximo do botão que abre a Ação T (401: título + seta). */
 const card = (page: Page, title: string): Locator =>
-  page
-    .getByRole("button", { name: `Editar Ação ${title}` })
-    .locator(`xpath=ancestor::*[contains(normalize-space(.), ${JSON.stringify(title)})][1]`);
+  actionToggle(page, title).locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " pdi-act ")][1]');
 
 async function openPdi(page: Page) {
   await page.goto("/");
@@ -101,6 +99,7 @@ test.describe("102 · Tela PDI", () => {
     const c = card(page, title);
     await expect(c).toBeVisible();
     await expect(region(page, "short").getByText(title)).toBeVisible();
+    await expandAction(page, title); // 401: a Ação nasce recolhida
     await expect(c.getByText(`Prazo: ${brDate(due)}`)).toBeVisible();
     await expect(c.getByRole("button", { name: "A fazer" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -114,7 +113,7 @@ test.describe("102 · Tela PDI", () => {
     await ensureGoal(request, baseURL ?? "", "long"); // 302: sem Objetivo o botão de Ação fica desativado
     await openPdi(page);
     const r = region(page, "long");
-    const before = await r.getByRole("button", { name: /^Editar Ação / }).count();
+    const before = await r.locator(".pdi-act-toggle").count(); // 401: uma seta por Ação
 
     await r.getByRole("button", { name: "+ Nova Ação do PDI" }).click();
     await page.getByLabel("Prazo", { exact: true }).fill(dayIn(400));
@@ -127,7 +126,7 @@ test.describe("102 · Tela PDI", () => {
     await expect(page.getByText("Escolha o prazo.")).toBeVisible();
 
     await page.reload();
-    await expect(region(page, "long").getByRole("button", { name: /^Editar Ação / })).toHaveCount(before);
+    await expect(region(page, "long").locator(".pdi-act-toggle")).toHaveCount(before);
     await expect(page.getByText(title)).toHaveCount(0);
   });
 
@@ -146,6 +145,7 @@ test.describe("102 · Tela PDI", () => {
     await expect(r.getByText("0 de 2 ações feitas (0%)").first()) /* 302: o prazo e o Objetivo mostram a conta */
       .toBeVisible();
 
+    await expandAction(page, done);
     await page
       .getByRole("group", { name: `Situação de ${done}` })
       .getByRole("button", { name: "Feita" })
@@ -170,19 +170,19 @@ test.describe("102 · Tela PDI", () => {
     await apiCreate(request, baseURL ?? "", { term: "medium", title: old, dueDate: dayIn(60) });
     await openPdi(page);
 
-    await page.getByRole("button", { name: `Editar Ação ${old}` }).click();
+    await actionChoose(page, old, "Editar");
     await page.getByLabel("Ação", { exact: true }).fill(fresh);
     await page.getByRole("button", { name: "Salvar Ação" }).click();
     await expect(card(page, fresh)).toBeVisible();
     await expect(page.getByText(old)).toHaveCount(0);
 
-    await page.getByRole("button", { name: `Apagar Ação ${fresh}` }).click();
+    await actionChoose(page, fresh, "Excluir");
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Cancelar" }).click();
     await expect(card(page, fresh)).toBeVisible();
 
-    await page.getByRole("button", { name: `Apagar Ação ${fresh}` }).click();
+    await actionChoose(page, fresh, "Excluir");
     await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
     await expect(page.getByText(fresh)).toHaveCount(0);
     await page.reload();
@@ -206,6 +206,7 @@ test.describe("102 · Tela PDI", () => {
     });
     expect(put.ok()).toBe(true);
     await openPdi(page);
+    for (const t of [late, today, doneLate]) await expandAction(page, t);
 
     await expect(card(page, late).getByText("Atrasada", { exact: true })).toBeVisible();
     await expect(card(page, today).getByText("Atrasada", { exact: true })).toHaveCount(0);

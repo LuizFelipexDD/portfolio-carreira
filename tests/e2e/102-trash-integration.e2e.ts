@@ -1,7 +1,7 @@
 // Integração 101 + 102 (Fullstack): a Ação do PDI passa pela Lixeira, e o foco depois de restaurar
 // não fica pendente quando a Lixeira falha ao recarregar (observação baixa do Tester no 101).
 import { expect, test } from "@playwright/test";
-import { postAction } from "./pdi-compat.ts";
+import { actionChoose, actionToggle, postAction } from "./pdi-compat.ts";
 
 const origin = (baseURL: string | undefined) => ({ origin: baseURL ?? "" });
 
@@ -14,12 +14,12 @@ test("apagar a Ação leva para a Lixeira com o bloco na etiqueta, e restaurar a
   await postAction(request, baseURL ?? "", { term: "short", title, dueDate: "2030-02-01" }); // 302: via Objetivo
 
   await page.goto("/#pdi");
-  await page.getByRole("button", { name: `Apagar Ação ${title}` }).click();
+  await actionChoose(page, title, "Excluir"); // 401: Excluir no menu de 3 pontinhos
   const dialog = page.getByRole("alertdialog", { name: "Apagar a Ação do PDI?" });
   await expect(dialog).toContainText(`“${title}” vai para a Lixeira por 30 dias.`);
   await dialog.getByRole("button", { name: "Apagar" }).click();
   await expect(page.getByRole("status")).toHaveText("Ação apagada.");
-  await expect(page.getByRole("button", { name: `Apagar Ação ${title}` })).toHaveCount(0);
+  await expect(actionToggle(page, title)).toHaveCount(0);
 
   await page.goto("/#lixeira");
   const row = page.locator("li.entry").filter({ hasText: title });
