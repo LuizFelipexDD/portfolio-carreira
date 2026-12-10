@@ -2,12 +2,20 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
+## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · EM ANDAMENTO
+| Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
+|---|---|---|---|---|---|
+| 502 | Menu de 3 pontinhos em Entregas, Feedbacks, Resultados e Cursos | AFK | não | nada | feito (main) |
+| 501 | Seta fixa e bonita, pontinhos à esquerda, animação fluida | AFK | não | Designer | feito (main) |
+| 503 | Tema claro e escuro | AFK | não | 501 | feito (main) |
+| 504 | Atualizar o sistema real (inclui 401 a 404 e 501 a 503; substitui o 405) | HITL | sim | 501–503 | roteiro e ensaio em andamento |
+
 ## Marco 4 · Painel completo e IA que enxerga tudo (spec `docs/specs/M4.md`) · EM ANDAMENTO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 403 | Painel: resumo mês a mês e Feedbacks recentes | AFK | não | nada | feito (main 9d164c6) |
 | 404 | A IA lê Feedbacks, Cursos, Resultados e o PDI (só leitura) | AFK | não | nada | feito (main 48e072f) |
-| 405 | Atualizar o sistema real (inclui 401, 402, 403, 404) | HITL | sim | 403, 404 | roteiro e ensaio prontos; espera o ok do usuário |
+| 405 | Atualizar o sistema real (inclui 401, 402, 403, 404) | HITL | sim | 403, 404 | substituído pelo 504 |
 
 ## Ajustes do Marco 3 · PDI mais limpo (spec `docs/specs/M3-ajustes.md`) · FEITO (falta atualizar o sistema real)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -39,6 +47,9 @@
 | 104 | Atualizar o sistema no computador do usuário | HITL | sim | 101, 102, 103 | feito (uso real confirmado) |
 
 ## Ideias futuras
+- (M5) D-02: quando a API falha ao salvar uma edição, o foco da gaveta cai no body (já existia antes; Tester marcou fixme em `502-tester`). D-03: com o armazenamento do navegador bloqueado, a escolha de tema não vale nem na visita atual (baixa).
+- (M5) Reviewer 503: se outra aba trocar o tema, o botão mostra o nome antigo até recarregar; faltam testes de valor inválido/armazenamento com erro; cores da barra do celular copiadas à mão em `theme.js`. Reviewer 501: valores 120ms, 60ms, -4px e -3px fixos; teste do Tab depois de fechar; teste de reduzir movimento sem checar duração 0. Reviewer 502: classe `.pdi-menu` reaproveitada nas listas (nome neutro evita que mudanças no PDI afetem as listas).
+- (M5) Objetivo ainda não recolhe; "Abrir/Recolher todos" continua no backlog. Home/End não movem o foco nos menus de 3 pontinhos.
 - Sobras do 403/404 (não bloqueiam): "· mês atual" só no CSS (leitor de tela pode não ler); mês atual usa o relógio do navegador; Resultado com mais de ~29.800 caracteres faz a lista da IA voltar com 0 itens; o corte de 100 itens agora vale também para Entregas na IA (decisão do Arquiteto, aceita pelo PM; a IA recebe aviso e sugestão de filtrar por ano); testes de seletor sem `exact` (revisões 403 e 404).
 - Sobras do 401 (não bloqueiam): se a exclusão falhar, o foco do teclado se perde (já existia; `test.fail` em `tests/e2e/401-tester.e2e.ts`); o script de ensaio Docker ainda cria Ações no formato antigo e precisa ser ajustado antes do próximo ticket de risco; teste 103 critério 4 é instável; 5 sugestões em `docs/reviews/401.md`.
 - Sobras do M3 (não bloqueiam): "Abrir/Recolher todos" do protótipo, não construído; rodar o reparo de Ações sem Objetivo só quando o banco está na versão 6 (sugestão do Reviewer); mensagem da API para Objetivo vazio é "Escreva o Objetivo: ele não pode ficar vazio." e a da tela "Escreva o Objetivo." (aceito); testes com mais de um PDI (`pdi_id` diferente de 1) não foram feitos; `docs/design/SYSTEM.md` tem 303 linhas.

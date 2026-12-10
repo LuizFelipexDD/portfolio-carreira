@@ -2,6 +2,12 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Marco 5 · Acabamento (tickets 501, 502, 503)
+- 501: no PDI, a seta do cartão de Ação fica sempre no mesmo canto, está mais bonita e só gira. Os 3 pontinhos ficam à esquerda dela. Abrir e fechar é uma animação suave (some se o Windows estiver com "reduzir movimento").
+- 502: em Entregas, Feedbacks, Resultados e Cursos, "Editar" e "Apagar" viraram o menu de 3 pontinhos (Editar e Excluir), igual ao PDI.
+- 503: novo botão "Tema" ao lado de "Novo registro": Automático (igual ao computador), Claro ou Escuro. O tema escuro combina com o claro, a escolha fica guardada e a tela não pisca ao abrir.
+- Ainda não está no seu computador: falta a atualização (ticket 504).
+
 ## 2026-12-10 · Ticket 404 · A IA lê tudo
 - No Claude, a IA agora vê também os Feedbacks, os Cursos, os Resultados e o PDI (Objetivos e Ações, com prazo e "atrasada"), além das Entregas. Ela só lê: não grava, não edita e não apaga. O que está na Lixeira ela não vê.
 - Listas muito grandes são cortadas em 100 itens, com aviso e sugestão de filtrar por ano.
