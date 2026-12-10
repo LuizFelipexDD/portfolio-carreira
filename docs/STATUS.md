@@ -2,10 +2,10 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Marco atual:** **Marco 4** (PDI mais limpo; spec `docs/specs/M4.md`). Ticket 401 com o FullStack. Depois: Reviewer e Tester, ensaio no Docker e comando para o usuário atualizar.
+- **Marco atual:** **Marco 4** (PDI mais limpo; spec `docs/specs/M4.md`). 401 integrado na main. Falta: conferir a montagem no Docker (nomes temporários), passar o comando ao usuário e fechar com a confirmação dele.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
 - **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
-- **Main:** Marcos 0 a 3 completos, sem push. O sistema real já roda o Marco 3.
+- **Main:** Marcos 0 a 3 completos mais o 401, sem push. O sistema real roda o Marco 3.
 - **Fluxo v3 em vigor:** o usuário aprovou as 3 mudanças da retro e tirou o teto de delegações. Regras em `docs/TEAM.md`.
 - **Consumo de referência:** o M0 gastou ~3 milhões de tokens em 4 tickets (~750 mil por ticket).
 - **Detalhes técnicos do ambiente:** `docs/ARCHITECTURE.md`, seção "Ambiente do usuário".
@@ -26,4 +26,4 @@
 | 301 | 0 | feito (main) |
 | 302 | 1 | feito (main) |
 | 303 | 0 | feito (uso real confirmado) |
-| 401 | 0 | em construção |
+| 401 | 0 | feito (main) |
