@@ -154,13 +154,79 @@
   /* ---------- Movimento ---------- */
   --dur: .2s;
   --ease: ease;
-  /* Com prefers-reduced-motion: reduce, transições desligadas (gaveta e barra). */
+  /* M5 · abrir e fechar cartão (Ação do PDI) e girar a seta. Ver SYSTEM.md seção 11. */
+  --dur-card: 260ms;                         /* abrir: altura, seta */
+  --dur-card-out: 200ms;                     /* fechar: um pouco mais rápido */
+  --dur-fade: 180ms;                         /* opacidade do miolo */
+  --ease-card: cubic-bezier(.2, .8, .2, 1);  /* começa rápido, pousa suave */
+  /* Com prefers-reduced-motion: reduce, transições desligadas (gaveta, barra, cartão e seta). */
+
+  /* ---------- Seta (chevron) do cartão · M5 ---------- */
+  --chev-icon: 20px;     /* desenho; o alvo é --hit-md (44px) */
+  --chev-stroke: 2px;
+
+  /* ---------- Cores · texto sobre preenchimento · M5 (tema escuro) ----------
+     Antes o código usava --white como cor de texto sobre --acc, --err e --ink.
+     No escuro --white vira superfície escura, então o texto ganha token próprio. */
+  --on-acc: #fff;        /* texto sobre --acc, --acc-d e --err (botões cheios) · 4,95 / 7,24 / 7,41 */
+  --on-ink: #fff;        /* texto sobre --ink (pular para o conteúdo, aviso, segmento ativo) · 15,01 */
+  --rec-plus: var(--acc-d); /* "+" no disco do "Novo registro" (disco = --on-acc) */
+  --shadow-menu: 0 8px 24px rgba(0, 0, 0, .12); /* menu de 3 pontinhos e de Tema */
+  color-scheme: light;   /* campos de data, barras de rolagem e caixas nativas claras */
 
   /* ---------- Camadas ---------- */
   --z-scrim: 20;
   --z-drawer: 21;
   --z-toast: 30;
   --z-skip: 40;
+}
+
+/* =====================================================================
+   M5 · Tema escuro ("papel à noite"). Mesma família quente do claro:
+   fundo marrom-carvão em vez de preto, terracota mais clara, verdes e
+   âmbar suavizados. Só cores mudam; medidas, fontes e raios são iguais.
+   Ativado por <html data-theme="dark"> (ver SYSTEM.md seção 12).
+   Contrastes medidos (WCAG 2.x) ao lado de cada valor.
+   ===================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* superfícies: quanto mais "em cima", mais clara */
+  --bg: #1c1916;          /* página */
+  --paper: #25211d;       /* cartões, gaveta, meses, confirmação */
+  --white: #2d2823;       /* campos, cartão de Ação, menus (nome mantido: é "superfície de cima") */
+  --scrim: rgba(0, 0, 0, .55);
+
+  --ink: #ece4d8;         /* 13,88 bg · 12,68 paper · 11,57 white */
+  --muted: #b3a797;       /* 7,41 bg · 6,77 paper · 6,18 white · 5,73 acc-w */
+
+  --line: #3a342d;        /* divisórias (decorativa, como no claro) */
+  --field-line: #7d7062;  /* borda de campo: 3,03 white · 3,32 paper */
+  --line-hover: #7a6c5d;  /* hover do mês, tracejados: 3,14 paper */
+
+  --acc: #e0855a;         /* botão principal, foco, mês ativo: 6,39 bg · 5,84 paper · 5,33 white */
+  --acc-d: #f2a882;       /* links, rótulo de prazo, hover do botão: 8,14 paper · 6,90 acc-w */
+  --acc-w: #3d2a20;       /* fundo suave: hover, etiquetas (texto --ink 10,74 / --acc-d 6,90) */
+
+  --ok: #7cc495;          /* barras, Elogio, Concluído: 6,53 ok-w · 7,75 paper · 6,03 track */
+  --ok-w: #1f3326;
+  --warn: #e3b35a;        /* Ponto de melhoria: 6,94 warn-w */
+  --warn-w: #3a2d14;
+  --err: #f08b7b;         /* erro, Atrasada, Excluir, "sai de vez": 6,61 paper · 6,03 white · 5,95 err-w */
+  --err-w: #3f221e;
+  --track: #3a332c;       /* trilho; etiqueta neutra --ink sobre ele 9,86 */
+
+  --note-bg: #3a3120;
+  --note-ink: #e6d3ae;    /* 8,72 */
+
+  /* texto sobre preenchimento: no escuro os preenchimentos são claros */
+  --on-acc: #1c1916;      /* sobre --acc 6,39 · --acc-d 8,92 · --err 7,24 */
+  --on-ink: #1c1916;      /* sobre --ink 13,88 */
+  --rec-plus: var(--acc); /* "+" em disco --on-acc: 6,39 */
+
+  --shadow-rec: 0 2px 0 rgba(0, 0, 0, .45);
+  --shadow-drawer: -8px 0 30px rgba(0, 0, 0, .5);
+  --shadow-menu: 0 8px 24px rgba(0, 0, 0, .5);
 }
 
 /* ---------- Breakpoints (não viram variável: CSS não aceita var() em @media) ----------

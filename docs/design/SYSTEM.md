@@ -307,3 +307,31 @@ Protótipo: `docs/design/prototypes/M3/index.html` (botões no topo: PDI vazio, 
 - **Vazio:** prazo sem Objetivo: "Nenhum Objetivo ainda. Onde você quer chegar em até 6 meses?" (médio: "6 a 18 meses"; longo: "mais de 18 meses"). Objetivo sem Ação: "Nenhuma Ação neste Objetivo. O que você vai fazer para chegar lá?" Objetivo vindo da migração sem texto aparece como "Sem objetivo definido" e é editável.
 - **Mover Ação entre Objetivos:** saiu da tela no 402 (o formulário não tem mais o campo "Objetivo"). Volta só se o usuário pedir.
 - **Celular (390 px):** prazos, Objetivos e Ações em 1 coluna, sem rolagem lateral; botões de 44px; títulos longos quebram linha.
+
+## 11. Marco 5 · Seta do cartão e animação (ticket 501)
+Detalhe e passos: [`M5-card.md`](M5-card.md). Protótipo: `prototypes/M5/index.html`. **Substitui** a parte da seta do "Cartão de Ação (401)" na seção 5.
+- **Seta:** SVG de traço 2px, 20px (`--chev-icon`), num alvo de 44px, `--muted` (hover `--acc-d` com círculo `--acc-w`; aberta `--ink`). Uma seta só que gira 180°; nada de ▾/▴.
+- **Lugar fixo:** cabeçalho em 3 colunas `1fr · 44px · 44px` (título · 3 pontinhos · seta). A seta fica sempre na última; o espaço dos pontinhos é reservado também com o cartão recolhido, então o título nunca muda de largura.
+- **Animação:** altura por `grid-template-rows` 0fr→1fr, opacidade e giro da seta. Abrir 260ms (`--dur-card`), fechar 200ms (`--dur-card-out`), curva `--ease-card`. O miolo fica montado e só sai do Tab depois de fechar (`visibility` com atraso, como a gaveta).
+- **Reduzir movimento:** abre e fecha na hora, seta já virada.
+
+## 12. Marco 5 · Tema escuro e seletor de Tema (ticket 503)
+Detalhe: [`M5-theme.md`](M5-theme.md). Valores e contrastes: `tokens.css`, bloco `:root[data-theme="dark"]` ("papel à noite": marrom-carvão quente, terracota clara).
+- **Seletor:** botão redondo de 44px no cabeçalho, à esquerda do "Novo registro" (no celular, na linha da marca). Ícone ☀/☾/◐ da escolha atual; nome "Tema: Automático". Abre o menu dos 3 pontinhos com "Automático (igual ao computador)", "Claro" e "Escuro" (`menuitemradio`).
+- **Padrão:** Automático (segue o Windows). A escolha fica no navegador (chave `theme`; sem chave = Automático). Atributo `data-theme` no `<html>` posto por um script próprio no `<head>` antes do CSS, para não piscar.
+- **Tokens novos (valem nos dois temas):** `--on-acc` (texto sobre `--acc`/`--err`), `--on-ink` (texto sobre `--ink`), `--rec-plus`, `--shadow-menu`, `color-scheme`. `--white` passa a significar "superfície de cima" (no escuro é `#2d2823`); **não use `--white` como cor de texto**.
+- `<meta name="theme-color">`: `#f7f3ec` no claro, `#1c1916` no escuro (substitui o item da seção 8).
+
+| Contraste no escuro | Razão |
+|---|---|
+| `--ink` sobre `--bg` / `--paper` / `--white` | 13,88 / 12,68 / 11,57 |
+| `--muted` sobre `--bg` / `--paper` / `--white` | 7,41 / 6,77 / 6,18 |
+| `--on-acc` sobre `--acc` (botão principal) / `--acc-d` (hover) | 6,39 / 8,92 |
+| `--acc-d` sobre `--paper` / `--acc-w` (links, métrica) | 8,14 / 6,90 |
+| `--acc` sobre `--paper` (foco, "· mês atual") | 5,84 |
+| Elogio `--ok`/`--ok-w` · Ponto de melhoria `--warn`/`--warn-w` | 6,53 · 6,94 |
+| Erro `--err` sobre `--paper` / `--err-w` (Atrasada, falha) | 6,61 / 5,95 |
+| `--on-acc` sobre `--err` (botão "Excluir"/"Apagar") | 7,24 |
+| barra `--ok` sobre `--track` · etiqueta neutra `--ink`/`--track` | 6,03 · 9,86 |
+| `--on-ink` sobre `--ink` (aviso, segmento ativo) · `--paper` sobre `--ink` (item ativo da navegação) | 13,88 · 12,68 |
+| borda de campo `--field-line` sobre `--white` · tracejado `--line-hover` sobre `--paper` | 3,03 · 3,14 |
