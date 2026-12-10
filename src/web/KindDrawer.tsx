@@ -1,7 +1,7 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { ApiError, type RecordItem, recordsApi } from "./api.ts";
-import { todayIso } from "./format.ts";
-import { type FieldSpec, type FieldValues, initialValues, payloadOf, type RecordKindUi } from "./records.ts";
+import { ApiError, api, type Delivery, type RecordItem, recordsApi } from "./api.ts";
+import { dayMonth, todayIso } from "./format.ts";
+import { type FieldSpec, type FieldValues, idsOf, initialValues, payloadOf, type RecordKindUi } from "./records.ts";
 
 export type RegisterKind = "delivery" | string;
 
@@ -177,6 +177,9 @@ function Field({
     "aria-describedby": error ? errId : undefined,
   } as const;
   let control: React.ReactNode;
+  if (field.kind === "deliveries") {
+    return <DeliveryPicker id={id} label={field.label} value={value} error={error} onChange={onChange} />;
+  }
   if (field.kind === "choice") {
     return (
       <fieldset className="field">
@@ -237,6 +240,116 @@ function Field({
       </p>
       {control}
       {field.help ? <p className="meta">{field.help}</p> : null}
+      {error ? (
+        <p className="field-err" id={errId}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Ticket 203 · "Entregas ligadas": caixas só com Entregas fora da Lixeira, busca por nome e contagem ao vivo.
+ * A Entrega na Lixeira nem aparece aqui; a ligação com ela fica no core (R3) e volta ao restaurar.
+ */
+function DeliveryPicker({
+  id,
+  label,
+  value,
+  error,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string | null;
+  error?: string;
+  onChange: (value: string | null) => void;
+}) {
+  const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const labelId = `${id}-label`;
+  const errId = `${id}-err`;
+  const chosen = new Set(idsOf(value));
+
+  useEffect(() => {
+    let live = true;
+    api
+      .deliveries()
+      .then((list) => live && setDeliveries(list))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const toggle = (deliveryId: number, on: boolean) => {
+    const next = new Set(chosen);
+    if (on) next.add(deliveryId);
+    else next.delete(deliveryId);
+    onChange(next.size ? [...next].join(",") : null);
+  };
+  const needle = query.trim().toLocaleLowerCase("pt-BR");
+  const visible = (deliveries ?? []).filter((d) => !needle || d.title.toLocaleLowerCase("pt-BR").includes(needle));
+
+  let body: React.ReactNode;
+  if (failed) {
+    body = (
+      <p className="meta" id={id} tabIndex={-1}>
+        Não foi possível carregar as Entregas. Feche e abra de novo para tentar.
+      </p>
+    );
+  } else if (deliveries === null) {
+    body = (
+      <p className="meta" id={id} tabIndex={-1}>
+        Carregando Entregas…
+      </p>
+    );
+  } else if (deliveries.length === 0) {
+    body = (
+      <p className="empty" id={id} tabIndex={-1}>
+        Você ainda não tem Entregas. Registre uma Entrega para ligar aqui.
+      </p>
+    );
+  } else {
+    body = (
+      <>
+        <input
+          id={id}
+          className="pick-search"
+          type="search"
+          aria-label="Buscar Entrega"
+          placeholder="Buscar Entrega"
+          autoComplete="off"
+          value={query}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errId : undefined}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <fieldset className="pick" aria-labelledby={labelId}>
+          {visible.map((d) => (
+            <label key={d.id}>
+              <input type="checkbox" checked={chosen.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
+              <span>{d.title}</span>
+              <small>{dayMonth(d.date)}</small>
+            </label>
+          ))}
+        </fieldset>
+        {visible.length === 0 ? <p className="meta">Nenhuma Entrega com esse nome.</p> : null}
+      </>
+    );
+  }
+
+  return (
+    <div className="field">
+      <p className="q" id={labelId}>
+        {label}{" "}
+        <span className="fill">
+          · {chosen.size} {chosen.size === 1 ? "ligada" : "ligadas"}
+        </span>
+      </p>
+      {body}
       {error ? (
         <p className="field-err" id={errId}>
           {error}

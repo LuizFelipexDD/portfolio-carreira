@@ -1,20 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
-import { COURSE_UI } from "./courseUi.tsx";
 import { Deliveries } from "./Deliveries.tsx";
-import { FEEDBACK_UI } from "./feedbackUi.tsx";
 import { greetingDate } from "./format.ts";
 import { KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
 import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
-import type { RecordKindUi } from "./records.ts";
+import { RECORD_KINDS } from "./recordKinds.ts";
 import { Trash } from "./Trash.tsx";
 import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
-
-/** Tipos simples de registro (R3): cada tipo novo entra com uma linha aqui e o seu arquivo de interface. */
-const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI, COURSE_UI];
 
 const VIEWS: Record<string, string> = {
   "#entregas": "entregas",
@@ -27,6 +22,14 @@ const REGISTER_KINDS = [
   { kind: "delivery", label: "Entrega" },
   ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
 ];
+/** Frase da confirmação de apagar a Entrega ligada a Resultados (SYSTEM.md seção 9); nada sem ligação. */
+const linkedNote = (n: number) =>
+  n === 0
+    ? undefined
+    : n === 1
+      ? "Ela está ligada a 1 Resultado; ele continua, sem mostrar esta Entrega."
+      : `Ela está ligada a ${n} Resultados; eles continuam, sem mostrar esta Entrega.`;
+
 const RESTORED: Record<string, string> = {
   delivery: "Entrega restaurada.",
   pdi_action: "Ação restaurada.",
@@ -49,6 +52,9 @@ export function App() {
   // Ticket 101: editar, apagar e Lixeira.
   const [editing, setEditing] = useState<Delivery | null>(null);
   const [toDelete, setToDelete] = useState<Delivery | null>(null);
+  /** Ticket 203, critério 7: quantos Resultados ativos estão ligados à Entrega da confirmação (N vem do core). */
+  const [linkedOutcomes, setLinkedOutcomes] = useState(0);
+  const deleteTarget = useRef<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [trashItems, setTrashItems] = useState<TrashItem[] | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
@@ -197,11 +203,52 @@ export function App() {
 
   const cancelDelete = useCallback(() => setToDelete(null), []);
 
+  // D-01: enquanto a contagem de Resultados não chega, a confirmação ainda não abre (para já abrir com a frase),
+  // mas o teclado já fica com ela: Tab e Shift+Tab ficam guardados e são aplicados ao abrir, Enter e espaço
+  // não agem na página, e Esc cancela. Nada confirma antes da contagem.
+  const pendingTabs = useRef(0);
+  const stopWaiting = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (toDelete === null) return;
+    // Só agora a confirmação tem o foco: até aqui o teclado continua guardado.
+    stopWaiting.current?.();
+    if (pendingTabs.current === 0) return;
+    const buttons = [...document.querySelectorAll<HTMLElement>(".cf.open .fa button")];
+    const at = pendingTabs.current % buttons.length;
+    pendingTabs.current = 0;
+    buttons[(at + buttons.length) % buttons.length]?.focus();
+  }, [toDelete]);
+  useEffect(() => () => stopWaiting.current?.(), []);
+
   function askDelete(delivery: Delivery) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setToDelete(delivery);
+    deleteTarget.current = delivery.id;
+    pendingTabs.current = 0;
+    stopWaiting.current?.();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Tab") pendingTabs.current += event.shiftKey ? -1 : 1;
+      else if (event.key === "Escape") {
+        deleteTarget.current = null;
+        stopWaiting.current?.();
+      } else if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    addEventListener("keydown", onKey, true);
+    stopWaiting.current = () => {
+      removeEventListener("keydown", onKey, true);
+      stopWaiting.current = null;
+    };
+    // A confirmação abre já com a frase: o leitor de tela a lê junto. Sem a contagem (falha na API), abre sem ela.
+    api
+      .outcomeCount(delivery.id)
+      .catch(() => 0)
+      .then((count) => {
+        if (deleteTarget.current !== delivery.id) return;
+        setLinkedOutcomes(count);
+        setToDelete(delivery);
+      });
   }
-
   async function confirmDelete() {
     const target = toDelete;
     if (!target || deleting) return;
@@ -355,6 +402,7 @@ export function App() {
       {kinds.modals}
       <ConfirmDelete
         target={toDelete ? { what: "a Entrega", title: toDelete.title } : null}
+        note={linkedNote(linkedOutcomes)}
         busy={deleting}
         onCancel={cancelDelete}
         onConfirm={confirmDelete}

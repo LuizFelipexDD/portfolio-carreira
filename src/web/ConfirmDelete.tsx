@@ -3,6 +3,8 @@ import { useEffect, useId, useRef } from "react";
 type Props = {
   /** O que vai ser apagado ("a Entrega") e o título. null: a confirmação fica fechada. */
   target: { what: string; title: string } | null;
+  /** Frase a mais depois do aviso da Lixeira (ex.: Entrega ligada a Resultados, ticket 203). */
+  note?: string;
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -12,7 +14,7 @@ type Props = {
  * Confirmação de apagar (docs/design/SYSTEM.md): foco em Cancelar; Esc, Cancelar ou clique fora fecham sem mudar nada.
  * Serve à Entrega e à Ação do PDI; os ids vêm de useId porque as duas confirmações ficam na página ao mesmo tempo.
  */
-export function ConfirmDelete({ target, busy, onCancel, onConfirm }: Props) {
+export function ConfirmDelete({ target, note, busy, onCancel, onConfirm }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const open = target !== null;
   const id = useId();
@@ -32,7 +34,10 @@ export function ConfirmDelete({ target, busy, onCancel, onConfirm }: Props) {
       <div className="cf-scrim" onClick={onCancel} aria-hidden="true" />
       <div className="box" role="alertdialog" aria-modal="true" aria-labelledby={`${id}t`} aria-describedby={`${id}d`}>
         <h2 id={`${id}t`}>Apagar {target?.what}?</h2>
-        <p id={`${id}d`}>“{target?.title}” vai para a Lixeira por 30 dias. Lá você pode restaurar.</p>
+        <p id={`${id}d`}>
+          “{target?.title}” vai para a Lixeira por 30 dias. Lá você pode restaurar.
+          {note ? ` ${note}` : null}
+        </p>
         <div className="fa">
           <button ref={cancelRef} type="button" className="ghost" onClick={onCancel}>
             Cancelar

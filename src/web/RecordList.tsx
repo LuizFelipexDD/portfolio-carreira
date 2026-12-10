@@ -54,7 +54,7 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
       ) : (
         groups.map((group) => (
           <div key={group.month} className="month">
-            <h2 className="month-h">{group.month}</h2>
+            <h2 className={ui.groupOf ? "month-h own" : "month-h"}>{group.month}</h2>
             <ul className="entries" aria-label={group.month}>
               {group.items.map((item) => {
                 const title = ui.titleOf(item);

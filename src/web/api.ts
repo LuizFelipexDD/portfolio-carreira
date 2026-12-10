@@ -55,6 +55,9 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: "{}",
     }),
+  /** Ticket 203: Resultados ativos ligados à Entrega (confirmação de apagar). */
+  outcomeCount: (deliveryId: number) =>
+    request<{ count: number }>(`/api/outcomes/count?deliveryId=${deliveryId}`).then((r) => r.count),
   trash: () => request<TrashItem[]>("/api/trash"),
   restore: (item: Pick<TrashItem, "kind" | "id">) =>
     request<null>(`/api/trash/${encodeURIComponent(item.kind)}/${item.id}/restore`, {

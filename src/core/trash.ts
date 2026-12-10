@@ -17,6 +17,7 @@ const TRASHABLE = [
   { kind: "pdi_action", table: "pdi_action", title: "title", term: "term" },
   { kind: "feedback", table: "feedback", title: "said", term: "NULL" },
   { kind: "course", table: "course", title: "name", term: "NULL" },
+  { kind: "outcome", table: "outcome", title: "description", term: "NULL" },
 ] as const;
 
 export type TrashKind = (typeof TRASHABLE)[number]["kind"];
