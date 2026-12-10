@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import { type BackupResult, backupDatabase } from "./backup.ts";
+import { createCourses } from "./course.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
 import { createFeedbacks } from "./feedback.ts";
@@ -8,6 +9,7 @@ import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
+export { COURSE_MESSAGES, COURSE_STATUSES, type Course, type CourseStatus } from "./course.ts";
 export { isValidationError, MigrationBackupError, SchemaBehindError, ValidationError } from "./errors.ts";
 export {
   FEEDBACK_CONTEXTS,
@@ -46,9 +48,10 @@ export type Delivery = {
 /**
  * pdi não segue o ano: é o PDI ativo de agora (ticket 103). Fica fora de counters de propósito.
  * feedbacks conta tudo fora da Lixeira, sem filtro de ano (ticket 201, R5); só deliveries segue o ano.
+ * coursesCompleted: Cursos Concluídos fora da Lixeira, também sem filtro de ano (ticket 202, R6).
  */
 export type Dashboard = {
-  counters: { deliveries: number; feedbacks: number };
+  counters: { deliveries: number; feedbacks: number; coursesCompleted: number };
   pdi: PdiSummary;
 };
 
@@ -191,10 +194,13 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   const pdi = createPdi(db, { today: () => localToday(timeZone) });
   /** Feedbacks (ticket 201), na base comum de records.ts. */
   const feedbacks = createFeedbacks(db);
+  /** Cursos (ticket 202), na mesma base. */
+  const courses = createCourses(db);
 
   return {
     deliveries,
     feedbacks,
+    courses,
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),
@@ -204,7 +210,11 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
     dashboard(year: number): Dashboard {
       const { from, to } = yearRange(parse(Year, year, "year"));
       return {
-        counters: { deliveries: countByYear.get(from, to)?.n ?? 0, feedbacks: feedbacks.count() },
+        counters: {
+          deliveries: countByYear.get(from, to)?.n ?? 0,
+          feedbacks: feedbacks.count(),
+          coursesCompleted: courses.countCompleted(),
+        },
         pdi: pdi.summary(),
       };
     },

@@ -32,3 +32,15 @@ export const shortNumericDate = (isoInstant: string) => numericDate.format(new D
 /** Dias inteiros que faltam até o item sair de vez (arredonda para cima; 0 ou menos: já pode sair). */
 export const daysLeftInTrash = (deletedAt: string, now = Date.now()) =>
   Math.ceil((Date.parse(deletedAt) + TRASH_DAYS * DAY_MS - now) / DAY_MS);
+
+// Ticket 202 (R7): datas de AAAA-MM-DD das listas e do PDI, todas daqui (sem passar por Date: o dia não muda com o fuso).
+/** "20/11/2026" a partir de AAAA-MM-DD (prazo das Ações). */
+export const isoNumericDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+/** "20/11" a partir de AAAA-MM-DD (dia nas listas de Feedback, Curso e Resultado). */
+export const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "novembro de 2026" a partir de AAAA-MM-DD (sem mudar o mês por causa do fuso). */
+export const monthOf = (iso: string) => monthName.format(new Date(`${iso.slice(0, 7)}-01T00:00:00Z`));

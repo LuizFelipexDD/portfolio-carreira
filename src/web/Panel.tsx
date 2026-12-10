@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, type Dashboard, type PdiAction, type PdiSummary, type PdiTerm, pdiApi } from "./api.ts";
+import { isoNumericDate } from "./format.ts";
 
 type Props = {
   dashboard: Dashboard | null;
   year: number;
   error: string | null;
   onToast: (text: string) => void;
-  /** Busca o Painel de novo (o App guarda os dados). */
-  onChanged: () => Promise<unknown>;
+  /** Busca o Painel de novo (o App guarda os dados). deliveries: false se o Painel não veio. */
+  onChanged: () => Promise<{ deliveries: boolean }>;
 };
 
 /** Nome do prazo: botão do seletor, legenda e meta do checklist (docs/design/SYSTEM.md). */
@@ -17,9 +18,7 @@ const TERMS: Record<PdiTerm, { short: string; name: string }> = {
   long: { short: "Longo", name: "Longo prazo" },
 };
 const TERM_ORDER: PdiTerm[] = ["short", "medium", "long"];
-
-/** dd/mm/aaaa a partir de AAAA-MM-DD, sem passar por Date (o dia nunca muda por causa do fuso). */
-const brDate = (iso: string) => iso.split("-").reverse().join("/");
+const RELOAD_FAILED = "Não foi possível atualizar a lista. O que está na tela continua valendo.";
 
 /** Contador do Painel: role="group" com o rótulo como nome acessível. */
 function Counter({ id, label, value }: { id: string; label: string; value: number | null | undefined }) {
@@ -112,10 +111,17 @@ function PdiCounter({ pdi }: { pdi: PdiSummary | null | undefined }) {
 /** Checklist "O que fazer": as Ações não feitas que o core manda, na ordem dele. Marcar conta como Feita. */
 function Todo({
   pdi,
+  stale,
   onToast,
   onChanged,
-}: { pdi: PdiSummary | null | undefined } & Pick<Props, "onToast" | "onChanged">) {
+}: { pdi: PdiSummary | null | undefined; stale: boolean } & Pick<Props, "onToast" | "onChanged">) {
   const [saving, setSaving] = useState<number | null>(null);
+  // Ticket 202 (R8): Ações já gravadas como Feitas enquanto o recarregar falha. Saem da lista na tela até vir a nova.
+  const [doneIds, setDoneIds] = useState<number[]>([]);
+  const [retrying, setRetrying] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a lista nova do core zera o que a tela escondeu.
+  useEffect(() => setDoneIds([]), [pdi]);
+  const todo = pdi ? pdi.todo.filter((a) => !doneIds.includes(a.id)) : [];
   const root = useRef<HTMLElement>(null);
   /** Posição da caixa marcada: depois da lista nova, o foco vai para a caixa que ficou no lugar dela. */
   const focusAt = useRef<number | null>(null);
@@ -140,9 +146,21 @@ function Todo({
       return;
     }
     focusAt.current = index;
+    setDoneIds((ids) => [...ids, action.id]);
     onToast(`Ação “${action.title}” marcada como Feita.`);
     await onChanged();
     setSaving(null);
+  }
+
+  async function retry() {
+    if (retrying) return;
+    setRetrying(true);
+    const { deliveries } = await onChanged();
+    setRetrying(false);
+    if (deliveries) {
+      onToast("Lista atualizada.");
+      document.getElementById("h-chk")?.focus();
+    }
   }
 
   return (
@@ -150,16 +168,24 @@ function Todo({
       <h2 id="h-chk" tabIndex={-1}>
         O que fazer
       </h2>
+      {stale && (
+        <div className="banner" role="alert">
+          <span>{RELOAD_FAILED}</span>
+          <button type="button" className="lnk" disabled={retrying} onClick={retry}>
+            Tentar de novo
+          </button>
+        </div>
+      )}
       {pdi === undefined ? (
         <p className="meta">Carregando…</p>
       ) : pdi === null ? null : pdi.actionCount === 0 ? (
         <p className="none">Seu PDI ainda não tem Ações. Abra o PDI e escreva a primeira.</p>
-      ) : pdi.todo.length === 0 ? (
+      ) : todo.length === 0 ? (
         <p className="none">Nenhuma Ação pendente. Tudo em dia.</p>
       ) : (
         <>
           <ul className="chks" aria-label="Ações do PDI a fazer">
-            {pdi.todo.map((action, index) => (
+            {todo.map((action, index) => (
               <li key={action.id}>
                 <label className={action.overdue ? "chk late" : "chk"}>
                   <input
@@ -174,7 +200,7 @@ function Todo({
                     <span className="chk-title">{action.title}</span>
                     <span className="meta" id={`chk-meta-${action.id}`}>
                       {action.overdue && <span className="tipo t-late">Atrasada</span>} {TERMS[action.term].name} ·{" "}
-                      {action.dueDate ? `até ${brDate(action.dueDate)}` : "sem prazo"}
+                      {action.dueDate ? `até ${isoNumericDate(action.dueDate)}` : "sem prazo"}
                     </span>
                   </span>
                 </label>
@@ -196,10 +222,14 @@ function Todo({
 }
 
 export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
-  // Cursos mostram "—" até existirem (ticket 202), sem número inventado. Feedbacks: conta do core, sem ano (201, R5).
-  const deliveries = error ? null : dashboard?.counters.deliveries;
-  const feedbacks = error ? null : dashboard?.counters.feedbacks;
-  const pdi = error ? null : dashboard?.pdi;
+  // Feedbacks e Cursos concluídos: contas do core, sem ano (201 e 202, R5/R6). Entregas seguem o ano.
+  // Ticket 202 (R8): se recarregar falha com dados já na tela, eles ficam e o checklist mostra o aviso.
+  const stale = error !== null && dashboard !== null;
+  const shown = error && !dashboard ? null : dashboard;
+  const deliveries = shown === null ? null : shown?.counters.deliveries;
+  const feedbacks = shown === null ? null : shown?.counters.feedbacks;
+  const courses = shown === null ? null : shown?.counters.coursesCompleted;
+  const pdi = shown === null ? null : shown?.pdi;
   return (
     <section className="view on" aria-labelledby="h-painel">
       <h1 id="h-painel" className="sr">
@@ -209,17 +239,17 @@ export function Panel({ dashboard, year, error, onToast, onChanged }: Props) {
         <Counter id="k-ent" label={`Entregas registradas em ${year}`} value={deliveries} />
         <PdiCounter pdi={pdi} />
         <Counter id="k-fb" label="Feedbacks registrados" value={feedbacks} />
-        <Counter id="k-cur" label={`Cursos concluídos em ${year}`} value={null} />
+        <Counter id="k-cur" label="Cursos concluídos" value={courses} />
       </div>
       <div className="dash">
         <div>
-          {error && <p className="err-box">{error}</p>}
+          {error && !stale && <p className="err-box">{error}</p>}
           <a className="more" href="#entregas">
             Ver todas as Entregas →
           </a>
         </div>
         <aside aria-label="Lateral do Painel">
-          <Todo pdi={pdi} onToast={onToast} onChanged={onChanged} />
+          <Todo pdi={pdi} stale={stale} onToast={onToast} onChanged={onChanged} />
         </aside>
       </div>
     </section>

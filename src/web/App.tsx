@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
+import { COURSE_UI } from "./courseUi.tsx";
 import { Deliveries } from "./Deliveries.tsx";
 import { FEEDBACK_UI } from "./feedbackUi.tsx";
 import { greetingDate } from "./format.ts";
@@ -13,7 +14,7 @@ import { Trash } from "./Trash.tsx";
 import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
 
 /** Tipos simples de registro (R3): cada tipo novo entra com uma linha aqui e o seu arquivo de interface. */
-const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI];
+const RECORD_KINDS: readonly RecordKindUi[] = [FEEDBACK_UI, COURSE_UI];
 
 const VIEWS: Record<string, string> = {
   "#entregas": "entregas",

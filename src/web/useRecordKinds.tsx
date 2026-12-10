@@ -134,7 +134,15 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
     }
   }
 
-  function onSaved(ui: RecordKindUi, seconds: number, edited: boolean) {
+  function onSaved(ui: RecordKindUi, item: RecordItem, seconds: number, edited: boolean) {
+    // Ao editar, o item pode mudar de grupo (Curso Em andamento → Concluído): depois da lista nova, o foco
+    // vai ao "Editar" dele, que pode ser outro botão (ticket 202).
+    if (edited) {
+      pendingFocus.current = {
+        kind: ui.kind,
+        run: () => document.querySelector<HTMLElement>(`[data-redit="${item.id}"]`)?.focus(),
+      };
+    }
     setDrawer(null);
     changed.current(); // o load do App busca também as listas dos tipos (loadAll)
     showToast(edited ? `${ui.singular} atualizad${ending(ui)}.` : `${ui.singular} salv${ending(ui)} em ${seconds}s`);
@@ -173,7 +181,7 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
             editing={drawer.editing}
             switcher={switcher(drawer.kind)}
             onClose={() => setDrawer(null)}
-            onSaved={(_item, seconds, edited) => onSaved(drawerUi, seconds, edited)}
+            onSaved={(item, seconds, edited) => onSaved(drawerUi, item, seconds, edited)}
           />
         ) : null}
         <ConfirmDelete

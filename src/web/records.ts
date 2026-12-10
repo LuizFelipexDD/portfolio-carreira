@@ -15,6 +15,8 @@ type BaseField = {
   extra?: boolean;
   /** Texto de ajuda visível abaixo do campo. */
   help?: string;
+  /** Só aparece (e só vai à API) quando der true, ex.: "Quando concluiu?" só com Concluído (ticket 202). */
+  when?: (values: FieldValues) => boolean;
 };
 
 export type FieldSpec =
@@ -42,8 +44,12 @@ export type RecordKindUi = {
   fields: readonly FieldSpec[];
   /** Texto que identifica o item: nomes acessíveis de Editar/Apagar e a confirmação. */
   titleOf: (item: RecordItem) => string;
-  /** Data do agrupamento por mês (null: sem data). */
+  /** Data do dia na linha e do agrupamento por mês (null: sem data). */
   dateOf: (item: RecordItem) => string | null;
+  /** Grupos próprios no lugar dos meses, na ordem da lista (ex.: "Em andamento", "Concluídos"). */
+  groupOf?: (item: RecordItem) => string;
+  /** Texto do dia quando dateOf dá null (ex.: "—"); sem ele, a linha fica sem dia. */
+  noDate?: string;
   /** Conteúdo da linha da lista (ao lado do dia). */
   renderRow: (item: RecordItem) => ReactNode;
   /** "Nenhum Feedback ainda. Use + Registrar para guardar o primeiro." */
@@ -70,6 +76,10 @@ export function payloadOf(fields: readonly FieldSpec[], values: FieldValues): Re
   const body: Record<string, unknown> = {};
   for (const field of fields) {
     const value = values[field.name] ?? null;
+    if (field.when && !field.when(values)) {
+      body[field.name] = null;
+      continue;
+    }
     if (field.kind === "number") body[field.name] = value === null || value.trim() === "" ? null : Number(value);
     else if (field.kind === "date") body[field.name] = value ?? "";
     else body[field.name] = value;
@@ -77,10 +87,5 @@ export function payloadOf(fields: readonly FieldSpec[], values: FieldValues): Re
   return body;
 }
 
-const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
-
-/** "novembro de 2026" a partir de AAAA-MM-DD (sem mudar o mês por causa do fuso). */
-export const monthOf = (iso: string) => monthName.format(new Date(`${iso.slice(0, 7)}-01T00:00:00Z`));
-
-/** "05/11" a partir de AAAA-MM-DD. */
-export const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+/** Datas das listas: moram em format.ts (ticket 202, R7). */
+export { dayMonth, monthOf } from "./format.ts";
