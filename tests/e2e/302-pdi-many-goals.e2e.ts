@@ -201,7 +201,8 @@ test.describe("302 · Tela PDI com vários Objetivos", () => {
     await expect(termBar(page, "short")).toHaveAttribute("aria-valuenow", "0");
 
     await page.goto("/#lixeira");
-    await expect(page.getByText("Objetivo do PDI · Curto prazo", { exact: true })).toBeVisible();
+    const row = page.getByRole("listitem").filter({ has: page.getByText(text, { exact: true }) });
+    await expect(row.getByText("Objetivo do PDI · Curto prazo", { exact: true })).toBeVisible();
     await expect(page.getByText(a1, { exact: true })).toHaveCount(0); // as levadas junto não ficam soltas
     await page.getByRole("button", { name: `Restaurar ${text}`, exact: true }).click();
 
