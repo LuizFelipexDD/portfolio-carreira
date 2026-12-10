@@ -2,7 +2,7 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Agora:** Marco 4 (`docs/specs/M4.md`): 403 e 404 na main; falta o 405 (atualizar o sistema real: roteiro `docs/roteiro-405.md` e ensaio, depois o "ok" e a execução pelo usuário). Os ajustes 401 e 402 também só chegam ao sistema real no 405.
+- **Agora:** Marco 4 (`docs/specs/M4.md`): 403 e 404 na main; 405: roteiro `docs/roteiro-405.md` e ensaio no Docker temporário prontos (PASS); espera o "ok" do usuário, que executa o roteiro. Os ajustes 401 e 402 também só chegam ao sistema real no 405.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
 - **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
 - **Main:** Marcos 0 a 3 completos mais o 401, sem push. O sistema real roda o Marco 3.
@@ -30,4 +30,4 @@
 | 402 | 0 | feito (main) |
 | 403 | 0 | feito (main) |
 | 404 | 0 | feito (main) |
-| 405 | 0 | em andamento |
+| 405 | 0 | roteiro e ensaio prontos (PASS); espera o ok do usuário para atualizar o sistema real |

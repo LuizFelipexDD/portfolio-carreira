@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | 403 | Painel: resumo mês a mês e Feedbacks recentes | AFK | não | nada | feito (main 9d164c6) |
 | 404 | A IA lê Feedbacks, Cursos, Resultados e o PDI (só leitura) | AFK | não | nada | feito (main 48e072f) |
-| 405 | Atualizar o sistema real (inclui 401, 402, 403, 404) | HITL | sim | 403, 404 | roteiro e ensaio em andamento |
+| 405 | Atualizar o sistema real (inclui 401, 402, 403, 404) | HITL | sim | 403, 404 | roteiro e ensaio prontos; espera o ok do usuário |
 
 ## Ajustes do Marco 3 · PDI mais limpo (spec `docs/specs/M3-ajustes.md`) · FEITO (falta atualizar o sistema real)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
