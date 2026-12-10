@@ -1,3 +1,5 @@
+> **Substituído pelo [roteiro 504](roteiro-504.md)** (ticket 504): não use este; o 504 leva o Marco 4 e o Marco 5 juntos.
+
 # Roteiro de atualização (ticket 405, Marco 4)
 
 Leva uns 10 minutos. Você vai atualizar o sistema para a versão nova: PDI mais limpo (Ações recolhidas, menu de 3 pontinhos, formulário de Ação só com "Ação" e "Prazo"), Painel com "Seu ano, mês a mês" e "Feedbacks recentes", e a IA lendo Feedbacks, Cursos, Resultados e o PDI. Depois, vai conferir que tudo o que você já tinha continua lá.
