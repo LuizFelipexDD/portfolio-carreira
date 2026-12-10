@@ -6,8 +6,8 @@
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 201 | Feedbacks completos, contador e script de ensaio Docker (cria a base comum) | AFK | sim | nada | feito (main) |
-| 202 | Cursos completos, contador "Cursos concluídos" e 2 acertos do M1 | AFK | sim | 201 (integrado) | em construção (.tmp/wt/202, porta 3302) |
-| 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrado) | testes prontos; depois do 202 |
+| 202 | Cursos completos, contador "Cursos concluídos" e 2 acertos do M1 | AFK | sim | 201 (integrado) | feito (main) |
+| 203 | Resultados ligados a Entregas | AFK | sim | 201 (integrado) | construído, em validação (.tmp/wt/203, porta 3303) |
 | 204 | Atualizar o sistema no computador do usuário | HITL | sim | 201, 202, 203 | aguarda |
 
 ## Marco 1 · PDI com atividades e Entregas editáveis (spec `docs/specs/M1.md`) · FECHADO

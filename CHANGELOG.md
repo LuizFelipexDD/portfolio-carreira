@@ -2,6 +2,13 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-10 · Ticket 202 · Cursos
+- Novo item Cursos no menu: registre nome, situação (Em andamento ou Concluído), carga horária, data de conclusão e observações. Em andamento aparece primeiro; Concluídos vêm depois, do mais recente para o mais antigo.
+- O Painel mostra quantos Cursos concluídos você tem, somando todos os anos.
+- Se o checklist do Painel não recarregar, aparece um aviso com "Tentar de novo" e a sua lista continua na tela.
+- As datas agora aparecem do mesmo jeito em todas as telas.
+- Ainda não está no seu computador: entra na atualização do ticket 204.
+
 ## 2026-12-10 · Ticket 201 · Feedbacks
 - Novo item Feedbacks no menu: registre data, de quem veio, contexto (1:1, Avaliação ou Informal), o que foi dito e se foi Elogio ou Ponto de melhoria. Dá para editar e apagar; o que for apagado vai para a Lixeira por 30 dias.
 - O Painel mostra o número de Feedbacks no lugar do "—".

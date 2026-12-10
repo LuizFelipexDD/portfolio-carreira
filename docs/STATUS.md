@@ -2,7 +2,7 @@
 
 > Mantido pelo PM, no máximo 30 linhas. Numa conversa nova, leia este arquivo e `docs/TEAM.md`.
 
-- **Marco atual:** Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`, tickets 201–204). Quebra aprovada em 2026-12-09. 201 integrado na main (Reviewer APROVADO, Tester PASS, 1 retrabalho). 202 em construção; 203 com testes prontos. O 204 (Docker real) espera o ok do usuário. Autorização para seguir sozinho: `docs/PROJECT.md`.
+- **Marco atual:** Marco 2 · Feedbacks, Resultados e Cursos (spec `docs/specs/M2.md`, tickets 201–204). Quebra aprovada em 2026-12-09. 201 integrado na main (Reviewer APROVADO, Tester PASS, 1 retrabalho). 202 integrado (Reviewer APROVADO, Tester PASS). 203 em validação. O 204 (Docker real) espera o ok do usuário. Autorização para seguir sozinho: `docs/PROJECT.md`.
 - **Marco 1:** fechado em 2026-12-09 (tickets 101–104 integrados e atualização real no Docker confirmada). Retro em `docs/retro/M1.md`, handoff em `docs/handoff-M1.md`.
 - **Marco 0:** fechado em 2026-12-09. Retro em `docs/retro/M0.md`, handoff em `docs/handoff-M0.md`.
 - **Main:** Marcos 0 e 1 completos (`docs/specs/M1.md`), sem push.
@@ -23,4 +23,6 @@
 | 103 | 0 | feito |
 | 104 | 0 | feito (uso real confirmado) |
 | 201 | 1 | feito (main) |
-| 202–204 | – | em andamento (M2) |
+| 202 | 1 | feito (main) |
+| 203 | – | construído; em validação |
+| 204 | – | espera o ok do usuário |
