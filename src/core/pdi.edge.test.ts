@@ -128,7 +128,9 @@ describe("102 · Bordas da validação do PDI", () => {
 
   it("Objetivo que não é texto recebe mensagem em português", () => {
     // 302: o campo agora se chama text e a mensagem é a do Objetivo vazio/inválido.
-    expect(fieldsOf(() => p.pdi.goals.create({ term: "short", text: 42 }))?.text).toBeDefined();
+    expect(fieldsOf(() => p.pdi.goals.create({ term: "short", text: 42 }))?.text).toBe(
+      "Escreva o Objetivo: ele não pode ficar vazio.",
+    );
   });
 
   it("O bloco traz done e total prontos; o bloco vazio não traz", () => {

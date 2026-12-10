@@ -27,22 +27,13 @@ afterEach(() => {
 
 // 302: o prazo passou a ter vários Objetivos e cada Ação fica debaixo de um. Os helpers abaixo mantêm a visão do 102:
 // goal é o texto do 1º Objetivo do prazo e actions são as Ações de todos os Objetivos, na ordem do core.
-const byDue = (a: { dueDate: string | null; id: number }, b: { dueDate: string | null; id: number }) =>
-  a.dueDate === b.dueDate
-    ? a.id - b.id
-    : a.dueDate === null
-      ? 1
-      : b.dueDate === null
-        ? -1
-        : a.dueDate.localeCompare(b.dueDate);
-
 const block = (term: Term) => {
   const found = p.pdi.get({ today: TODAY }).blocks.find((b) => b.term === term);
   if (!found) throw new Error(`bloco ${term} não veio`);
   return {
     ...found,
     goal: found.goals[0]?.text ?? null,
-    actions: found.goals.flatMap((g) => g.actions).sort(byDue),
+    actions: found.goals.flatMap((g) => g.actions),
   };
 };
 
@@ -129,7 +120,9 @@ describe("102 · Core", () => {
     // 302 (critério 5): o Objetivo vazio ou só com espaços passou a ser recusado; o texto anterior fica.
     it("Objetivo vazio ou só com espaços é recusado e o anterior fica", () => {
       const g = p.pdi.goals.create({ term: "short", text: "Melhorar a comunicação" });
-      expect(validationFields(() => p.pdi.goals.update(g.id, { text: "   " }))?.text).toBeDefined();
+      expect(validationFields(() => p.pdi.goals.update(g.id, { text: "   " }))?.text).toBe(
+        "Escreva o Objetivo: ele não pode ficar vazio.",
+      );
 
       expect(block("short").goal).toBe("Melhorar a comunicação");
     });

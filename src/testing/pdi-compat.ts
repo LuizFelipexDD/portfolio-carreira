@@ -12,18 +12,9 @@ type Inject = (opts: {
 type Action = { id: number; dueDate: string | null };
 type Block = { term: string; goals: { id: number; text: string; actions: Action[] }[] };
 
-const byDue = (a: Action, b: Action) =>
-  a.dueDate === b.dueDate
-    ? a.id - b.id
-    : a.dueDate === null
-      ? 1
-      : b.dueDate === null
-        ? -1
-        : a.dueDate.localeCompare(b.dueDate);
-
 export function flatBlock<T extends Block>(b: T) {
   const { goals, ...rest } = b;
-  return { ...rest, goal: goals[0]?.text ?? null, actions: goals.flatMap((g) => g.actions).sort(byDue) };
+  return { ...rest, goal: goals[0]?.text ?? null, actions: goals.flatMap((g) => g.actions) };
 }
 
 export async function withGoal(
