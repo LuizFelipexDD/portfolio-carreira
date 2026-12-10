@@ -242,7 +242,7 @@ O celular está fora da primeira versão (PROJECT.md), mas a tela não pode queb
 - Respeitar `prefers-reduced-motion`: sem animação na gaveta nem nas barras.
 - Rótulos de texto em todo ícone (×, ‹ ›).
 - **Pular para o conteúdo:** primeiro Tab da página mostra o link "Pular para o conteúdo", que leva o foco ao `<main>` sem trocar a tela.
-- **Gaveta de registro:** fechada, fica `inert` (fora do Tab e do leitor de tela). Aberta, o resto da página fica `inert`, o foco vai para o título e volta para "+ Registrar" ao fechar (Esc, × ou clique fora). A rolagem da gaveta não vaza para a página (`overscroll-behavior: contain`).
+- **Gaveta de registro:** fechada, fica `inert` (fora do Tab e do leitor de tela). Aberta, o resto da página fica `inert`, o foco vai para o título e volta para "Novo registro" ao fechar (Esc, × ou clique fora). A rolagem da gaveta não vaza para a página (`overscroll-behavior: contain`).
 - **Foco em grupos arredondados** (seletor Curto | Médio | Longo, situação da Ação): o anel fica por dentro do botão (`outline-offset: -3px`), porque o grupo corta o que passa da borda.
 - **HTML válido:** nada de `<div>` dentro de `<button>` (o cartão do mês usa `<span>` em bloco).
 - Todo campo tem `name` e `label`; botões com `touch-action: manipulation`; `<meta name="theme-color" content="#f7f3ec">`.

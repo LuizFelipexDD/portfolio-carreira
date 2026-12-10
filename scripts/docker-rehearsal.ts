@@ -1,4 +1,4 @@
-// Ensaio de atualização no Docker (ticket 201, R7; usado também pelo 204).
+// Ensaio de atualização no Docker (ticket 201, R7; usado também pelo 204 e, com o PDI de vários Objetivos, pelo 302).
 // Uso: npm run rehearse:docker -- --from <ref> --to <ref>     (ou --cleanup-only)
 // Só cria e apaga recursos com o prefixo fixo m2-ensaio. Nunca usa o compose, nunca monta pasta do Windows
 // (as cópias ficam dentro do volume) e só lê a pasta de cópias do projeto para a foto de antes e de depois.
@@ -211,6 +211,33 @@ function schemaVersionOf(dir: string): number {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+// Ticket 302 (regra 11): o PDI passou de 1 objetivo por prazo para vários Objetivos, com a Ação debaixo de um.
+type PdiActionRow = { id: number; title: string; dueDate: string | null; status: string; term?: string };
+type OldPdi = { blocks: { term: string; goal: string | null; actions: PdiActionRow[] }[] };
+type NewPdi = { blocks: { term: string; goals: { id: number; text: string; actions: PdiActionRow[] }[] }[] };
+const NO_GOAL = "Sem objetivo definido";
+const isOldPdi = (pdi: unknown): pdi is OldPdi =>
+  !!pdi && Array.isArray((pdi as OldPdi).blocks) && (pdi as OldPdi).blocks.every((b) => "goal" in b && "actions" in b);
+/** O que da Ação não pode mudar na troca de versão: id, título, prazo, situação e prazo do bloco. */
+const actionKey = (a: PdiActionRow, term: string) => ({ id: a.id, title: a.title, dueDate: a.dueDate, status: a.status, term });
+const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
+const oldActions = (pdi: OldPdi) => pdi.blocks.flatMap((b) => b.actions.map((a) => actionKey(a, b.term))).sort(byId);
+const newActions = (pdi: NewPdi) =>
+  pdi.blocks.flatMap((b) => b.goals.flatMap((g) => g.actions.map((a) => actionKey(a, b.term)))).sort(byId);
+
+/** Depois da 0006: cada objetivo antigo virou o 1º Objetivo do prazo; prazo só com Ações ganhou "Sem objetivo definido". */
+function checkPdiMigrated(old: OldPdi, now: NewPdi): string[] {
+  const problems: string[] = [];
+  for (const before of old.blocks) {
+    const after = now.blocks.find((b) => b.term === before.term);
+    const first = after?.goals[0]?.text ?? null;
+    const want = before.goal?.trim() ? before.goal.trim() : before.actions.length ? NO_GOAL : null;
+    if (first !== want) problems.push(`prazo ${before.term}: 1º Objetivo "${first}", esperava "${want}"`);
+  }
+  if (!same(oldActions(old), newActions(now))) problems.push("as Ações mudaram (id, título, prazo, situação ou prazo)");
+  return problems;
+}
+
 function parseArgs(argv: string[]) {
   const get = (flag: string) => {
     const i = argv.indexOf(flag);
@@ -269,6 +296,16 @@ async function main(): Promise<number> {
       title: "Ensaio: Ação do PDI",
       dueDate: "2026-12-31",
     });
+    // 302: na versão antiga (1 objetivo por prazo), um objetivo no curto e uma Ação no médio, que fica sem objetivo.
+    const oldPdiShape = isOldPdi(await expectStatus("GET", "/api/pdi", 200));
+    if (oldPdiShape) {
+      await expectStatus("PUT", "/api/pdi/goals/short", 200, { goal: "Ensaio: Objetivo antigo" });
+      await expectStatus("POST", "/api/pdi/actions", 201, {
+        term: "medium",
+        title: "Ensaio: Ação sem objetivo",
+        dueDate: "2027-03-31",
+      });
+    }
     const year = "2026";
     const read = async () => ({
       deliveries: await expectStatus("GET", "/api/deliveries", 200),
@@ -277,7 +314,9 @@ async function main(): Promise<number> {
       deliveriesCounter: (await expectStatus("GET", `/api/dashboard?year=${year}`, 200)).counters.deliveries,
     });
     const old = await read();
-    pass(`versão ${from} no ar com 2 Entregas, 1 na Lixeira e 1 Ação do PDI`);
+    pass(
+      `versão ${from} no ar com 2 Entregas, 1 na Lixeira e ${oldPdiShape ? "1 objetivo e 2 Ações" : "1 Ação"} do PDI`,
+    );
 
     // d) versão nova no mesmo volume
     build(IMAGE_TO, WT_TO);
@@ -295,11 +334,32 @@ async function main(): Promise<number> {
       throw new Error(`manifest.json com schemaVersion ${manifest.schemaVersion}; esperava ${expected}.`);
     pass(`manifest.json da cópia com schemaVersion ${expected}`);
     const now = await read();
+    // 302: se a versão nova já tem vários Objetivos e a antiga não, o PDI é conferido pela regra da 0006.
+    const pdiMigrated = isOldPdi(old.pdi) && !isOldPdi(now.pdi);
     for (const key of Object.keys(old) as (keyof typeof old)[]) {
+      if (key === "pdi" && pdiMigrated) continue;
       if (!same(old[key], now[key])) throw new Error(`Depois de atualizar, ${key} mudou.`);
     }
-    pass("Entregas, PDI, Lixeira e contador de Entregas iguais aos de antes");
+    if (pdiMigrated) {
+      const problems = checkPdiMigrated(old.pdi as OldPdi, now.pdi as NewPdi);
+      if (problems.length) throw new Error(`PDI depois da 0006: ${problems.join("; ")}.`);
+      pass(
+        "PDI: o objetivo antigo virou o 1º Objetivo do prazo, o prazo só com Ações ganhou \"Sem objetivo definido\" e as Ações ficaram iguais",
+      );
+    }
+    pass(`Entregas, ${pdiMigrated ? "" : "PDI, "}Lixeira e contador de Entregas iguais aos de antes`);
     const madeHere = new Set<number>();
+    const pdiMadeHere = new Set<number>();
+    if (pdiMigrated) {
+      const goal = await expectStatus("POST", "/api/pdi/goals", 201, { term: "long", text: "Ensaio: Objetivo novo" });
+      const action = await expectStatus("POST", "/api/pdi/actions", 201, {
+        goalId: goal.id,
+        title: "Ensaio: Ação no Objetivo novo",
+        dueDate: "2028-06-30",
+      });
+      pdiMadeHere.add(action.id);
+      pass("versão nova: 1 Objetivo e 1 Ação nele criados pela API");
+    }
     for (const kind of NEW_KINDS) {
       await expectStatus("GET", `/api/${kind.plural}`, 200);
       let sample: Record<string, unknown> = kind.sample;
@@ -331,6 +391,14 @@ async function main(): Promise<number> {
     if (!same(back.filter((d) => !madeHere.has(d.id)), old.deliveries) || back.length !== old.deliveries.length + madeHere.size)
       throw new Error("No caminho de volta, as Entregas mudaram.");
     pass("caminho de volta: a versão antiga abre o banco migrado e as Entregas estão iguais");
+    if (pdiMigrated) {
+      // 302: a imagem antiga lê o PDI migrado (200) e as Ações de antes estão iguais; a criada no passo d fica de fora.
+      const pdiBack = await expectStatus("GET", "/api/pdi", 200);
+      if (!isOldPdi(pdiBack)) throw new Error("No caminho de volta, o PDI não veio no formato da versão antiga.");
+      const backActions = oldActions(pdiBack).filter((a) => !pdiMadeHere.has(a.id));
+      if (!same(backActions, oldActions(old.pdi as OldPdi))) throw new Error("No caminho de volta, as Ações do PDI mudaram.");
+      pass("caminho de volta: GET /api/pdi da versão antiga dá 200 com as mesmas Ações");
+    }
   } catch (err) {
     error = err;
   } finally {

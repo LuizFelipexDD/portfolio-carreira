@@ -29,8 +29,45 @@ function migrationFile(version: number): string {
   return `${MIGRATIONS_DIR}${name}`;
 }
 
-/** Cria dataDir/portfolio.db na versão pedida (2, 3 ou 4) com dados de todos os tipos dessa versão. */
-export function createDatabaseAtVersion(dataDir: string, version: 2 | 3 | 4): string {
+/**
+ * PDI da versão 5 (ticket 302, "Como o Tester prova"). Curto: texto e Ações (a "Estudar observabilidade" da
+ * versão 2, 1 Feita, 1 atrasada, 1 na Lixeira). Médio: sem texto e com 1 Ação. Longo: texto e sem Ações.
+ * Variante "spaces": Médio só com espaços (e 1 Ação) e Longo só com espaços (sem Ações).
+ */
+export const V5_PDI = {
+  shortGoal: "Liderar um projeto",
+  longGoal: "Chegar a Staff",
+  updatedAt: "2026-11-01T12:00:00.000Z",
+  actions: [
+    ["short", "Fazer o curso de oratória", "2026-10-01", "done", null],
+    ["short", "Apresentar a retro do time", "2026-01-15", "todo", null],
+    ["short", "Ler sobre SRE", "2026-12-20", "todo", "2026-11-30T12:00:00.000Z"],
+    ["medium", "Montar um sistema do zero", "2027-06-30", "doing", null],
+  ],
+} as const;
+
+function fillPdiV5(db: Database.Database, variant: "plain" | "spaces") {
+  const medium = variant === "spaces" ? "   " : null;
+  const long = variant === "spaces" ? "  " : V5_PDI.longGoal;
+  db.prepare("UPDATE pdi SET short_goal = ?, medium_goal = ?, long_goal = ?, updated_at = ? WHERE id = 1").run(
+    V5_PDI.shortGoal,
+    medium,
+    long,
+    V5_PDI.updatedAt,
+  );
+  const insert = db.prepare(
+    `INSERT INTO pdi_action (pdi_id, term, title, due_date, status, created_at, updated_at, deleted_at)
+     VALUES (1, ?, ?, ?, ?, '2026-10-02T12:00:00.000Z', '2026-10-02T12:00:00.000Z', ?)`,
+  );
+  for (const row of V5_PDI.actions) insert.run(...row);
+}
+
+/** Cria dataDir/portfolio.db na versão pedida (2 a 5) com dados de todos os tipos dessa versão. */
+export function createDatabaseAtVersion(
+  dataDir: string,
+  version: 2 | 3 | 4 | 5,
+  options: { pdi?: "plain" | "spaces" } = {},
+): string {
   const file = createV2Database(dataDir);
   if (version === 2) return file;
   const db = new Database(file);
@@ -52,6 +89,7 @@ export function createDatabaseAtVersion(dataDir: string, version: 2 | 3 | 4): st
       );
       for (const row of OLD_ROWS.course) insert.run(...row);
     }
+    if (version >= 5) fillPdiV5(db, options.pdi ?? "plain");
     db.pragma("wal_checkpoint(TRUNCATE)");
   } finally {
     db.close();

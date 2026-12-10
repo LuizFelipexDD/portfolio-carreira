@@ -6,6 +6,7 @@
 // "Curso apagado.", Lixeira com etiqueta "Curso", "Curso restaurado.", Painel "Cursos concluídos" (sem ano).
 // Acertos do M1: checklist do Painel que falha ao recarregar mantém lista e foco, com o aviso da seção 9.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -270,17 +271,14 @@ test.describe("202 · Tela · Cursos", () => {
 // Acerto do M1 (critério 8 e R8): o checklist do Painel falha ao recarregar depois de marcar uma Ação.
 
 async function resetPdi(request: APIRequestContext, baseURL: string) {
-  const { blocks } = (await (await request.get("/api/pdi")).json()) as { blocks: { actions: { id: number }[] }[] };
-  for (const a of blocks.flatMap((b) => b.actions)) {
+  for (const a of await allActions(request)) {
+    // 302: Ações de todos os Objetivos
     const del = await request.delete(`/api/pdi/actions/${a.id}`, { data: {}, headers: { origin: baseURL } });
     expect(del.ok()).toBe(true);
   }
 }
 async function createAction(request: APIRequestContext, baseURL: string, title: string, dueDate: string) {
-  const res = await request.post("/api/pdi/actions", {
-    data: { term: "short", title, dueDate },
-    headers: { origin: baseURL },
-  });
+  const res = await postAction(request, baseURL, { term: "short", title, dueDate }) /* 302: via Objetivo */;
   expect(res.status()).toBe(201);
 }
 const todoList = (page: Page) => page.getByRole("list", { name: "Ações do PDI a fazer", exact: true });
@@ -332,10 +330,7 @@ test.describe("202 · Painel · Checklist que falha ao recarregar (acerto do M1)
     expect(focus, "o foco fica no checklist (ou no aviso), nunca no <body>").toBe("ok");
 
     // A gravação foi feita no servidor.
-    const pdi = (await (await request.get("/api/pdi")).json()) as {
-      blocks: { actions: { title: string; status: string }[] }[];
-    };
-    expect(pdi.blocks.flatMap((b) => b.actions).find((a) => a.title === first)?.status).toBe("done");
+    expect((await allActions(request)).find((a) => a.title === first)?.status).toBe("done"); // 302: via Objetivos
 
     // "Tentar de novo" com a rede de volta: "Lista atualizada." e a Ação marcada sai.
     await page.unroute("**/api/dashboard*");

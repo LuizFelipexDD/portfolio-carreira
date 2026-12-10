@@ -3,6 +3,7 @@
 // "+ Nova Ação do PDI" do mesmo bloco; na Lixeira, etiqueta "Ação do PDI · <bloco>" e "Apagada em dd/mm/aaaa · sai
 // de vez em N dias"; restaurar diz "Ação restaurada.", a Ação volta ao seu bloco e o foco nunca fica no <body>.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -12,10 +13,7 @@ const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toStri
 const MEDIUM = "Médio prazo · 6 a 18 meses";
 
 async function apiCreate(request: APIRequestContext, baseURL: string, term: string, title: string) {
-  const res = await request.post("/api/pdi/actions", {
-    data: { term, title, dueDate: dayIn(200) },
-    headers: { origin: baseURL },
-  });
+  const res = await postAction(request, baseURL, { term, title, dueDate: dayIn(200) }); // 302: via Objetivo
   expect(res.status()).toBe(201);
   return (await res.json()) as { id: number };
 }

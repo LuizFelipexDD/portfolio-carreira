@@ -1,6 +1,7 @@
 // Integração 101 + 102 (Fullstack): a Ação do PDI passa pela Lixeira, e o foco depois de restaurar
 // não fica pendente quando a Lixeira falha ao recarregar (observação baixa do Tester no 101).
 import { expect, test } from "@playwright/test";
+import { postAction } from "./pdi-compat.ts";
 
 const origin = (baseURL: string | undefined) => ({ origin: baseURL ?? "" });
 
@@ -10,10 +11,7 @@ test("apagar a Ação leva para a Lixeira com o bloco na etiqueta, e restaurar a
   baseURL,
 }) => {
   const title = `Ação na Lixeira ${Date.now()}`;
-  await request.post("/api/pdi/actions", {
-    data: { term: "short", title, dueDate: "2030-02-01" },
-    headers: origin(baseURL),
-  });
+  await postAction(request, baseURL ?? "", { term: "short", title, dueDate: "2030-02-01" }); // 302: via Objetivo
 
   await page.goto("/#pdi");
   await page.getByRole("button", { name: `Apagar Ação ${title}` }).click();

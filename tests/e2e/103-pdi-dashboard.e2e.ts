@@ -1,6 +1,7 @@
 // Ticket 103 · PDI no Painel: contador com seletor e checklist "O que fazer" (Playwright + Edge).
 // Cada teste zera o PDI pela API antes, então não depende da ordem dos outros arquivos.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -10,10 +11,8 @@ const unique = (label: string) => `${label} ${Date.now()}-${Math.random().toStri
 type Term = "short" | "medium" | "long";
 
 async function resetPdi(request: APIRequestContext, baseURL: string) {
-  const res = await request.get("/api/pdi");
-  expect(res.status()).toBe(200);
-  const { blocks } = (await res.json()) as { blocks: { actions: { id: number }[] }[] };
-  for (const a of blocks.flatMap((b) => b.actions)) {
+  for (const a of await allActions(request)) {
+    // 302: Ações de todos os Objetivos
     const del = await request.delete(`/api/pdi/actions/${a.id}`, { data: {}, headers: { origin: baseURL } });
     expect(del.ok()).toBe(true);
   }
@@ -27,7 +26,7 @@ async function create(
   dueDate: string,
   status?: "doing" | "done",
 ) {
-  const res = await request.post("/api/pdi/actions", { data: { term, title, dueDate }, headers: { origin: baseURL } });
+  const res = await postAction(request, baseURL, { term, title, dueDate }) /* 302: via Objetivo */;
   expect(res.status()).toBe(201);
   const { id } = (await res.json()) as { id: number };
   if (status) {

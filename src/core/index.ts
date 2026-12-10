@@ -11,7 +11,14 @@ import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
 export { COURSE_MESSAGES, COURSE_STATUSES, type Course, type CourseStatus } from "./course.ts";
-export { isValidationError, MigrationBackupError, SchemaBehindError, ValidationError } from "./errors.ts";
+export {
+  ConflictError,
+  isConflictError,
+  isValidationError,
+  MigrationBackupError,
+  SchemaBehindError,
+  ValidationError,
+} from "./errors.ts";
 export {
   FEEDBACK_CONTEXTS,
   FEEDBACK_MESSAGES,
@@ -29,8 +36,11 @@ export {
   type Pdi,
   type PdiAction,
   type PdiBlock,
+  type PdiGoal,
+  type PdiGoalView,
   type PdiSummary,
   type PdiTerm,
+  type PdiTodo,
 } from "./pdi.ts";
 export { MESSAGES } from "./schemas.ts";
 export { TRASH_RETENTION_DAYS, type TrashItem, type TrashKind } from "./trash.ts";

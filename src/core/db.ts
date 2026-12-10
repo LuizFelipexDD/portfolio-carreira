@@ -49,4 +49,35 @@ export function migrate(db: Database.Database): void {
       db.pragma(`user_version = ${version}`);
     }).immediate();
   }
+  repairOrphanActions(db);
+}
+
+export const NO_GOAL_TEXT = "Sem objetivo definido";
+
+/**
+ * Reparo da volta ao M2 (ticket 302): a imagem antiga grava Ações sem goal_id. Cada uma (ativa ou na Lixeira) vai
+ * para o 1º Objetivo ativo do mesmo PDI e prazo (menor id); sem nenhum, nasce "Sem objetivo definido".
+ * Idempotente: só toca em Ações com goal_id NULL e só muda essa coluna. Uma transação; sem órfãs, não escreve nada.
+ */
+function repairOrphanActions(db: Database.Database): void {
+  if (userVersion(db) < 6) return;
+  db.transaction(() => {
+    const groups = db
+      .prepare("SELECT DISTINCT pdi_id, term FROM pdi_action WHERE goal_id IS NULL ORDER BY pdi_id, term")
+      .all() as { pdi_id: number; term: string }[];
+    if (groups.length === 0) return;
+    const firstActive = db.prepare(
+      "SELECT id FROM pdi_goal WHERE pdi_id = ? AND term = ? AND deleted_at IS NULL ORDER BY id LIMIT 1",
+    );
+    const createGoal = db.prepare(
+      "INSERT INTO pdi_goal (pdi_id, term, text, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, NULL)",
+    );
+    const link = db.prepare("UPDATE pdi_action SET goal_id = ? WHERE goal_id IS NULL AND pdi_id = ? AND term = ?");
+    const now = new Date().toISOString();
+    for (const { pdi_id, term } of groups) {
+      const found = firstActive.get(pdi_id, term) as { id: number } | undefined;
+      const goalId = found?.id ?? Number(createGoal.run(pdi_id, term, NO_GOAL_TEXT, now, now).lastInsertRowid);
+      link.run(goalId, pdi_id, term);
+    }
+  }).immediate();
 }

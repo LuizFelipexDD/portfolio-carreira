@@ -1,6 +1,7 @@
 // Ticket 301 · Ajustes rápidos: Painel atualiza sozinho depois do PDI, "Situação" sem o anel do campo de cima
 // e o botão "Novo registro" (protótipo M3, SYSTEM.md). Cada teste zera o PDI pela API quando depende dele.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { allActions, postAction } from "./pdi-compat.ts";
 
 const TZ = "America/Sao_Paulo";
 const dayIn = (offsetDays: number) =>
@@ -11,20 +12,15 @@ const RELOAD_FAILED =
   "Não foi possível atualizar a lista. O que está na tela continua valendo. Os números do topo podem estar desatualizados.";
 
 async function resetPdi(request: APIRequestContext, baseURL: string) {
-  const res = await request.get("/api/pdi");
-  expect(res.status()).toBe(200);
-  const { blocks } = (await res.json()) as { blocks: { actions: { id: number }[] }[] };
-  for (const a of blocks.flatMap((b) => b.actions)) {
+  for (const a of await allActions(request)) {
+    // 302: Ações de todos os Objetivos
     const del = await request.delete(`/api/pdi/actions/${a.id}`, { data: {}, headers: { origin: baseURL } });
     expect(del.ok()).toBe(true);
   }
 }
 
 async function createAction(request: APIRequestContext, baseURL: string, title: string) {
-  const res = await request.post("/api/pdi/actions", {
-    data: { term: "short", title, dueDate: dayIn(20) },
-    headers: { origin: baseURL },
-  });
+  const res = await postAction(request, baseURL, { term: "short", title, dueDate: dayIn(20) }) /* 302: via Objetivo */;
   expect(res.status()).toBe(201);
 }
 
@@ -71,6 +67,13 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
     baseURL,
   }) => {
     await resetPdi(request, baseURL ?? "");
+    // 302: a Ação nasce num Objetivo; o teste cria o seu pela API, com texto único.
+    const goalText = unique("Objetivo 301");
+    const goalRes = await request.post("/api/pdi/goals", {
+      data: { term: "short", text: goalText },
+      headers: { origin: baseURL ?? "" },
+    });
+    expect(goalRes.status()).toBe(201);
     await openWithoutWindowFocus(page);
     const title = unique("Criada na tela");
     const block = page.getByRole("region", { name: SHORT });
@@ -95,13 +98,14 @@ test.describe("301 · Painel atualiza sozinho depois do PDI", () => {
 
     // Salvar o Objetivo passa pelo mesmo ponto único: o Painel busca de novo (prova pela chamada ao dashboard).
     await goTo(page, "PDI");
-    const goalWrite = block.getByRole("button", { name: /objetivo/i }).first();
+    // 302 + sugestão do Reviewer: seletor exato do botão do Objetivo (antes /objetivo/i com .first()).
+    const goalWrite = block.getByRole("button", { name: `Editar Objetivo ${goalText}`, exact: true });
     await goalWrite.click();
-    await page.getByLabel("Objetivo do curto prazo", { exact: true }).fill(unique("Objetivo 301"));
+    await block.getByLabel("Objetivo", { exact: true }).fill(unique("Objetivo 301 editado"));
     const dashboardCall = page.waitForRequest((r) => r.url().endsWith("/api/dashboard") && r.method() === "GET");
-    await page.getByRole("button", { name: "Salvar objetivo", exact: true }).click();
+    await page.getByRole("button", { name: "Salvar Objetivo", exact: true }).click();
     await dashboardCall;
-    await expect(page.getByText("Objetivo do curto prazo salvo.")).toBeVisible();
+    await expect(page.getByText("Objetivo salvo.", { exact: true })).toBeVisible();
 
     await block.getByRole("button", { name: `Apagar Ação ${renamed}`, exact: true }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();

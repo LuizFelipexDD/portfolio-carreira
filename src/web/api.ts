@@ -68,14 +68,15 @@ export const api = {
 };
 
 /** Item da Lixeira (GET /api/trash). */
-/** term só vem na Ação do PDI (o bloco, para a etiqueta). */
+/** term só vem no Objetivo e na Ação do PDI (o prazo, para a etiqueta). */
 export type TrashItem = { kind: string; id: number; title: string; deletedAt: string; term?: string };
 
-// Ticket 102 · PDI. Progresso, atrasada e ordem já vêm prontos do core.
+// Tickets 102 e 302 · PDI. Progresso, atrasada e ordem já vêm prontos do core.
 export type PdiTerm = "short" | "medium" | "long";
 export type PdiStatus = "todo" | "doing" | "done";
 export type PdiAction = {
   id: number;
+  goalId: number;
   term: PdiTerm;
   title: string;
   dueDate: string | null;
@@ -84,20 +85,17 @@ export type PdiAction = {
   createdAt: string;
   updatedAt: string;
 };
-/** done e total só vêm quando o bloco tem Ações. */
-export type PdiBlock = {
-  term: PdiTerm;
-  goal: string | null;
-  progress: number | null;
-  done?: number;
-  total?: number;
-  actions: PdiAction[];
-};
+/** done e total só vêm quando há Ações. */
+type PdiCounts = { progress: number | null; done?: number; total?: number };
+export type PdiGoal = { id: number; term: PdiTerm; text: string; createdAt: string; updatedAt: string };
+export type PdiGoalView = PdiGoal & PdiCounts & { actions: PdiAction[] };
+/** Prazo: as contas somam as Ações de todos os Objetivos. */
+export type PdiBlock = { term: PdiTerm } & PdiCounts & { goals: PdiGoalView[] };
 export type Pdi = { blocks: PdiBlock[] };
-/** GET /api/dashboard · pdi. todo: até 6 não feitas, na ordem do core. */
+/** GET /api/dashboard · pdi. todo: até 6 não feitas, na ordem do core, com o texto do Objetivo. */
 export type PdiSummary = {
-  blocks: Pick<PdiBlock, "term" | "progress" | "done" | "total">[];
-  todo: PdiAction[];
+  blocks: ({ term: PdiTerm } & PdiCounts)[];
+  todo: (PdiAction & { goalText: string })[];
   pendingCount: number;
   actionCount: number;
 };
@@ -132,11 +130,12 @@ export const recordsApi = (plural: string) => ({
 
 export const pdiApi = {
   get: () => request<Pdi>("/api/pdi"),
-  setGoal: (term: PdiTerm, goal: string) =>
-    write<{ term: PdiTerm; goal: string | null }>("PUT", `/api/pdi/goals/${term}`, { goal }),
-  createAction: (input: { term: PdiTerm; title: string; dueDate: string }) =>
+  createGoal: (input: { term: PdiTerm; text: string }) => write<PdiGoal>("POST", "/api/pdi/goals", input),
+  updateGoal: (id: number, text: string) => write<PdiGoal>("PUT", `/api/pdi/goals/${id}`, { text }),
+  removeGoal: (id: number) => write<null>("DELETE", `/api/pdi/goals/${id}`),
+  createAction: (input: { goalId: number; title: string; dueDate: string }) =>
     write<PdiAction>("POST", "/api/pdi/actions", input),
-  updateAction: (id: number, patch: { title?: string; dueDate?: string; status?: PdiStatus }) =>
+  updateAction: (id: number, patch: { goalId?: number; title?: string; dueDate?: string; status?: PdiStatus }) =>
     write<PdiAction>("PUT", `/api/pdi/actions/${id}`, patch),
   removeAction: (id: number) => write<null>("DELETE", `/api/pdi/actions/${id}`),
 };

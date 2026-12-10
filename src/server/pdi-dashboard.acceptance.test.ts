@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { localToday } from "../core/pdi.ts";
+import { flatBlock, withGoal } from "../testing/pdi-compat.ts";
 import { buildApp } from "./app.ts";
 
 const PORT = 3212;
@@ -44,7 +45,7 @@ async function create(term: string, title: string, dueDate: string, status?: str
     method: "POST",
     url: "/api/pdi/actions",
     headers,
-    payload: JSON.stringify({ term, title, dueDate }),
+    payload: JSON.stringify(await withGoal((o) => app.inject(o), headers, { term, title, dueDate })), // 302: via Objetivo
   });
   expect(res.statusCode).toBe(201);
   const action = res.json() as Action;
@@ -124,8 +125,8 @@ describe("103 · PDI no Painel (GET /api/dashboard)", () => {
     expect(s.todo.map((a) => a.title)).toEqual(["Segunda"]);
     expect(block(s, "short")).toEqual({ term: "short", progress: 0.5, done: 1, total: 2 });
     const pdi = (await app.inject({ method: "GET", url: "/api/pdi", headers: { host: headers.host } })).json();
-    const short = pdi.blocks.find((b: { term: string }) => b.term === "short");
-    expect(short.actions.find((a: Action) => a.id === first.id).status).toBe("done");
+    const short = flatBlock(pdi.blocks.find((b: { term: string }) => b.term === "short")); // 302: Ações nos Objetivos
+    expect((short.actions as unknown as Action[]).find((a) => a.id === first.id)?.status).toBe("done");
   });
 
   it("Critério 5 · Sem nenhuma Ação, o checklist vem vazio com actionCount 0; tudo feito dá pendingCount 0", async () => {
