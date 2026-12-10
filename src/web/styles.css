@@ -1053,37 +1053,138 @@ fieldset.field > legend.q {
 
 /* Ticket 401 · Ação recolhível e menu de 3 pontinhos (Objetivo e Ação). */
 .pdi-act-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-4);
+  /* 501: 3 colunas fixas (título, pontinhos, seta); o espaço dos pontinhos fica reservado mesmo recolhida. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hit-md) var(--hit-md);
+  align-items: start;
   min-width: 0;
 }
 .pdi-act-toggle {
-  flex: 1;
+  grid-column: 1 / -1;
+  grid-row: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hit-md) var(--hit-md);
+  align-items: start;
   font: inherit;
   color: var(--ink);
   text-align: left;
   background: transparent;
   border: 0;
+  border-radius: var(--r-field);
   padding: 0;
   min-height: var(--hit-md);
   cursor: pointer;
 }
+.pdi-act-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
 .pdi-act-toggle .pdi-act-title {
-  flex: 1;
-  min-width: 0;
+  grid-column: 1;
+  align-self: center;
+  padding-right: var(--sp-8);
 }
 .pdi-chev {
-  flex: none;
+  grid-column: 3;
   display: grid;
   place-items: center;
   width: var(--hit-md);
   height: var(--hit-md);
+  border-radius: var(--r-pill);
   color: var(--muted);
+  transition:
+    background-color var(--dur-fade) var(--ease-card),
+    color var(--dur-fade) var(--ease-card);
+}
+.pdi-chev svg {
+  width: var(--chev-icon);
+  height: var(--chev-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--chev-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-card-out) var(--ease-card);
+}
+.pdi-act-toggle:hover .pdi-chev {
+  background: var(--acc-w);
+  color: var(--acc-d);
+}
+.pdi-act.open .pdi-chev {
+  color: var(--ink);
+}
+.pdi-act.open .pdi-chev svg {
+  transform: rotate(180deg);
+  transition-duration: var(--dur-card);
+}
+.pdi-act-menu {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 120ms var(--ease-card),
+    visibility 0s linear 120ms;
+}
+.pdi-act.open .pdi-act-menu {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity var(--dur-fade) var(--ease-card),
+    visibility 0s;
+}
+/* 501: o miolo fica montado; a altura anima de 0fr a 1fr e ele só sai do Tab depois de fechar. */
+.pdi-act-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-card-out) var(--ease-card),
+    visibility 0s linear var(--dur-card-out);
+}
+.pdi-act.open .pdi-act-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--dur-card) var(--ease-card),
+    visibility 0s;
+}
+.pdi-act-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms var(--ease-card),
+    transform 120ms var(--ease-card);
+}
+.pdi-act.open .pdi-act-inner {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-fade) var(--ease-card) 60ms,
+    transform var(--dur-fade) var(--ease-card) 60ms;
+}
+.pdi-act-inner > :first-child {
+  margin-top: var(--sp-8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdi-act-body,
+  .pdi-act.open .pdi-act-body,
+  .pdi-act-inner,
+  .pdi-act.open .pdi-act-inner,
+  .pdi-act-menu,
+  .pdi-act.open .pdi-act-menu,
+  .pdi-chev svg,
+  .pdi-act.open .pdi-chev svg {
+    transition: none;
+  }
+  .pdi-act:not(.open) .pdi-act-inner {
+    transform: none;
+  }
 }
 .pdi-menu {
   position: relative;
