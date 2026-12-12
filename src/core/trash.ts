@@ -76,6 +76,8 @@ export function createTrash(db: Database.Database) {
   const purgeAll = TRASHABLE.map(({ table }) =>
     db.prepare<[string]>(`DELETE FROM ${table} WHERE deleted_at IS NOT NULL AND deleted_at <= ?`),
   );
+  // 603a: anexo trocado ou removido (não aparece na Lixeira) sai de vez no mesmo prazo. O arquivo sai na limpeza de soltos.
+  purgeAll.push(db.prepare<[string]>("DELETE FROM attachment WHERE deleted_at IS NOT NULL AND deleted_at <= ?"));
   const purgeInTransaction = db.transaction((cutoff: string) =>
     purgeAll.reduce((total, statement) => total + statement.run(cutoff).changes, 0),
   );

@@ -8,12 +8,15 @@ import Fastify, {
   type FastifyServerOptions,
 } from "fastify";
 import {
+  ATTACHMENT_MESSAGES,
+  ATTACHMENT_MIMES,
   isConflictError,
   isValidationError,
   openPortfolioForServer,
   type Portfolio,
   parseYear,
 } from "../core/index.ts";
+import { ATTACHMENT_ROUTE, registerAttachmentRoutes } from "./attachments.ts";
 import { registerPdiRoutes } from "./pdi.ts";
 import { registerRecordRoutes } from "./records.ts";
 import { registerTrashRoutes } from "./trash.ts";
@@ -58,6 +61,21 @@ function purgeTrash(portfolio: Portfolio, now: Date, log: FastifyBaseLogger) {
     log.warn(`Não consegui esvaziar a Lixeira: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
+
+/** 603a: arquivos soltos e .tmp/ dos anexos saem na partida. Uma falha só avisa no log. */
+function cleanAttachments(portfolio: Portfolio, now: Date, log: FastifyBaseLogger) {
+  try {
+    const removed = portfolio.attachments.cleanOrphans(now);
+    if (removed > 0) log.info(`Anexos: ${removed} arquivo(s) solto(s) saíram.`);
+  } catch (error) {
+    log.warn(`Não consegui limpar os anexos soltos: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+const isAttachmentUpload = (request: FastifyRequest, type: string) =>
+  request.method === "PUT" &&
+  ATTACHMENT_ROUTE.test(request.url) &&
+  (ATTACHMENT_MIMES as readonly string[]).includes(type.split(";")[0]?.trim().toLowerCase() ?? "");
 
 /** Monta o servidor sem chamar listen (o teste usa app.inject). */
 export async function buildApp({
@@ -118,6 +136,7 @@ export async function buildApp({
     }
   }
   if (backupOk) purgeTrash(portfolio, backupAt, app.log);
+  cleanAttachments(portfolio, now(), app.log);
 
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const allowedOrigins = new Set([...allowedHosts].map((host) => `http://${host}`));
@@ -128,7 +147,8 @@ export async function buildApp({
     if (UNSAFE_METHODS.has(request.method)) {
       if (!allowedOrigins.has(request.headers.origin ?? "")) return forbidden(reply);
       const type = request.headers["content-type"] ?? "";
-      if (!type.toLowerCase().startsWith("application/json")) {
+      // 603a: a única exceção ao JSON é o envio de anexo, e só com um dos 4 tipos aceitos.
+      if (!type.toLowerCase().startsWith("application/json") && !isAttachmentUpload(request, type)) {
         return reply.code(415).send({ code: "unsupported_media_type", message: "Envie os dados em JSON." });
       }
     }
@@ -137,16 +157,23 @@ export async function buildApp({
   app.addHook("onSend", async (_request, reply) => {
     reply.header("x-content-type-options", "nosniff");
     reply.header("referrer-policy", "no-referrer");
-    reply.header(
-      "content-security-policy",
-      "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-    );
+    // O "Abrir" do anexo põe a própria CSP (ADR 0009); o resto fica com a de sempre.
+    if (!reply.hasHeader("content-security-policy"))
+      reply.header(
+        "content-security-policy",
+        "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      );
   });
 
   app.setErrorHandler((error, request, reply) => {
     if (isValidationError(error)) return reply.code(400).send({ code: error.code, fields: error.fields });
     if (isConflictError(error)) return reply.code(409).send({ code: error.code, message: error.message });
     const status = (error as { statusCode?: number }).statusCode;
+    if ((error as { code?: string }).code === "FST_ERR_CTP_BODY_TOO_LARGE" && ATTACHMENT_ROUTE.test(request.url)) {
+      const length = Number(request.headers["content-length"]);
+      const message = ATTACHMENT_MESSAGES.tooBig(Number.isFinite(length) && length > 0 ? length : null);
+      return reply.code(413).send({ code: "attachment_rejected", message });
+    }
     if (status && status >= 400 && status < 500) {
       return reply.code(status).send({ code: "bad_request", message: "Pedido inválido." });
     }
@@ -180,6 +207,7 @@ export async function buildApp({
   registerRecordRoutes(app, "courses", portfolio.courses, "Este Curso não existe ou está na Lixeira.");
   registerRecordRoutes(app, "competencies", portfolio.competencies, "Esta Competência não existe ou está na Lixeira.");
   registerRecordRoutes(app, "appraisals", portfolio.appraisals, "Esta Avaliação não existe ou está na Lixeira.");
+  registerAttachmentRoutes(app, portfolio);
   // Ticket 203: Resultados. A contagem por Entrega vem do core (confirmação de apagar a Entrega, critério 7).
   app.get<{ Querystring: { deliveryId?: string } }>("/api/outcomes/count", async (request, reply) => {
     const raw = request.query.deliveryId ?? "";

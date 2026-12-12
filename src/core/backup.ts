@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import type Database from "better-sqlite3";
 
 /** Quantos backups ficam (ADR 0003). */
@@ -76,13 +76,28 @@ export async function backupDatabase(
     const deliveries = db
       .prepare<[], { n: number }>("SELECT count(*) AS n FROM delivery WHERE deleted_at IS NULL")
       .get();
+    // 603a: anexos ativos (antes da migração 0009 a tabela não existe: 0 e 0).
+    const hasAttachments = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'attachment'").get();
+    const attachments = hasAttachments
+      ? db
+          .prepare<[], { n: number; bytes: number }>(
+            "SELECT count(*) AS n, coalesce(sum(size), 0) AS bytes FROM attachment WHERE deleted_at IS NULL",
+          )
+          .get()
+      : undefined;
     const manifest = {
       createdAt: now.toISOString(),
       schemaVersion: db.pragma("user_version", { simple: true }) as number,
-      counts: { deliveries: deliveries?.n ?? 0 },
+      counts: { deliveries: deliveries?.n ?? 0, attachments: attachments?.n ?? 0 },
+      attachmentsBytes: attachments?.bytes ?? 0,
     };
     if (options.attachmentsFrom && existsSync(options.attachmentsFrom)) {
-      cpSync(options.attachmentsFrom, join(result.path, "attachments"), { recursive: true });
+      // A .tmp/ guarda envios pela metade: não vai para a cópia.
+      const skip = resolve(options.attachmentsFrom, ".tmp");
+      cpSync(options.attachmentsFrom, join(result.path, "attachments"), {
+        recursive: true,
+        filter: (src) => resolve(src) !== skip && !resolve(src).startsWith(`${skip}${sep}`),
+      });
     }
     writeFileSync(join(result.path, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   } catch (error) {
