@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Ticket 601a · Competências
+- Nova tela "Competências" (menu Crescimento): criar, editar e apagar, com nível de 1 a 5, e ver o que comprova cada uma.
+- Ainda falta marcar a Competência nas Entregas, Cursos, Feedbacks e Ações (601b). Ainda não está no seu computador.
+
 ## 2026-12-10 · Marco 5 · Acabamento (tickets 501, 502, 503)
 - 501: no PDI, a seta do cartão de Ação fica sempre no mesmo canto, está mais bonita e só gira. Os 3 pontinhos ficam à esquerda dela. Abrir e fechar é uma animação suave (some se o Windows estiver com "reduzir movimento").
 - 502: em Entregas, Feedbacks, Resultados e Cursos, "Editar" e "Apagar" viraram o menu de 3 pontinhos (Editar e Excluir), igual ao PDI.
