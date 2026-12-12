@@ -335,3 +335,11 @@ Detalhe: [`M5-theme.md`](M5-theme.md). Valores e contrastes: `tokens.css`, bloco
 | barra `--ok` sobre `--track` · etiqueta neutra `--ink`/`--track` | 6,03 · 9,86 |
 | `--on-ink` sobre `--ink` (aviso, segmento ativo) · `--paper` sobre `--ink` (item ativo da navegação) | 13,88 · 12,68 |
 | borda de campo `--field-line` sobre `--white` · tracejado `--line-hover` sobre `--paper` | 3,03 · 3,14 |
+
+## 13. Marco 6 · Competências, Avaliações e anexos (601 a 603)
+Detalhe: [`M6.md`](M6.md). Protótipo: `prototypes/M6/index.html`. Sem token novo.
+- **Navegação:** grupo CRESCIMENTO (Competências, Avaliações) entre REGISTROS e Lixeira.
+- **Seletor de tipo (6 tipos):** grade de 3 colunas, botões em pílula de 44px, `aria-pressed`. Substitui a pílula única na gaveta.
+- **Etiquetas "Competências":** o componente "Etiquetas" da seção 5, com `datalist`; texto não confirmado entra ao sair do campo e ao salvar.
+- **Anexo:** nome · tamanho + botões secundários "Abrir", "Trocar", "Remover"; muda só ao salvar; erro em texto abaixo, `role="alert"`.
+- **Nível da Competência:** sempre texto ("3 de 5" ou "sem nível").

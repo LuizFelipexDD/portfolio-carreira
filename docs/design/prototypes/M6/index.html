@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3ec">
+<title>M6 · Competências, Avaliações e anexos (protótipo)</title>
+<script>
+  (function () {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-16)/var(--lh-body) var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}h1{font-size:var(--fs-24)}h2{font-size:var(--fs-20);margin:var(--sp-22) 0 var(--sp-10)}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--acc-d)}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+[hidden]{display:none!important}
+.proto{background:var(--note-bg);color:var(--note-ink);font-size:var(--fs-13);padding:var(--sp-8) var(--sp-24);display:flex;gap:var(--sp-8);flex-wrap:wrap;align-items:center}
+.proto button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:var(--r-pill);min-height:32px;padding:0 var(--sp-12);cursor:pointer}
+.proto button[aria-pressed=true]{background:var(--note-ink);color:var(--note-bg)}
+.stage{container-type:inline-size;max-width:var(--page-max);margin:0 auto}.stage.phone{max-width:390px;border-inline:1px dashed var(--line-hover)}
+.pad{padding:var(--sp-18) var(--page-pad) 80px}
+header{display:flex;gap:var(--sp-12);flex-wrap:wrap;align-items:center}.brand{font:600 var(--fs-26) var(--serif);margin-right:auto}
+.rec{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r-pill);min-height:var(--hit-rec);padding:0 var(--sp-22);font-weight:600;cursor:pointer}
+.rec:hover{background:var(--acc-d)}
+nav{display:flex;flex-wrap:wrap;gap:var(--sp-4);align-items:center;border-block:1px solid var(--line);padding:var(--sp-10) 0;margin:var(--sp-18) 0}
+nav button{background:none;border:0;border-radius:var(--r-pill);min-height:var(--hit-sm);padding:0 var(--sp-10);cursor:pointer}
+nav button:hover{background:var(--acc-w)}nav button[aria-current=page]{background:var(--ink);color:var(--paper)}
+.gl{font-size:var(--fs-12);text-transform:uppercase;letter-spacing:var(--ls-caps);color:var(--muted);margin-inline:var(--sp-10) var(--sp-4)}
+.meta{font-size:var(--fs-13);color:var(--muted)}
+.card,.list{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card)}.card{padding:var(--sp-14) var(--sp-18)}
+.list{list-style:none;padding:0;margin:var(--sp-14) 0}.list>li{display:flex;gap:var(--sp-12);padding:var(--sp-12) var(--sp-18);border-top:1px solid var(--line)}
+.list>li:first-child{border-top:0}.body{flex:1;min-width:0;overflow-wrap:anywhere}.body>*{margin:var(--sp-2) 0}
+.name{font:600 var(--fs-18)/var(--lh-title) var(--serif);background:none;border:0;padding:0;text-align:left;cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.tipo{display:inline-block;font-size:var(--fs-12);font-weight:600;background:var(--track);border-radius:var(--r-pill);padding:var(--sp-2) var(--sp-8)}
+.dots{background:none;border:0;border-radius:var(--r-pill);width:44px;height:44px;cursor:pointer;position:relative;flex:none}.dots:hover,.dots[aria-expanded=true]{background:var(--acc-w)}
+.menu{position:absolute;background:var(--white);border:1px solid var(--line);border-radius:var(--r-card-sm);box-shadow:var(--shadow-menu);padding:var(--sp-4);z-index:5;min-width:10rem}
+.menu button{display:block;width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:var(--r-field);padding:0 var(--sp-12);cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--acc-w)}.menu .del{color:var(--err)}
+.empty{border:1px dashed var(--line-hover);border-radius:var(--r-card);background:var(--paper);color:var(--muted);text-align:center;padding:var(--sp-32) var(--sp-24);margin-top:var(--sp-14)}
+.fail{background:var(--err-w);color:var(--err);border-radius:var(--r-field);padding:var(--sp-10) var(--sp-12);margin-top:var(--sp-12)}
+.lnk{background:var(--white);border:1px solid var(--field-line);border-radius:var(--r-pill);min-height:44px;padding:0 var(--sp-14);font-size:var(--fs-14);cursor:pointer}.lnk:hover{background:var(--acc-w)}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) var(--aside-w);gap:var(--sp-32);align-items:start}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(var(--drawer-w),100%);background:var(--paper);z-index:21;display:flex;flex-direction:column;box-shadow:var(--shadow-drawer)}
+.dh,.df{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-12);padding:var(--sp-14) var(--sp-24)}.df{border-top:1px solid var(--line)}
+.db{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 var(--sp-24) var(--sp-24)}
+.q{display:block;font:600 var(--fs-18) var(--serif);margin:var(--sp-14) 0 var(--sp-6);border:0;padding:0}.req{font:600 var(--fs-13) var(--sans);color:var(--acc-d)}
+input:not([type=file]),textarea,select{width:100%;background:var(--white);border:1px solid var(--field-line);border-radius:var(--r-field);padding:var(--field-pad);min-height:44px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.kinds,.seg{display:grid;gap:var(--sp-6)}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}.seg{grid-auto-flow:column;grid-auto-columns:1fr}
+.kinds button,.seg button{min-height:44px;background:var(--white);border:1px solid var(--field-line);border-radius:var(--r-pill);font-size:var(--fs-13);cursor:pointer}
+button[aria-pressed=true].opt{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-12)}
+.tags{display:flex;flex-wrap:wrap;gap:var(--sp-6);background:var(--white);border:1px solid var(--field-line);border-radius:var(--r-field);padding:var(--sp-6)}
+.tags input:not([type=file]){flex:1 1 11rem;width:auto;border:0;padding:0 var(--sp-6)}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-4);background:var(--acc-w);color:var(--acc-d);border-radius:var(--r-pill);padding:0 var(--sp-4) 0 var(--sp-12);font-size:var(--fs-14);overflow-wrap:anywhere}
+.chip button{width:32px;height:32px;border:0;background:none;color:inherit;border-radius:50%;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-6)}.chips span{font-size:var(--fs-13);border:1px solid var(--line);background:var(--white);border-radius:var(--r-pill);padding:var(--sp-2) var(--sp-10)}
+.file{display:flex;flex-wrap:wrap;gap:var(--sp-8);align-items:center}.file .fn{flex:1 1 100%;overflow-wrap:anywhere}
+.err{color:var(--err);font-size:var(--fs-14);margin:var(--sp-4) 0}
+.save{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r-pill);min-height:48px;padding:0 var(--sp-24);font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:var(--sp-24);transform:translateX(-50%);background:var(--ink);color:var(--on-ink);border-radius:var(--r-pill);padding:var(--sp-10) var(--sp-20);z-index:30}
+@container (max-width:600px){.pad{padding-inline:var(--page-pad-phone)}.rec{width:100%}.dash,.two{grid-template-columns:minmax(0,1fr)}}
+body.phone .drawer{inset:0 auto 0 50%;transform:translateX(-50%);width:min(390px,100%)}body.phone .two{grid-template-columns:minmax(0,1fr)}
+@media (max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="proto">
+  Protótipo M6 · dados de exemplo ·
+  <button data-state="ok" aria-pressed="true">Com dados</button><button data-state="empty" aria-pressed="false">Vazio</button>
+  <button data-state="load" aria-pressed="false">Carregando</button><button data-state="fail" aria-pressed="false">Erro</button>
+  <button id="phone" aria-pressed="false">Celular 390 px</button><button id="theme">Tema claro/escuro</button>
+</div>
+<div class="stage" id="stage"><div class="pad" id="page">
+  <header><p class="brand">Portfólio de Carreira</p><button class="rec" id="rec" aria-haspopup="dialog">+ Novo registro</button></header>
+  <nav aria-label="Seções">
+    <button data-v="painel">Painel</button><button data-v="pdi">PDI</button>
+    <span class="gl">Registros</span><button data-v="cursos">Cursos</button>
+    <span class="gl">Crescimento</span><button data-v="competencias">Competências</button><button data-v="avaliacoes">Avaliações</button>
+  </nav>
+  <main id="main"></main>
+</div></div>
+<div id="layer"></div>
+<div class="toast" role="status" id="toast" hidden></div>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let view = "competencias", state = "ok", opener = null;
+const COMP = [["Comunicação","Comportamental","2","4"],["Go","Técnica","",""],["Python","Técnica","3","4"]];
+const lv = v => v ? v + " de 5" : "sem nível";
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dots = n => `<button class="dots" aria-haspopup="menu" aria-expanded="false" aria-label="Opções ${n}">⋯</button>`;
+const file = (what, name) => `<p class="meta">${what}: ${name} (240 KB) · <a href="#" data-open aria-label="Abrir ${what} (abre em nova aba)">Abrir</a></p>`;
+const title = (h, sub) => `<h1 tabindex="-1">${h}</h1>` + (sub ? `<p class="meta">${sub}</p>` : "");
+const empty = t => `<div class="empty"><p>${t}</p></div>`;
+const VIEWS = {
+  competencias: () => title("Competências", "3 Competências · em ordem alfabética") + `<ul class="list">` + COMP.map(c =>
+    `<li><div class="body"><p><button class="name" data-comp="${c[0]}">${c[0]}</button> <span class="tipo">${c[1]}</span></p><p class="meta">Atual: ${lv(c[2])} · Desejado: ${lv(c[3])}</p></div>${dots("da Competência " + c[0])}</li>`).join("") + `</ul>`,
+  detalhe: name => { const c = COMP.find(x => x[0] === name), has = name === "Python";
+    return `<button class="lnk" data-v="competencias">← Competências</button><div style="display:flex;gap:12px;margin-top:14px"><div class="body"><h1 tabindex="-1">${c[0]}</h1><p><span class="tipo">${c[1]}</span> <span class="meta">Atual: ${lv(c[2])} · Desejado: ${lv(c[3])}</span></p></div>${dots("da Competência " + c[0])}</div>` +
+    (has ? `<h2>Evidências · 3</h2><ul class="list">
+      <li><div class="body"><span class="tipo">Curso</span> <a href="#">Python para dados</a><p class="meta">Em andamento</p></div></li>
+      <li><div class="body"><span class="tipo">Entrega</span> <a href="#">Automação do relatório mensal</a><p class="meta">07/12/2026</p></div></li>
+      <li><div class="body"><span class="tipo">Feedback</span> <a href="#">“O script poupou o time inteiro.”</a><p class="meta">20/11/2026</p></div></li></ul>
+      <h2>Ações do PDI ligadas · 1</h2><ul class="list"><li><div class="body"><a href="#">Criar testes para a automação</a><p class="meta">Curto prazo · Em andamento</p></div></li></ul>`
+    : empty("Nenhuma evidência ainda. Escolha esta Competência ao registrar uma Entrega, um Curso ou um Feedback.")); },
+  avaliacoes: () => title("Avaliações", "2 Avaliações · da mais recente para a mais antiga") + `<ul class="list">` +
+    [["Avaliação 2026-S1","01/01/2026 a 30/06/2026","Acima do esperado"],["Avaliação 2025-S2","01/07/2025 a 31/12/2025","Dentro do esperado"]].map((a, i) =>
+    `<li><div class="body"><p><button class="name" aria-expanded="false" data-more="m${i}">${a[0]}</button></p><p class="meta">${a[1]} · Conceito: ${a[2]}</p><p>Semestre de consolidação nas automações.</p>
+    <div id="m${i}" hidden><p><b>Pontos fortes:</b> autonomia e clareza.</p><p><b>Pontos a melhorar:</b> apresentar resultados com mais frequência.</p></div>${i ? "" : file("Documento", "avaliacao-2026-s1.pdf")}</div>${dots("da " + a[0])}</li>`).join("") + `</ul>`,
+  painel: () => title("Painel") + `<div class="dash"><div><h2>Seu ano, mês a mês</h2><div class="card meta">Os meses ficam como hoje.</div></div>
+    <aside><h2>Última Avaliação</h2><div class="card">${state === "empty" ? `<p class="meta">Nenhuma Avaliação ainda.</p><button class="lnk" data-new="Avaliação">Registrar Avaliação</button>`
+    : `<h3>Avaliação 2026-S1</h3><p>Conceito: Acima do esperado</p><button class="lnk" data-v="avaliacoes">Ver Avaliações →</button>`}</div>
+    <h2>Feedbacks recentes</h2><div class="card meta">Como hoje.</div></aside></div>`,
+  cursos: () => title("Cursos", "1 Curso · em andamento primeiro") + `<ul class="list"><li><div class="body"><p class="meta">02/12</p><p><b>Python para dados</b></p><p class="meta">Alura · 40 h</p><div class="chips"><span>Python</span><span>Comunicação</span></div>${file("Certificado", "certificado-python.pdf")}</div>${dots("do Curso Python para dados")}</li></ul>`,
+  pdi: () => title("PDI", "Só o cartão de Ação muda.") + `<div class="card" style="max-width:380px;margin-top:14px"><button class="name" aria-expanded="true" data-more="act" style="text-decoration:none">Criar testes para a automação ▴</button>
+    <div id="act"><p class="meta">Prazo: 20/01/2027</p><p class="meta">Competência: <a href="#" data-comp="Python">Python</a></p></div></div>
+    <h2>Formulário da Ação</h2><div class="card" style="max-width:380px"><label class="q" for="a1">Ação</label><input id="a1" name="acao" autocomplete="off"><label class="q" for="a2">Prazo</label><input id="a2" name="prazo" type="date">
+    <label class="q" for="a3">Competência (opcional)</label><select id="a3" name="competencia"><option>Nenhuma</option><option>Comunicação</option><option>Go</option><option>Python</option></select></div>`
+};
+const EMPTY = { competencias: "Nenhuma Competência ainda. Use Novo registro para guardar a primeira.", avaliacoes: "Nenhuma Avaliação ainda. Use Novo registro para guardar a primeira.", cursos: "Nenhum Curso ainda. Use Novo registro para guardar o primeiro." };
+function render(arg) {
+  const m = $("#main"), v = arg ? "detalhe" : view;
+  m.innerHTML = state === "load" ? `<p class="meta" role="status">Carregando…</p>` : state === "empty" && EMPTY[view] ? title($(`nav [data-v=${view}]`).textContent) + empty(EMPTY[view])
+    : (state === "fail" ? `<div class="fail" role="alert">Não foi possível atualizar a lista. O que está na tela continua valendo. <button class="lnk" data-retry>Tentar de novo</button></div>` : "") + VIEWS[v](arg);
+  $$("nav button").forEach(b => b.toggleAttribute("aria-current", false));
+  $(`nav [data-v=${view}]`)?.setAttribute("aria-current", "page");
+}
+const q = (t, id, req) => `<label class="q" for="${id}">${t}${req ? ' <span class="req">obrigatório</span>' : ""}</label>`;
+const seg = (legend, opts, on) => `<fieldset><legend class="q">${legend}</legend><div class="seg">${opts.map(o => `<button type="button" class="opt" data-seg aria-pressed="${o === on}">${o}</button>`).join("")}</div></fieldset>`;
+const tags = `<label class="q" for="tg">Competências</label><div class="tags" id="tags"><input id="tg" name="competencia" list="sug" autocomplete="off" placeholder="Digite e aperte Enter…" aria-describedby="tgh"></div>
+  <datalist id="sug"><option value="Comunicação"><option value="Go"><option value="Python"></datalist><p class="meta" id="tgh">Inclui ferramentas e linguagens. Uma nova vira Competência técnica sem nível.</p><p class="meta" role="status" id="tgnew"></p>`;
+const attach = label => `<fieldset><legend class="q">${label}</legend><div class="file" id="file"></div><p class="err" role="alert" id="ferr"></p><input type="file" id="pick" name="anexo" accept=".pdf,.png,.jpg,.jpeg,.webp" hidden></fieldset>`;
+const more = h => `<details open><summary style="min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--acc-d);cursor:pointer">Quer contar mais?</summary>${h}</details>`;
+const FORMS = {
+  "Entrega": q("O que você entregou?", "f1", 1) + `<input id="f1" name="titulo" autocomplete="off">` + q("Quando?", "f2", 1) + `<input id="f2" name="data" type="date">` + more(tags),
+  "Feedback": q("Quando?", "f1", 1) + `<input id="f1" name="data" type="date">` + q("O que disseram?", "f2", 1) + `<textarea id="f2" name="texto"></textarea>` + more(tags),
+  "Resultado": q("Qual foi o impacto?", "f1", 1) + `<textarea id="f1" name="impacto"></textarea><p class="meta">Sem mudança no Marco 6.</p>`,
+  "Curso": q("Qual é o nome do Curso?", "f1", 1) + `<input id="f1" name="nome" autocomplete="off">` + more(tags + attach("Certificado")),
+  "Competência": q("Qual é o nome da Competência?", "f1", 1) + `<input id="f1" name="nome" autocomplete="off">` + seg("Tipo", ["Técnica","Comportamental"], "Técnica") + seg("Nível atual", ["1","2","3","4","5"]) + seg("Nível desejado", ["1","2","3","4","5"]) + `<p class="meta">Opcionais. Toque de novo para limpar.</p>`,
+  "Avaliação": q("Qual é o ciclo?", "f1", 1) + `<input id="f1" name="ciclo" autocomplete="off" placeholder="Ex.: Avaliação 2026-S1…"><div class="two"><div>${q("De", "f2")}<input id="f2" name="de" type="date"></div><div>${q("Até", "f3")}<input id="f3" name="ate" type="date"></div></div>` + q("Nota ou conceito final", "f4") + `<input id="f4" name="conceito" autocomplete="off">` +
+    [["Pontos fortes","f5"],["Pontos a melhorar","f6"],["Resumo","f7"]].map(f => q(f[0], f[1]) + `<textarea id="${f[1]}" name="${f[1]}" rows="3"></textarea>`).join("") + attach("Documento da Avaliação")
+};
+const paintFile = (name, size) => { const f = $("#file"); if (!f) return;
+  f.innerHTML = name ? `<span class="fn">${esc(name)} · ${size} · será enviado ao salvar</span><button type="button" class="lnk" data-pick>Trocar</button><button type="button" class="lnk" data-drop>Remover</button>`
+    : `<button type="button" class="lnk" data-pick>Escolher arquivo</button><span class="meta">PDF, PNG, JPEG ou WebP, até 20 MB.</span>`; };
+function drawer(kind) {
+  $("#page").inert = true;
+  $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><h2 id="dt" style="margin:0">Registrar ${kind}</h2><button class="dots" data-close aria-label="Fechar">×</button></div>
+    <form class="db" id="form" novalidate><fieldset><legend class="meta">O que você quer registrar?</legend><div class="kinds">${Object.keys(FORMS).map(k => `<button type="button" class="opt" data-new="${k}" aria-pressed="${k === kind}">${k}</button>`).join("")}</div></fieldset>${FORMS[kind]}<p class="err" role="alert" id="ferror"></p></form>
+    <div class="df"><span class="meta">Ctrl+Enter também salva.</span><button class="save" type="submit" form="form">Salvar ${kind}</button></div></div>`;
+  paintFile(); $("#form input, #form textarea").focus();
+  $("#form").onsubmit = e => { e.preventDefault(); addTag(); const first = $("#f1");
+    if (first.type !== "date" && !first.value.trim()) { $("#ferror").textContent = "Preencha o campo marcado como obrigatório."; first.focus(); return; }
+    close(); toast(kind + (["Feedback","Resultado","Curso"].includes(kind) ? " salvo" : " salva") + " em 40s"); };
+}
+function close() { $("#layer").innerHTML = ""; $("#page").inert = false; (opener?.isConnected ? opener : $("#rec")).focus(); }
+function addTag() { const i = $("#tg"); if (!i) return; const raw = i.value.replace(/,/g, "").trim(); if (!raw) return;
+  const known = ["Comunicação","Go","Python"].find(x => x.toLocaleLowerCase("pt-BR") === raw.toLocaleLowerCase("pt-BR")), name = known || raw; i.value = "";
+  if ($$(".chip b").some(b => b.textContent.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"))) return;
+  i.insertAdjacentHTML("beforebegin", `<span class="chip"><b style="font-weight:600">${esc(name)}</b><button type="button" data-rm aria-label="Remover ${esc(name)}">×</button></span>`);
+  $("#tgnew").textContent = known ? "" : `“${name}” é nova: vira Competência técnica sem nível.`; }
+let tt; function toast(t) { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 3500); }
+const closeMenu = focus => { const m = $(".menu"); if (!m) return; const b = m.opener; m.remove(); b.setAttribute("aria-expanded", "false"); if (focus) b.focus(); };
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a, [data-close]"); if (!t || !t.closest(".menu")) closeMenu(); if (!t) return;
+  const d = t.dataset;
+  if (t.tagName === "A") e.preventDefault();
+  if (d.open !== undefined) toast("No sistema, o arquivo abre em nova aba.");
+  if (d.v) { view = d.v; render(); if (!t.closest("nav")) $("h1")?.focus(); }
+  if (d.comp) { view = "competencias"; render(d.comp); $("h1").focus(); }
+  if (d.more) { const x = $("#" + d.more); x.hidden = !x.hidden; t.setAttribute("aria-expanded", !x.hidden); }
+  if (d.new) { if (!$("#form")) opener = t; drawer(d.new); }
+  if (t.id === "rec") { opener = t; drawer({ competencias: "Competência", avaliacoes: "Avaliação", cursos: "Curso" }[view] || "Entrega"); }
+  if (d.close !== undefined) close();
+  if (d.seg !== undefined) { const on = t.getAttribute("aria-pressed") === "true", tipo = t.textContent.length > 1; $$("[data-seg]", t.parentNode).forEach(b => b.setAttribute("aria-pressed", "false")); t.setAttribute("aria-pressed", tipo || !on); }
+  if (d.rm !== undefined) { t.parentNode.remove(); $("#tg").focus(); }
+  if (d.pick !== undefined) $("#pick").click();
+  if (d.drop !== undefined) { $("#pick").value = ""; paintFile(); $("[data-pick]").focus(); }
+  if (d.retry !== undefined) { setState("ok"); toast("Lista atualizada."); $("h1").focus(); }
+  if (t.classList.contains("dots") && t.getAttribute("aria-haspopup")) { closeMenu(); const r = t.getBoundingClientRect(), m = document.createElement("div");
+    m.className = "menu"; m.setAttribute("role", "menu"); m.opener = t; m.style.cssText = `top:${r.bottom + scrollY}px;left:${Math.max(8, r.right - 160)}px`;
+    m.innerHTML = `<button role="menuitem">Editar</button><button role="menuitem" class="del">Excluir</button>`; document.body.append(m); t.setAttribute("aria-expanded", "true"); $("button", m).focus(); return; }
+  if (t.getAttribute("role") === "menuitem") { toast(t.textContent + ": como nas outras listas."); closeMenu(true); }
+});
+document.addEventListener("change", e => { if (e.target.id !== "pick") return; const f = e.target.files[0]; if (!f) return;
+  const bad = !/\.(pdf|png|jpe?g|webp)$/i.test(f.name) ? "Esse tipo de arquivo não é aceito. Use PDF, PNG, JPEG ou WebP."
+    : f.size > 20 * 1024 * 1024 ? `O arquivo tem ${Math.ceil(f.size / 1048576)} MB. O limite é 20 MB.` : "";
+  $("#ferr").textContent = bad; if (!bad) paintFile(f.name, Math.max(1, Math.round(f.size / 1024)) + " KB"); $("[data-pick]").focus(); });
+document.addEventListener("focusout", e => { if (e.target.id === "tg") addTag(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if ($(".menu")) closeMenu(true); else if ($("#form")) close(); }
+  if ($(".menu") && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); const i = $$(".menu button"); i[(i.indexOf(document.activeElement) + 1) % 2].focus(); }
+  if (e.target.id === "tg") { if (e.key === "," || (e.key === "Enter" && !e.ctrlKey)) { e.preventDefault(); addTag(); } if (e.key === "Backspace" && !e.target.value) $$(".chip").pop()?.remove(); }
+  if (e.key === "Enter" && e.ctrlKey && $("#form")) { e.preventDefault(); $("#form").requestSubmit(); }
+});
+function setState(s) { state = s; $$("[data-state]").forEach(b => b.setAttribute("aria-pressed", b.dataset.state === s)); render(); }
+$$("[data-state]").forEach(b => b.onclick = () => setState(b.dataset.state));
+$("#phone").onclick = e => { e.target.setAttribute("aria-pressed", $("#stage").classList.toggle("phone")); document.body.classList.toggle("phone"); };
+$("#theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; };
+render();
+</script>
+</body>
+</html>
