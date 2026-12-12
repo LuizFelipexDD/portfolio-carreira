@@ -257,8 +257,9 @@ test.describe("602 · Avaliações na tela", () => {
     await expect(page.getByText("Sem conceito")).toBeVisible();
     await page.unroute("**/api/dashboard**");
     await page.route("**/api/dashboard**", (r) => real(r, null));
-    await page.goto("/#painel");
+    await page.reload(); // goto para a mesma URL não recarrega; sem isso o null simulado não chega
     await expect(page.getByText("Nenhuma Avaliação ainda.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ciclo sem nota")).toHaveCount(0); // prova que o estado mudou de verdade
     await page.getByRole("button", { name: "Registrar Avaliação", exact: true }).click();
     await expect(page.getByRole("dialog").getByLabel("Qual é o ciclo?")).toBeVisible();
   });
