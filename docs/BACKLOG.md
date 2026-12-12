@@ -2,15 +2,30 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · EM ANDAMENTO
+## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · EM ANDAMENTO
+| Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
+|---|---|---|---|---|---|
+| 601 | Competências (tela, evidências, etiquetas, Ação do PDI) | AFK | sim | Designer, Arquiteto | planejado |
+| 602 | Avaliações | AFK | sim | Designer, Arquiteto | planejado |
+| 603 | Anexos: Certificado e documento da Avaliação | AFK | sim | 602 | planejado |
+| 604 | A IA registra, edita, apaga e restaura | AFK | sim | 601, 602 | planejado |
+| 605 | Atualizar o sistema real | HITL | sim | 601 a 604 | planejado |
+
+## Brief pendente
+- Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
+
+## Sobras técnicas
+- Ver "Ideias futuras" (itens marcados M5, 401, 403/404, M2): achados não bloqueantes dos Reviewers e Testers.
+
+## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 502 | Menu de 3 pontinhos em Entregas, Feedbacks, Resultados e Cursos | AFK | não | nada | feito (main) |
 | 501 | Seta fixa e bonita, pontinhos à esquerda, animação fluida | AFK | não | Designer | feito (main) |
 | 503 | Tema claro e escuro | AFK | não | 501 | feito (main) |
-| 504 | Atualizar o sistema real (inclui 401 a 404 e 501 a 503; substitui o 405) | HITL | sim | 501–503 | roteiro e ensaio prontos; espera o ok do usuário |
+| 504 | Atualizar o sistema real (inclui 401 a 404 e 501 a 503; substitui o 405) | HITL | sim | 501–503 | feito (uso real confirmado) |
 
-## Marco 4 · Painel completo e IA que enxerga tudo (spec `docs/specs/M4.md`) · EM ANDAMENTO
+## Marco 4 · Painel completo e IA que enxerga tudo (spec `docs/specs/M4.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 403 | Painel: resumo mês a mês e Feedbacks recentes | AFK | não | nada | feito (main 9d164c6) |
