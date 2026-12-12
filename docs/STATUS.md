@@ -18,7 +18,7 @@
 | 5 | Restaurar uma cópia de segurança | falta (606) |
 | - | Histórico de PDIs | pendente (fora do M6) |
 
-- **Hoje:** 601a e 602 na main; 606 em validação; 601b em construção; testes do 603a sendo escritos.
+- **Hoje:** 601a e 602 na main; 601b em validação; 606 em retrabalho 1; 603a em construção; testes do 604a sendo escritos.
 - **Plano:** Marco 6 aberto em 2026-12-12 (`docs/specs/M6.md`): 601a a 606 planejados (8 partes mais o 605; o Arquiteto mediu 601, 603 e 604 acima de 3 h); Designer e Arquiteto primeiro. Antes, Marco 5 fechado em 2026-12-10 (`docs/specs/M5.md`): 501 a 504 feitos; o usuário atualizou o sistema real pelo `docs/roteiro-504.md` e confirmou que está tudo funcionando. Sem marco aberto: o usuário vai usar e trazer melhorias. Próximo marco sugerido: IA gravar (com Lixeira). Retro: `docs/retro/M5.md`.
 - **Antes:** Marco 4 (`docs/specs/M4.md`): 403 e 404 na main; 405: roteiro `docs/roteiro-405.md` e ensaio no Docker temporário prontos (PASS); espera o "ok" do usuário, que executa o roteiro. Os ajustes 401 e 402 também só chegam ao sistema real no 405.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
@@ -54,9 +54,9 @@
 | 503 | 0 | feito (main) |
 | 504 | 0 | feito (uso real confirmado) |
 | 601a | 0 | feito (main) |
-| 601b | 0 | planejado (M6) |
+| 601b | 0 | em validação (M6) |
 | 602 | 1 | feito (main) |
 | 603a/603b | 0 | planejado (M6) |
 | 604a/604b | 0 | planejado (M6) |
-| 606 | 0 | planejado (M6) |
+| 606 | 1 | retrabalho (M6) |
 | 605 | 0 | planejado (M6) |
