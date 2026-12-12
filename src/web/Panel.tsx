@@ -378,7 +378,7 @@ function LastAppraisal({
   onRegister: () => void;
 }) {
   return (
-    <section className="recent-fb last-ap" aria-labelledby="h-ap">
+    <section className="last-ap" aria-labelledby="h-ap">
       <h2 id="h-ap">Última Avaliação</h2>
       {last === undefined ? (
         <p className="meta">Carregando…</p>

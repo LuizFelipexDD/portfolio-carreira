@@ -1553,6 +1553,12 @@ fieldset.field > legend.q {
   font: var(--fw-semibold) var(--fs-18) / var(--lh-title) var(--serif);
   overflow-wrap: anywhere;
 }
+.last-ap {
+  margin-bottom: var(--sp-28);
+}
+.last-ap h2 {
+  margin: 0 0 var(--sp-6);
+}
 .last-ap .ghost {
   margin-top: var(--sp-8);
 }
