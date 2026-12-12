@@ -23,14 +23,14 @@ Ordem obrigatória (cada passo só começa se o anterior deu certo):
 4. **Cópia do estado atual** com `backupDatabase`, levando `attachments/`. O 606 põe a cópia de anexos em `src/core/backup.ts`, e o 603 a reaproveita. A limpeza das 30 não apaga a pasta que está sendo restaurada. Se a cópia falhar → recusa, sem trocar nada.
 5. **Trocar:** `attachments/` atual vai para `.restore-old/`, a nova entra no lugar, e o `portfolio.db` novo substitui o atual por `rename` (o banco nunca deixa de existir). Depois disso, apagar `.restore-new/` e `.restore-old/`.
 6. **Falha no meio do passo 5:** desfazer os `rename` feitos (o anexo antigo volta), sair com 1 e dizer o nome da cópia do passo 4: "Nada foi trocado. Se algo parecer errado, restaure a cópia <nome>." Se nem o desfazer der certo, sair com 1 e a mesma frase (a cópia do passo 4 é o paraquedas).
-7. **Sobras de uma restauração interrompida** (`.restore-new/` ou `.restore-old/` já existem): a `.restore-new` é apagada; com `.restore-old`, recusa e indica a cópia mais recente.
+7. **Sobras de uma restauração interrompida** (`.restore-new/` ou `.restore-old/` já existem): a `.restore-new` é apagada; com `.restore-old`, guarda essa sobra numa pasta própria dentro de `BACKUP_DIR` (a limpeza de cópias nunca a apaga), diz o nome e segue; se não conseguir guardar, recusa sem mudar nada. (Decisão do PM no retrabalho 1: o usuário nunca precisa mexer dentro do Docker, e nada é apagado.)
 
 ## Como o Tester prova
 Os 19 casos de `src/cli/restore.acceptance.test.ts` continuam valendo sem mudança. Acrescentar:
 - **Programa ligado:** o teste mantém uma conexão better-sqlite3 em WAL aberta no banco atual. Restaurar → saída 1, frase com "ligado", banco, anexos e `BACKUP_DIR` iguais.
 - **Falha no meio:** no core, chamar `restoreBackup` com o `rename` injetado falhando na 2ª chamada → banco e anexos iguais aos de antes, a cópia do passo 4 existe e a mensagem cita o nome dela.
 - **Cópia mais antiga com 30 na pasta:** restaurar a mais antiga funciona e ela continua na pasta.
-- **Sobra `.restore-old/`** → recusa sem mudar nada.
+- **Sobra `.restore-old/`** → guarda a sobra e segue; nada é apagado.
 
 ## O que ler
 docs/TEAM.md, este ticket, docs/adr/0003-dados-anexos-e-backup.md, docs/ARCHITECTURE.md ("Comandos"), `src/cli/backup.ts`, `src/core/backup.ts`.

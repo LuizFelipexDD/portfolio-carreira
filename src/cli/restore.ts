@@ -17,7 +17,10 @@ const dataDir = resolve(process.env.DATA_DIR ?? ".data-dev");
 const backupDir = backupDirFor(process.env.BACKUP_DIR, dataDir);
 
 try {
-  const { safetyBackup } = await restoreBackup({ dataDir, backupDir, source, now: new Date() });
+  const { safetyBackup, leftoverSaved } = await restoreBackup({ dataDir, backupDir, source, now: new Date() });
+  if (leftoverSaved) {
+    console.log(`Achei a sobra de um restaurar anterior que parou no meio e guardei em ${leftoverSaved}.`);
+  }
   console.log(
     safetyBackup ? `Cópia restaurada. O estado de antes ficou guardado na cópia ${safetyBackup}.` : "Cópia restaurada.",
   );

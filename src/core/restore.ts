@@ -1,18 +1,8 @@
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import Database from "better-sqlite3";
-import { backupDatabase } from "./backup.ts";
+import { backupDatabase, createFolder, stampOf } from "./backup.ts";
 import { latestSchemaVersion } from "./db.ts";
 
 /** Recusa ou falha do restaurar: a mensagem já está em português, pronta para o usuário. */
@@ -33,8 +23,28 @@ export type RestoreOptions = {
   rename?: (from: string, to: string) => void;
 };
 
-/** safetyBackup: nome da cópia do estado de antes (null quando não havia banco atual). */
-export type RestoreResult = { safetyBackup: string | null };
+/**
+ * safetyBackup: nome da cópia do estado de antes (só dos anexos quando não havia banco; null sem nada).
+ * leftoverSaved: nome da pasta onde ficou a sobra .restore-old de um restaurar interrompido.
+ */
+export type RestoreResult = { safetyBackup: string | null; leftoverSaved: string | null };
+
+/** Prefixos das pastas guardadas pelo restaurar. Não seguem AAAA-MM-DD_HHMMSS, então a limpeza nunca as apaga. */
+export const LEFTOVER_PREFIX = "sobra-restaurar_";
+export const ATTACHMENTS_PREFIX = "anexos-antes-de-restaurar_";
+
+/** Copia `from` para uma pasta nova `<prefixo><AAAA-MM-DD_HHMMSS>` em backupDir e devolve o nome. Em falha, não deixa pasta pela metade. */
+function keepAside(from: string, backupDir: string, prefix: string, now: Date): string {
+  mkdirSync(backupDir, { recursive: true });
+  const folder = createFolder(backupDir, `${prefix}${stampOf(now)}`);
+  try {
+    cpSync(from, folder.path, { recursive: true });
+  } catch (error) {
+    rmSync(folder.path, { recursive: true, force: true });
+    throw error;
+  }
+  return folder.name;
+}
 
 const refuse = (message: string): never => {
   throw new RestoreError(message);
@@ -91,15 +101,6 @@ function validateSource(source: string, latest: number): void {
   }
 }
 
-/** Cópia mais recente da pasta de backups, para indicar ao usuário. */
-function latestBackupName(backupDir: string): string | null {
-  if (!existsSync(backupDir)) return null;
-  const names = readdirSync(backupDir)
-    .filter((n) => /^\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/.test(n))
-    .sort();
-  return names.at(-1) ?? null;
-}
-
 /**
  * Restaura uma cópia de segurança (ticket 606, ADR 0003). Ordem obrigatória:
  * valida, confere se o programa está parado, prepara em .restore-new, guarda o estado atual, troca.
@@ -114,14 +115,6 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreRes
   const oldDir = join(dataDir, ".restore-old");
   const dbFile = join(dataDir, "portfolio.db");
   const attachments = join(dataDir, "attachments");
-
-  // Etapa 7: sobra de um restaurar interrompido no meio da troca.
-  if (existsSync(oldDir)) {
-    const last = latestBackupName(options.backupDir);
-    refuse(
-      `Não restaurei: um restaurar anterior parou no meio (existe ${oldDir}). Restaure a cópia mais recente${last ? ` (${last})` : ""} e, depois, apague essa pasta.`,
-    );
-  }
 
   validateSource(source, latest);
 
@@ -142,8 +135,28 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreRes
     }
   }
 
+  let leftoverSaved: string | null = null;
   let safetyBackup: string | null = null;
   try {
+    // Etapa 7: sobra de um restaurar interrompido no meio da troca. Nada é apagado: a sobra vai
+    // para uma pasta própria em BACKUP_DIR, que a limpeza das 30 cópias não reconhece e nunca apaga.
+    if (existsSync(oldDir)) {
+      try {
+        leftoverSaved = keepAside(oldDir, options.backupDir, LEFTOVER_PREFIX, options.now);
+      } catch (error) {
+        refuse(
+          `Não restaurei: achei a sobra de um restaurar anterior que parou no meio e não consegui guardá-la (${error instanceof Error ? error.message : String(error)}). Nada foi trocado.`,
+        );
+      }
+      try {
+        rmSync(oldDir, { recursive: true, force: true });
+      } catch {
+        refuse(
+          `Não restaurei: guardei a sobra de um restaurar anterior em ${leftoverSaved}, mas não consegui tirá-la da pasta de dados. Nada foi trocado.`,
+        );
+      }
+    }
+
     // Etapa 3: prepara a cópia ao lado dos dados; a pasta de origem nunca é alterada.
     rmSync(newDir, { recursive: true, force: true });
     mkdirSync(newDir, { recursive: true });
@@ -164,6 +177,15 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreRes
       } catch (error) {
         refuse(
           `Não restaurei: não consegui guardar uma cópia do estado atual antes de trocar (${error instanceof Error ? error.message : String(error)}). Nada foi trocado.`,
+        );
+      }
+    } else if (existsSync(attachments)) {
+      // Sem banco, mas com anexos: eles também não podem se perder na troca.
+      try {
+        safetyBackup = keepAside(attachments, options.backupDir, ATTACHMENTS_PREFIX, options.now);
+      } catch (error) {
+        refuse(
+          `Não restaurei: não consegui guardar uma cópia dos anexos atuais antes de trocar (${error instanceof Error ? error.message : String(error)}). Nada foi trocado.`,
         );
       }
     }
@@ -201,9 +223,13 @@ export async function restoreBackup(options: RestoreOptions): Promise<RestoreRes
       rmSync(newDir, { recursive: true, force: true });
     }
     const name = safetyBackup ?? basename(source);
-    refuse(`Não restaurei: a troca falhou. Nada foi trocado. Se algo parecer errado, restaure a cópia ${name}.`);
+    refuse(
+      undone
+        ? `Não restaurei: a troca falhou. Nada foi trocado. Se algo parecer errado, restaure a cópia ${name}.`
+        : `Não restaurei: a troca falhou no meio e não consegui desfazê-la por completo. Para voltar ao estado de antes, restaure a cópia ${name}.`,
+    );
   }
   rmSync(newDir, { recursive: true, force: true });
   rmSync(oldDir, { recursive: true, force: true });
-  return { safetyBackup };
+  return { safetyBackup, leftoverSaved };
 }
