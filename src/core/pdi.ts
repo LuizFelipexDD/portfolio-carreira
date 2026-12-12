@@ -232,9 +232,14 @@ export function createPdi(db: Database.Database, options: { today?: () => string
     `SELECT c.id, c.name FROM pdi_action_competency l JOIN competency c ON c.id = l.competency_id
      WHERE l.pdi_action_id = ? AND c.deleted_at IS NULL`,
   );
-  const clearCompetency = db.prepare<[number]>("DELETE FROM pdi_action_competency WHERE pdi_action_id = ?");
+  // "Nenhuma" só tira a ligação com Competência ativa; a da Lixeira fica para o restaurar (ADR 0008).
+  const clearCompetency = db.prepare<[number]>(
+    `DELETE FROM pdi_action_competency WHERE pdi_action_id = ?
+     AND competency_id IN (SELECT id FROM competency WHERE deleted_at IS NULL)`,
+  );
+  // Uma Competência por Ação: escolher outra substitui também a ligação guardada da Lixeira.
   const linkCompetency = db.prepare<[number, number]>(
-    "INSERT INTO pdi_action_competency (pdi_action_id, competency_id) VALUES (?, ?)",
+    "INSERT OR REPLACE INTO pdi_action_competency (pdi_action_id, competency_id) VALUES (?, ?)",
   );
 
   /** Liga (ou tira, com null) a Competência da Ação. Só Competência ativa; senão, erro em competencyId. */
