@@ -352,7 +352,7 @@ input {
   border-radius: var(--r-pill);
   padding: var(--sp-12) var(--sp-24);
   cursor: pointer;
-  min-height: var(--hit-lg);
+  min-height: var(--hit-md);
 }
 .save:hover {
   background: var(--acc-d);
@@ -514,7 +514,7 @@ input {
   border-radius: var(--r-pill);
   padding: var(--sp-12) var(--sp-22);
   cursor: pointer;
-  min-height: var(--hit-lg);
+  min-height: var(--hit-md);
 }
 .ghost {
   border: var(--bw) solid var(--field-line);
@@ -1603,4 +1603,27 @@ fieldset.field > legend.q {
 .pdi-act .pdi-act-comp a {
   color: var(--acc-d);
   font-weight: var(--fw-semibold);
+}
+/* 603b · Anexo (Certificado / Documento da Avaliação). */
+.att-name {
+  margin: var(--sp-4) 0;
+  overflow-wrap: anywhere;
+}
+.att-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-8);
+}
+.att-btn {
+  min-height: var(--hit-md);
+}
+.att-line {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.att-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-md);
 }

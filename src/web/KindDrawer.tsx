@@ -1,4 +1,13 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type AttachmentChange,
+  AttachmentError,
+  AttachmentField,
+  applyAttachment,
+  attachmentOf,
+  sizeError,
+  TYPE_ERROR,
+} from "./AttachmentField.tsx";
 import { ApiError, api, type Delivery, type RecordItem, recordsApi } from "./api.ts";
 import { dayMonth, todayIso } from "./format.ts";
 import { type FieldSpec, type FieldValues, idsOf, initialValues, payloadOf, type RecordKindUi } from "./records.ts";
@@ -59,6 +68,12 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  // 603b: o item já salvo nesta gaveta (o envio do arquivo pode falhar depois de salvar o item).
+  const [current, setCurrent] = useState<RecordItem | null>(editing);
+  const [change, setChange] = useState<AttachmentChange>({ kind: "none" });
+  const [attError, setAttError] = useState("");
+  const attFocus = useRef<HTMLButtonElement>(null);
+  const att = ui.attachment;
   const formRef = useRef<HTMLFormElement>(null);
   const openedAt = useRef(Date.now());
   const formId = `f-${ui.kind}`;
@@ -97,11 +112,37 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
   async function save(event?: FormEvent) {
     event?.preventDefault();
     if (saving) return;
+    // 603b: arquivo recusado ao escolher (ex.: maior que 20 MB): a gaveta não salva até escolher outro.
+    if (attError) {
+      attFocus.current?.focus();
+      return;
+    }
     setSaving(true);
     try {
       const api = recordsApi(ui.plural);
       const body = payloadOf(ui.fields, values);
-      const saved = editing ? await api.update(editing.id, body) : await api.create(body);
+      const saved = current ? await api.update(current.id, body) : await api.create(body);
+      setCurrent(saved);
+      if (att && change.kind !== "none") {
+        try {
+          await applyAttachment(ui.plural, saved.id, change);
+        } catch (err) {
+          const status = err instanceof AttachmentError ? err.status : 0;
+          if (status === 400 || status === 413) {
+            const file = change.kind === "file" ? change.file : null;
+            setAttError(status === 413 && file ? sizeError(file.size) : TYPE_ERROR);
+            setError("");
+          } else {
+            setAttError("");
+            setError(
+              `${ui.article === "a" ? "A" : "O"} ${ui.singular} foi ${ui.article === "a" ? "salva" : "salvo"}, mas o arquivo não foi enviado. Tente de novo.`,
+            );
+          }
+          if (att.extra) formRef.current?.querySelector("details")?.setAttribute("open", "");
+          attFocus.current?.focus();
+          return;
+        }
+      }
       onSaved(saved, Math.round((Date.now() - openedAt.current) / 1000), editing !== null);
     } catch (err) {
       // A regra mora no core: a tela mostra as mensagens que a API devolve, campo a campo.
@@ -140,6 +181,23 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
     />
   );
 
+  const attachmentField = att ? (
+    <AttachmentField
+      id={`${formId}-attachment`}
+      legend={att.legend}
+      href={current ? `/api/${ui.plural}/${current.id}/attachment` : ""}
+      saved={attachmentOf(current)}
+      change={change}
+      error={attError}
+      focusRef={attFocus}
+      onChange={(c) => {
+        setChange(c);
+        setAttError("");
+      }}
+      onError={setAttError}
+    />
+  ) : null;
+
   /** 601a: o Tab fica preso na gaveta (do último volta ao primeiro, e ao contrário com Shift). */
   function trapTab(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Tab") return;
@@ -175,10 +233,12 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
         <form ref={formRef} className="db" id={formId} noValidate onSubmit={save} onKeyDown={onKeyDown}>
           {editing ? null : switcher}
           {shown.filter((f) => !f.extra).map(render)}
+          {att && !att.extra ? attachmentField : null}
           {hasExtra ? (
-            <details className="extra" open={extraFilled || undefined}>
+            <details className="extra" open={extraFilled || (att?.extra && attachmentOf(editing)) ? true : undefined}>
               <summary>Quer contar mais?</summary>
               {shown.filter((f) => f.extra).map(render)}
+              {att?.extra ? attachmentField : null}
             </details>
           ) : null}
           <div className="err" role="alert">
@@ -188,7 +248,7 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
         <div className="df">
           <span className="meta">Ctrl+Enter também salva.</span>
           <button className="save" type="submit" form={formId} disabled={saving}>
-            {ui.saveLabel ?? (editing ? "Salvar alterações" : `Salvar ${ui.singular}`)}
+            {saving ? "Salvando…" : (ui.saveLabel ?? (editing ? "Salvar alterações" : `Salvar ${ui.singular}`))}
           </button>
         </div>
       </div>
