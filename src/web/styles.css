@@ -1048,6 +1048,7 @@ fieldset.field > legend.q {
   border-radius: var(--r-pill);
   padding: var(--sp-2) var(--sp-10);
   background: var(--white);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .fill {
@@ -1561,4 +1562,45 @@ fieldset.field > legend.q {
 }
 .last-ap .ghost {
   margin-top: var(--sp-8);
+}
+/* Ticket 601b · Etiquetas de Competência na gaveta (chip com × de 32 px) e a Competência no cartão da Ação. */
+.tag-chips {
+  margin-bottom: var(--sp-8);
+}
+.chips.tag-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 100%;
+  padding: 0 0 0 var(--sp-10);
+  color: var(--ink);
+}
+.chips.tag-chips li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chip-x {
+  flex: none;
+  width: var(--hit-xs);
+  height: var(--hit-xs);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-16);
+  cursor: pointer;
+}
+.chip-x:hover {
+  background: var(--acc-w);
+}
+.pdi-act-comp {
+  margin: 0 0 var(--sp-8);
+  font-size: var(--fs-13);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pdi-act .pdi-act-comp a {
+  color: var(--acc-d);
+  font-weight: var(--fw-semibold);
 }

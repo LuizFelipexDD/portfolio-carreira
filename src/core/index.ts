@@ -2,6 +2,7 @@ import type Database from "better-sqlite3";
 import { createAppraisals, type LastAppraisal } from "./appraisal.ts";
 import { type BackupResult, backupDatabase } from "./backup.ts";
 import { createCompetencies } from "./competency.ts";
+import { withCompetencies } from "./competency-links.ts";
 import { createCourses } from "./course.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
@@ -9,7 +10,7 @@ import { createFeedbacks } from "./feedback.ts";
 import { createOutcomes } from "./outcome.ts";
 import { createPanel, type MonthSummary, type RecentFeedback } from "./panel.ts";
 import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
-import { DeliveryInput, parse, Year } from "./schemas.ts";
+import { DeliveryDetails, DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { APPRAISAL_MESSAGES, type Appraisal, type LastAppraisal } from "./appraisal.ts";
@@ -73,6 +74,12 @@ export type Delivery = {
   id: number;
   date: string;
   title: string;
+  whatWasDone: string | null;
+  valueDelivered: string | null;
+  challenges: string | null;
+  howSolved: string | null;
+  /** Nomes das Competências ligadas, em ordem alfabética (ticket 601b). */
+  competencies: string[];
   createdAt: string;
   updatedAt: string;
 };
@@ -95,12 +102,29 @@ export type Dashboard = {
 
 export type ListOptions = { year?: number };
 
-type DeliveryRow = { id: number; date: string; title: string; created_at: string; updated_at: string };
+type DeliveryRow = {
+  id: number;
+  date: string;
+  title: string;
+  what_was_done: string | null;
+  value_delivered: string | null;
+  challenges: string | null;
+  how_solved: string | null;
+  created_at: string;
+  updated_at: string;
+};
 
-const toDelivery = (row: DeliveryRow): Delivery => ({
+const DELIVERY_COLUMNS =
+  "id, date, title, what_was_done, value_delivered, challenges, how_solved, created_at, updated_at";
+
+const toDelivery = (row: DeliveryRow): Omit<Delivery, "competencies"> => ({
   id: row.id,
   date: row.date,
   title: row.title,
+  whatWasDone: row.what_was_done,
+  valueDelivered: row.value_delivered,
+  challenges: row.challenges,
+  howSolved: row.how_solved,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -177,16 +201,16 @@ export async function openPortfolioForServer({
 }
 
 function portfolioOn(db: Database.Database, timeZone?: string) {
-  const insert = db.prepare<[string, string, string, string], DeliveryRow>(
-    `INSERT INTO delivery (date, title, created_at, updated_at) VALUES (?, ?, ?, ?)
-     RETURNING id, date, title, created_at, updated_at`,
+  const insert = db.prepare<unknown[], DeliveryRow>(
+    `INSERT INTO delivery (date, title, what_was_done, value_delivered, challenges, how_solved, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${DELIVERY_COLUMNS}`,
   );
   const listAll = db.prepare<[], DeliveryRow>(
-    `SELECT id, date, title, created_at, updated_at FROM delivery
+    `SELECT ${DELIVERY_COLUMNS} FROM delivery
      WHERE deleted_at IS NULL ORDER BY date DESC, id DESC`,
   );
   const listByYear = db.prepare<[string, string], DeliveryRow>(
-    `SELECT id, date, title, created_at, updated_at FROM delivery
+    `SELECT ${DELIVERY_COLUMNS} FROM delivery
      WHERE deleted_at IS NULL AND date BETWEEN ? AND ? ORDER BY date DESC, id DESC`,
   );
   const countByYear = db.prepare<[string, string], { n: number }>(
@@ -195,21 +219,32 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   const markDeleted = db.prepare<[string, string, number]>(
     "UPDATE delivery SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL",
   );
-  const updateActive = db.prepare<[string, string, string, number], DeliveryRow>(
-    `UPDATE delivery SET date = ?, title = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL
-     RETURNING id, date, title, created_at, updated_at`,
+  // Cada campo opcional vem com uma chave "mudou?": ausente ao editar mantém o que estava gravado.
+  const updateActive = db.prepare<unknown[], DeliveryRow>(
+    `UPDATE delivery SET date = ?, title = ?,
+       what_was_done = CASE WHEN ? THEN ? ELSE what_was_done END,
+       value_delivered = CASE WHEN ? THEN ? ELSE value_delivered END,
+       challenges = CASE WHEN ? THEN ? ELSE challenges END,
+       how_solved = CASE WHEN ? THEN ? ELSE how_solved END,
+       updated_at = ? WHERE id = ? AND deleted_at IS NULL
+     RETURNING ${DELIVERY_COLUMNS}`,
   );
+  const readDelivery = (input: unknown) => {
+    const data = asObject(input);
+    return { ...parse(DeliveryInput, data), ...parse(DeliveryDetails, data) };
+  };
+  const DETAIL_FIELDS = ["whatWasDone", "valueDelivered", "challenges", "howSolved"] as const;
 
-  const deliveries = {
-    create(input: unknown): Delivery {
-      const { date, title } = parse(DeliveryInput, asObject(input));
+  const deliveryRecords = {
+    create(input: unknown) {
+      const d = readDelivery(input);
       const now = new Date().toISOString();
-      const row = insert.get(date, title, now, now);
+      const row = insert.get(d.date, d.title, ...DETAIL_FIELDS.map((f) => d[f] ?? null), now, now);
       if (!row) throw new Error("A Entrega não foi gravada.");
       return toDelivery(row);
     },
 
-    list(options: ListOptions = {}): Delivery[] {
+    list(options: ListOptions = {}) {
       if (options.year === undefined) return listAll.all().map(toDelivery);
       const { from, to } = yearRange(parse(Year, options.year, "year"));
       return listByYear.all(from, to).map(toDelivery);
@@ -221,13 +256,16 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
       return markDeleted.run(now, now, id).changes > 0;
     },
 
-    /** Edita título e data. null se a Entrega não existe ou está na Lixeira (só leitura). */
-    update(id: number, input: unknown): Delivery | null {
-      const { date, title } = parse(DeliveryInput, asObject(input));
-      const row = updateActive.get(date, title, new Date().toISOString(), id);
+    /** Edita título, data e o que vier dos campos opcionais. null se a Entrega não existe ou está na Lixeira (só leitura). */
+    update(id: number, input: unknown) {
+      const d = readDelivery(input);
+      const changes = DETAIL_FIELDS.flatMap((f) => [d[f] === undefined ? 0 : 1, d[f] ?? null]);
+      const row = updateActive.get(d.date, d.title, ...changes, new Date().toISOString(), id);
       return row ? toDelivery(row) : null;
     },
   };
+  /** Entregas com os 4 campos do Brief e as etiquetas de Competência (ticket 601b). */
+  const deliveries = withCompetencies(db, deliveryRecords, "delivery_competency", "delivery_id", readDelivery);
 
   const pdi = createPdi(db, { today: () => localToday(timeZone) });
   /** Feedbacks (ticket 201), na base comum de records.ts. */

@@ -1,6 +1,28 @@
 // Chamadas à API do próprio sistema (mesma origem). Tipos espelham as respostas de src/server.
 
-export type Delivery = { id: number; date: string; title: string; createdAt: string; updatedAt: string };
+export type Delivery = {
+  id: number;
+  date: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Ticket 601b: campos do Brief (opcionais) e nomes das Competências ligadas, em ordem alfabética. */
+  whatWasDone?: string | null;
+  valueDelivered?: string | null;
+  challenges?: string | null;
+  howSolved?: string | null;
+  competencies?: string[];
+};
+/** Corpo de gravar uma Entrega (601b: os 4 campos e as etiquetas são opcionais). */
+export type DeliveryInput = {
+  date: string;
+  title: string;
+  whatWasDone?: string | null;
+  valueDelivered?: string | null;
+  challenges?: string | null;
+  howSolved?: string | null;
+  competencies?: string[];
+};
 /** pdi: contas de cada bloco e o checklist "O que fazer", prontos do core (ticket 103). */
 export type Dashboard = {
   year: number;
@@ -59,7 +81,7 @@ export const api = {
   dashboard: (year?: number) =>
     request<Dashboard>(year === undefined ? "/api/dashboard" : `/api/dashboard?year=${encodeURIComponent(year)}`),
   deliveries: () => request<Delivery[]>("/api/deliveries"),
-  createDelivery: (input: { date: string; title: string }) =>
+  createDelivery: (input: DeliveryInput) =>
     request<Delivery>("/api/deliveries", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -67,7 +89,7 @@ export const api = {
     }),
 
   // Ticket 101: editar, apagar e Lixeira. DELETE e restaurar mandam JSON {} por causa do gancho do ADR 0005.
-  updateDelivery: (id: number, input: { date: string; title: string }) =>
+  updateDelivery: (id: number, input: DeliveryInput) =>
     request<Delivery>(`/api/deliveries/${id}`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
@@ -106,6 +128,9 @@ export type PdiAction = {
   dueDate: string | null;
   status: PdiStatus;
   overdue: boolean;
+  /** Ticket 601b: Competência ligada (opcional). */
+  competencyId: number | null;
+  competencyName: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -171,9 +196,11 @@ export const pdiApi = {
   createGoal: (input: { term: PdiTerm; text: string }) => write<PdiGoal>("POST", "/api/pdi/goals", input),
   updateGoal: (id: number, text: string) => write<PdiGoal>("PUT", `/api/pdi/goals/${id}`, { text }),
   removeGoal: (id: number) => write<null>("DELETE", `/api/pdi/goals/${id}`),
-  createAction: (input: { goalId: number; title: string; dueDate: string }) =>
+  createAction: (input: { goalId: number; title: string; dueDate: string; competencyId: number | null }) =>
     write<PdiAction>("POST", "/api/pdi/actions", input),
-  updateAction: (id: number, patch: { goalId?: number; title?: string; dueDate?: string; status?: PdiStatus }) =>
-    write<PdiAction>("PUT", `/api/pdi/actions/${id}`, patch),
+  updateAction: (
+    id: number,
+    patch: { goalId?: number; title?: string; dueDate?: string; status?: PdiStatus; competencyId?: number | null },
+  ) => write<PdiAction>("PUT", `/api/pdi/actions/${id}`, patch),
   removeAction: (id: number) => write<null>("DELETE", `/api/pdi/actions/${id}`),
 };

@@ -6,6 +6,8 @@ export const MESSAGES = {
   titleTooLong: "Use no máximo 200 caracteres no título.",
   dateRequired: "Escolha a data da Entrega.",
   yearInvalid: "Escolha um ano válido.",
+  detailInvalid: "Escreva só texto neste campo.",
+  detailTooLong: "Use no máximo 5000 caracteres neste campo.",
 } as const;
 
 /** AAAA-MM-DD que existe no calendário (2026-02-30 não passa). */
@@ -38,6 +40,26 @@ export const DeliveryInput = z.object({
 });
 
 export type DeliveryInput = z.infer<typeof DeliveryInput>;
+
+const DETAIL_MAX = 5000;
+/** Campo opcional da Entrega (ticket 601b): ausente fica undefined (editar mantém); em branco vira null. */
+const detail = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+  z
+    .string({ error: MESSAGES.detailInvalid })
+    .trim()
+    .refine((v) => visibleLength(v) <= DETAIL_MAX, { error: MESSAGES.detailTooLong })
+    .nullable()
+    .optional(),
+);
+
+/** Os 4 campos da Entrega do Brief: o que foi feito, valor entregue, desafios e como resolvi. */
+export const DeliveryDetails = z.object({
+  whatWasDone: detail,
+  valueDelivered: detail,
+  challenges: detail,
+  howSolved: detail,
+});
 
 export const Year = z.coerce
   .number({ error: MESSAGES.yearInvalid })
