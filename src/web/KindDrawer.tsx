@@ -65,6 +65,26 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
   const shown = ui.fields.filter((f) => !f.when || f.when(values));
   const hasExtra = shown.some((f) => f.extra);
   const extraFilled = ui.fields.some((f) => f.extra && values[f.name]);
+  // 602: aviso de repetido (ex.: ciclo da Avaliação). Só avisa; quem decide é a pessoa.
+  const [others, setOthers] = useState<RecordItem[]>([]);
+  const dup = ui.duplicate;
+  useEffect(() => {
+    if (!dup) return;
+    let live = true;
+    recordsApi(ui.plural)
+      .list()
+      .then((list) => live && setOthers(list))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [dup, ui.plural]);
+  const keyOf = (v: unknown) => (typeof v === "string" ? v.trim().toLocaleLowerCase("pt-BR") : "");
+  const typed = dup ? keyOf(values[dup.field]) : "";
+  const repeated =
+    dup && typed !== "" && others.some((o) => o.id !== editing?.id && keyOf(o[dup.field]) === typed)
+      ? dup.message
+      : undefined;
 
   useEffect(() => {
     // O foco vai ao primeiro campo do tipo, não ao seletor "Entrega | ..." (ticket 202).
@@ -114,6 +134,7 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
       field={field}
       value={values[field.name] ?? null}
       error={fieldErrors[field.name]}
+      warning={dup?.field === field.name ? (repeated ?? "") : undefined}
       onChange={(v) => set(field.name, v)}
     />
   );
@@ -166,7 +187,7 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
         <div className="df">
           <span className="meta">Ctrl+Enter também salva.</span>
           <button className="save" type="submit" form={formId} disabled={saving}>
-            {editing ? "Salvar alterações" : `Salvar ${ui.singular}`}
+            {ui.saveLabel ?? (editing ? "Salvar alterações" : `Salvar ${ui.singular}`)}
           </button>
         </div>
       </div>
@@ -179,12 +200,14 @@ function Field({
   field,
   value,
   error,
+  warning,
   onChange,
 }: {
   id: string;
   field: FieldSpec;
   value: string | null;
   error?: string;
+  warning?: string;
   onChange: (value: string | null) => void;
 }) {
   const errId = `${id}-err`;
@@ -260,6 +283,11 @@ function Field({
       </p>
       {control}
       {field.help ? <p className="meta">{field.help}</p> : null}
+      {warning === undefined ? null : (
+        <p className="meta" role="status">
+          {warning}
+        </p>
+      )}
       {error ? (
         <p className="field-err" id={errId}>
           {error}

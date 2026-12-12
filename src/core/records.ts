@@ -13,14 +13,16 @@ export type RecordKindConfig<S extends z.ZodType> = {
   columns: ColumnSpec;
   /** Esquema da entrada: devolve um objeto com exatamente os campos de columns. */
   schema: S;
-  /** Ex.: "date DESC, id DESC". */
+  /** Ex.: "date DESC, id DESC" ou "COALESCE(period_end, period_start) DESC, id DESC". */
   orderBy: string;
 };
 
 export type RecordOf<S extends z.ZodType> = { id: number } & z.infer<S> & { createdAt: string; updatedAt: string };
 
 const IDENTIFIER = /^[a-z][a-z0-9_]*$/;
-const ORDER_BY = /^[a-z][a-z0-9_]*( (ASC|DESC))?(, [a-z][a-z0-9_]*( (ASC|DESC))?)*$/;
+/** Termo da ordem: coluna, substr(coluna, n, n) ou COALESCE de colunas e substr (ADR 0008, Avaliação). */
+const ORDER_TERM = String.raw`(?:[a-z][a-z0-9_]*|COALESCE\((?:[a-z][a-z0-9_]*|substr\([a-z][a-z0-9_]*, \d+, \d+\))(?:, (?:[a-z][a-z0-9_]*|substr\([a-z][a-z0-9_]*, \d+, \d+\)))*\))(?: (?:ASC|DESC))?`;
+const ORDER_BY = new RegExp(`^${ORDER_TERM}(?:, ${ORDER_TERM})*$`);
 
 /** Qualquer coisa que não seja um objeto simples vira {}, e cai nas mensagens em português dos campos. */
 const asObject = (input: unknown): object =>

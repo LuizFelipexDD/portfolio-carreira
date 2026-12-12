@@ -66,6 +66,10 @@ export type RecordKindUi = {
   menuGroup?: "registros" | "crescimento";
   /** 601a: lista corrida, sem títulos de mês ou de grupo (ex.: Competências, em ordem alfabética). */
   flat?: boolean;
+  /** 602: texto do botão de salvar, igual ao criar e ao editar (padrão: "Salvar X" e "Salvar alterações"). */
+  saveLabel?: string;
+  /** 602: aviso sem impedir quando o campo repete o de outro item (sem diferenciar maiúsculas). */
+  duplicate?: { field: string; message: string };
 };
 
 /** Valores do formulário em branco (ou do item, ao editar). */
