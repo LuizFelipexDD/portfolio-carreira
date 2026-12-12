@@ -41,6 +41,18 @@ type ListKind = {
 // biome-ignore lint/suspicious/noExplicitAny: cada entrada conhece o próprio formato; o handler é genérico.
 type Any = any;
 
+const MIME_NAME: Record<string, string> = {
+  "application/pdf": "PDF",
+  "image/png": "imagem PNG",
+  "image/jpeg": "imagem JPEG",
+  "image/webp": "imagem WebP",
+};
+/** 604b: só nome e tipo do anexo; nunca o nome guardado, o caminho ou o conteúdo. Sem anexo, a chave não vem (o teste do 404 fixa as chaves). */
+const attachmentOf = (a: { name: string; mime: string } | null | undefined) =>
+  a ? { attachment: { name: a.name, mime: a.mime } } : {};
+const attachmentText = (a: { name: string; mime: string } | undefined) =>
+  a ? ` · Anexo: ${a.name} (${MIME_NAME[a.mime] ?? a.mime})` : "";
+
 const inYear = (year?: number) => (item: { date: string }) =>
   year === undefined || item.date.slice(0, 4) === String(year);
 
@@ -74,8 +86,9 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
     empty: () => "Nenhum Curso registrado.",
     header: (n) => (n === 1 ? "1 Curso:" : `${n} Cursos, os em andamento primeiro:`),
     yearFilter: false,
-    list: (p) =>
-      p.courses.list().map(({ id, name, institution, status, completedOn, hours, learned }) => ({
+    list: (p) => {
+      const files = p.attachments.summaries("course");
+      return p.courses.list().map(({ id, name, institution, status, completedOn, hours, learned }) => ({
         id,
         name,
         institution,
@@ -83,11 +96,13 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
         completedOn,
         hours,
         learned,
-      })),
+        ...attachmentOf(files.get(id)),
+      }));
+    },
     line: (i: Any) =>
       `- #${i.id} · ${i.name} · ${orNone(i.institution)} · ${
         i.status === "completed" ? `Concluído em ${orNone(i.completedOn)}` : "Em andamento"
-      } · ${i.hours === null || i.hours === undefined ? NONE : `${i.hours} h`} · Aprendi: ${orNone(i.learned)}`,
+      } · ${i.hours === null || i.hours === undefined ? NONE : `${i.hours} h`} · Aprendi: ${orNone(i.learned)}${attachmentText(i.attachment)}`,
   },
   outcome: {
     plural: "Resultados",
@@ -129,19 +144,22 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
     empty: () => "Nenhuma Avaliação registrada.",
     header: (n) => (n === 1 ? "1 Avaliação:" : `${n} Avaliações, da mais recente para a mais antiga:`),
     yearFilter: false,
-    list: (p) =>
-      p.appraisals.list().map(({ id, cycle, periodStart, periodEnd, grade, summary }) => ({
+    list: (p) => {
+      const files = p.attachments.summaries("appraisal");
+      return p.appraisals.list().map(({ id, cycle, periodStart, periodEnd, grade, summary }) => ({
         id,
         cycle,
         periodStart,
         periodEnd,
         grade,
         summary,
-      })),
+        ...attachmentOf(files.get(id)),
+      }));
+    },
     line: (i: Any) =>
       `- #${i.id} · ${i.cycle} · ${i.periodStart || i.periodEnd ? `${orNone(i.periodStart)} a ${orNone(i.periodEnd)}` : "período não informado"} · Nota: ${orNone(
         i.grade,
-      )} · Resumo: ${orNone(i.summary)}`,
+      )} · Resumo: ${orNone(i.summary)}${attachmentText(i.attachment)}`,
   },
 };
 
@@ -189,11 +207,11 @@ function pdiResult(p: Portfolio) {
     lines.push(`${TERM_NAME[b.term] ?? b.term}:`);
     if (b.goals.length === 0) lines.push("  Nenhum Objetivo.");
     for (const g of b.goals) {
-      lines.push(`Objetivo: ${g.text}`);
+      lines.push(`Objetivo #${g.id}: ${g.text}`);
       if (g.actions.length === 0) lines.push("  - Nenhuma Ação.");
       for (const a of g.actions)
         lines.push(
-          `  - ${a.title} · ${a.dueDate ? `prazo ${a.dueDate}` : "sem prazo"} · ${ACTION_STATUS[a.status] ?? a.status}${
+          `  - #${a.id} · ${a.title} · ${a.dueDate ? `prazo ${a.dueDate}` : "sem prazo"} · ${ACTION_STATUS[a.status] ?? a.status}${
             a.overdue ? " · ATRASADA" : ""
           }`,
         );

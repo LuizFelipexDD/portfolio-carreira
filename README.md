@@ -46,13 +46,18 @@ Com o sistema rodando (`docker compose up -d --build`), rode uma vez:
 claude mcp add --scope user --transport stdio portfolio -- docker exec -i portfolio-carreira node src/mcp/main.ts
 ```
 
-Depois é só perguntar. O Claude Code usa a ferramenta `list_items` e lê os mesmos dados da tela: Entregas, Feedbacks, Cursos, Resultados e o PDI (o que está na Lixeira não aparece). Perguntas de exemplo:
+Depois é só pedir. O Claude Code lê os mesmos dados da tela com `list_items` (Entregas, Feedbacks, Cursos, Avaliações, Resultados, Competências e o PDI; o que está na Lixeira não aparece) e também grava, com as mesmas regras da tela. Perguntas e pedidos de exemplo:
 
 - "O que preciso fazer esta semana?" (lê as Ações do PDI, com prazo e atrasadas)
 - "Quais Feedbacks recebi no trimestre?"
 - "Quais Resultados tive este ano?"
 
-A IA só lê; criar, editar e apagar vem depois. Listas muito longas vêm cortadas nas 100 mais recentes, e a IA avisa e pode pedir um ano só.
+- "Registra uma Entrega de hoje: publiquei o painel de vendas"
+- "Edita o Resultado 3: a métrica agora é 35%"
+- "Marca a Ação 'Ler o livro' do PDI como feita"
+- "Apaga o Feedback 12" (vai para a Lixeira)
+
+Antes de gravar, a IA diz o que vai gravar; antes de apagar, pede confirmação. Apagar manda o item para a Lixeira, e dá para restaurar pela tela ou pedindo "restaura o Feedback 12". Antes de cada gravação o sistema faz uma cópia de segurança (no máximo uma por hora). Anexos continuam só pela tela. Listas muito longas vêm cortadas nas 100 mais recentes, e a IA avisa e pode pedir um ano só.
 
 ## Desenvolver
 

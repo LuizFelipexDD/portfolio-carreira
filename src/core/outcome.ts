@@ -145,6 +145,12 @@ export function createOutcomes(db: Database.Database) {
       return items.map((item) => withLinks(item, byOutcome.get(item.id) ?? []));
     },
 
+    /** 604b: um Resultado com as Entregas ligadas; null se não existe ou está na Lixeira. */
+    get(id: number): Outcome | null {
+      const item = base.get(id);
+      return item ? withLinks(item, linksOf.all(id)) : null;
+    },
+
     /** null se o Resultado não existe ou está na Lixeira. */
     update: (id: number, input: unknown): Outcome | null => updateTx(id, input),
 

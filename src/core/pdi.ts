@@ -295,9 +295,17 @@ export function createPdi(db: Database.Database, options: { today?: () => string
     return updated ? withCompetency(updated) : null;
   });
 
-  /** Regra 5: o Objetivo e as suas Ações ativas ganham o mesmo deleted_at, numa transação só. */
+  const lastActionDeleted = db.prepare<[number], { at: string | null }>(
+    "SELECT max(deleted_at) AS at FROM pdi_action WHERE goal_id = ?",
+  );
+
+  /** Regra 5: o Objetivo e as suas Ações ativas ganham o mesmo deleted_at, numa transação só. O carimbo fica
+   * depois do de qualquer Ação já apagada (mesmo milissegundo), para restaurar não trazer a Ação de volta. */
   const removeGoal = db.transaction((id: number): boolean => {
-    const now = new Date().toISOString();
+    const last = lastActionDeleted.get(id)?.at;
+    let at = Date.now();
+    if (last && Date.parse(last) >= at) at = Date.parse(last) + 1;
+    const now = new Date(at).toISOString();
     if (markGoalDeleted.run(now, now, id, PDI_ID).changes === 0) return false;
     markGoalActionsDeleted.run(now, now, id);
     return true;
@@ -348,6 +356,13 @@ export function createPdi(db: Database.Database, options: { today?: () => string
         return toGoal(row);
       },
 
+      /** 604b: um Objetivo fora da Lixeira, ou null. */
+      get(id: number): PdiGoal | null {
+        if (!isId(id)) return null;
+        const row = readGoal.get(id, PDI_ID);
+        return row ? toGoal(row) : null;
+      },
+
       /** Troca só o texto; term que vier é ignorado. null: o Objetivo não existe ou está na Lixeira. */
       update(id: number, input: unknown): PdiGoal | null {
         const { text } = parse(GoalPatch, asObject(input));
@@ -367,6 +382,13 @@ export function createPdi(db: Database.Database, options: { today?: () => string
       /** Nova Ação nasce A fazer, no prazo do seu Objetivo. Objetivo, título e prazo são obrigatórios. */
       create(input: unknown): PdiAction {
         return toAction(createAction(parse(ActionInput, asObject(input))), today());
+      },
+
+      /** 604b: uma Ação fora da Lixeira, ou null. */
+      get(id: number): PdiAction | null {
+        if (!isId(id)) return null;
+        const row = readAction.get(id, PDI_ID);
+        return row ? toAction(withCompetency(row), today()) : null;
       },
 
       /** Muda só o que veio; goalId move entre Objetivos do mesmo prazo. null: a Ação não existe ou está apagada. */
