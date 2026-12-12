@@ -248,7 +248,6 @@ test.describe("501 · Seta e animação do cartão de Ação", () => {
       const [a, c] = [await box(arrow(toggle)), await box(card(page, title))];
       return { x: a.x - c.x, y: a.y - c.y, width: a.width, height: a.height }; // relativa ao cartão (a página pode rolar)
     };
-    const a0 = await box(arrow(toggle));
     const r0 = await rel();
     await toggle.click();
     await settle(page, title);
@@ -262,6 +261,7 @@ test.describe("501 · Seta e animação do cartão de Ação", () => {
     expect(await rel()).toEqual(r0);
     const t = await box(toggle.locator(".pdi-act-title"));
     expect(t.height).toBeGreaterThan(30); // quebrou em mais de uma linha
-    expect(a0.y).toBeLessThan(t.y + 30); // seta alinhada à 1ª linha
+    const c1 = await box(card(page, title));
+    expect(r0.y).toBeLessThan(t.y - c1.y + 30); // seta alinhada à 1ª linha (relativo ao cartão: a página pode rolar ao abrir)
   });
 });
