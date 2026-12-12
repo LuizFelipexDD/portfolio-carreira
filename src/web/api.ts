@@ -10,6 +10,8 @@ export type Dashboard = {
   months: MonthSummary[];
   /** Ticket 403: os 5 Feedbacks mais recentes, sem filtro de ano. */
   recentFeedbacks: RecentFeedback[];
+  /** Ticket 602: a última Avaliação (ciclo e conceito), sem filtro de ano; null sem nenhuma. */
+  lastAppraisal: { cycle: string; grade: string | null } | null;
 };
 export type MonthItemKind = "delivery" | "outcome" | "feedback" | "course";
 export type MonthSummary = {

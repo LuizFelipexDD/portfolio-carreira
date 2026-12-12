@@ -432,6 +432,7 @@ export function App() {
               onToast={showToast}
               onChanged={load}
               onYear={changeYear}
+              onRegisterAppraisal={() => kinds.openNew("appraisal")}
             />
           ) : view === "competencia" ? (
             <CompetencyDetail

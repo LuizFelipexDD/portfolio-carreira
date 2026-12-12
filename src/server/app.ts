@@ -179,6 +179,7 @@ export async function buildApp({
   registerRecordRoutes(app, "feedbacks", portfolio.feedbacks, "Este Feedback não existe ou está na Lixeira.");
   registerRecordRoutes(app, "courses", portfolio.courses, "Este Curso não existe ou está na Lixeira.");
   registerRecordRoutes(app, "competencies", portfolio.competencies, "Esta Competência não existe ou está na Lixeira.");
+  registerRecordRoutes(app, "appraisals", portfolio.appraisals, "Esta Avaliação não existe ou está na Lixeira.");
   // Ticket 203: Resultados. A contagem por Entrega vem do core (confirmação de apagar a Entrega, critério 7).
   app.get<{ Querystring: { deliveryId?: string } }>("/api/outcomes/count", async (request, reply) => {
     const raw = request.query.deliveryId ?? "";

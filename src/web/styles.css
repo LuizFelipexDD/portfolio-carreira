@@ -1519,3 +1519,40 @@ fieldset.field > legend.q {
   /* biome-ignore lint/complexity/noImportantStyles: precisa vencer as transições específicas só durante a troca */
   transition: none !important;
 }
+
+/* 602: Avaliações. O ciclo abre e recolhe os textos; o resumo fechado mostra até 2 linhas. */
+.ap-toggle {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--hit-md);
+}
+.ap-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ap-sec h3 {
+  margin: var(--sp-8) 0 0;
+  font-size: var(--fs-14);
+}
+.ap-sec p {
+  margin: var(--sp-2) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ap-cycle {
+  margin: 0;
+  font: var(--fw-semibold) var(--fs-18) / var(--lh-title) var(--serif);
+  overflow-wrap: anywhere;
+}
+.last-ap .ghost {
+  margin-top: var(--sp-8);
+}
