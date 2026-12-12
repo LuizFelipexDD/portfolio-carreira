@@ -1,6 +1,7 @@
 // Ticket 201 · Configuração de tela do Feedback (textos do protótipo M2 e SYSTEM.md seção 9).
 import type { RecordItem } from "./api.ts";
 import type { RecordKindUi } from "./records.ts";
+import { TagChips } from "./TagField.tsx";
 
 const TYPE_LABEL: Record<string, string> = { praise: "Elogio", improvement: "Ponto de melhoria" };
 const CONTEXT_LABEL: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
@@ -39,6 +40,7 @@ export const FEEDBACK_UI: RecordKindUi = {
         { value: "informal", label: "Informal" },
       ],
     },
+    { name: "competencies", kind: "tags", label: "Competências", extra: true },
   ],
   titleOf: (item: RecordItem) => String(item.said ?? ""),
   dateOf: (item: RecordItem) => (typeof item.date === "string" ? item.date : null),
@@ -51,6 +53,7 @@ export const FEEDBACK_UI: RecordKindUi = {
         <span className={item.type === "improvement" ? "tag tag-imp" : "tag"}>{TYPE_LABEL[String(item.type)]}</span>
         {meta ? <span className="meta">{meta}</span> : null}
         <span className="entry-title quote">“{String(item.said ?? "")}”</span>
+        <TagChips names={item.competencies} />
       </>
     );
   },

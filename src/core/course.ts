@@ -1,8 +1,9 @@
 // Curso (GLOSSARY), ticket 202: só configura a base de src/core/records.ts.
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import { withCompetencies } from "./competency-links.ts";
 import { defineRecordKind, type RecordOf } from "./records.ts";
-import { isCalendarDate, visibleLength } from "./schemas.ts";
+import { isCalendarDate, parse, visibleLength } from "./schemas.ts";
 
 export const COURSE_STATUSES = ["in_progress", "completed"] as const;
 export type CourseStatus = (typeof COURSE_STATUSES)[number];
@@ -21,6 +22,9 @@ export const COURSE_MESSAGES = {
   learnedInvalid: "Escreva o que aprendeu só com texto.",
   learnedTooLong: `Use no máximo ${TEXT_MAX} caracteres no que aprendeu.`,
 } as const;
+
+const asObject = (input: unknown): object =>
+  typeof input === "object" && input !== null && !Array.isArray(input) ? input : {};
 
 /** Texto vazio ou só com espaços vira null. */
 const blankToNull = (value: unknown) => (typeof value === "string" && value.trim() === "" ? null : value);
@@ -75,7 +79,7 @@ const CourseInput = z.preprocess(
 );
 
 /** Curso = { id, name, institution, status, completedOn, hours, learned, createdAt, updatedAt } (tests/202.md). */
-export type Course = RecordOf<typeof CourseInput>;
+export type Course = RecordOf<typeof CourseInput> & { competencies: string[] };
 
 export function createCourses(db: Database.Database) {
   const base = defineRecordKind(db, {
@@ -95,8 +99,11 @@ export function createCourses(db: Database.Database) {
   const countDone = db.prepare<[], { n: number }>(
     "SELECT count(*) AS n FROM course WHERE status = 'completed' AND deleted_at IS NULL",
   );
+  const tagged = withCompetencies(db, base, "course_competency", "course_id", (input) =>
+    parse(CourseInput, asObject(input)),
+  );
   return {
-    ...base,
+    ...tagged,
     /** R6: Concluídos fora da Lixeira, sem filtro de ano (contador do Painel). */
     countCompleted: (): number => countDone.get()?.n ?? 0,
   };

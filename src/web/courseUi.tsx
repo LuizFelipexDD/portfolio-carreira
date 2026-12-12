@@ -1,6 +1,7 @@
 // Ticket 202 · Configuração de tela do Curso (textos do protótipo M2 e SYSTEM.md seção 9).
 import type { RecordItem } from "./api.ts";
 import type { RecordKindUi } from "./records.ts";
+import { TagChips } from "./TagField.tsx";
 
 const STATUS_LABEL: Record<string, string> = { in_progress: "Em andamento", completed: "Concluído" };
 
@@ -30,6 +31,7 @@ export const COURSE_UI: RecordKindUi = {
     { name: "institution", kind: "text", label: "Instituição", extra: true, placeholder: "Ex.: Alura" },
     { name: "hours", kind: "number", label: "Carga horária (horas)", extra: true, placeholder: "Ex.: 40" },
     { name: "learned", kind: "longtext", label: "O que aprendi", extra: true, rows: 3 },
+    { name: "competencies", kind: "tags", label: "Competências", extra: true },
   ],
   titleOf: (item: RecordItem) => String(item.name ?? ""),
   dateOf: (item: RecordItem) => (typeof item.completedOn === "string" ? item.completedOn : null),
@@ -45,6 +47,7 @@ export const COURSE_UI: RecordKindUi = {
         <span className={item.status === "completed" ? "tag" : "tag tag-imp"}>{STATUS_LABEL[String(item.status)]}</span>
         {meta ? <span className="meta">{meta}</span> : null}
         {item.learned ? <span className="meta">Aprendi: {String(item.learned)}</span> : null}
+        <TagChips names={item.competencies} />
       </>
     );
   },

@@ -10,6 +10,7 @@ import {
   type PdiStatus,
   type PdiTerm,
   pdiApi,
+  recordsApi,
 } from "./api.ts";
 import { CardMenu } from "./CardMenu.tsx";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
@@ -152,16 +153,28 @@ export function PdiView({ onToast, onModalChange, onChanged }: Props) {
     return null;
   }
 
-  async function saveAction(id: number | null, goalId: number, title: string, dueDate: string) {
+  async function saveAction(
+    id: number | null,
+    goalId: number,
+    title: string,
+    dueDate: string,
+    competencyId: number | null,
+  ) {
     let saved: PdiAction;
     try {
       saved =
         id === null
-          ? await pdiApi.createAction({ goalId, title, dueDate })
-          : await pdiApi.updateAction(id, { goalId, title, dueDate });
+          ? await pdiApi.createAction({ goalId, title, dueDate, competencyId })
+          : await pdiApi.updateAction(id, { goalId, title, dueDate, competencyId });
     } catch (err) {
       const fields = fieldsOf(err);
-      return fields.title ?? fields.dueDate ?? fields.goalId ?? messageOf(err, "Não foi possível salvar a Ação.");
+      return (
+        fields.title ??
+        fields.dueDate ??
+        fields.goalId ??
+        fields.competencyId ??
+        messageOf(err, "Não foi possível salvar a Ação.")
+      );
     }
     await reload();
     // Ação nova nasce recolhida: o foco vai para o título dela, que é visível. Editada continua aberta.
@@ -279,7 +292,13 @@ type LaneProps = {
   onEdit: (editing: Editing) => void;
   onCancel: (focus: string) => void;
   onSaveGoal: (term: PdiTerm, id: number | null, text: string) => Promise<string | null>;
-  onSaveAction: (id: number | null, goalId: number, title: string, dueDate: string) => Promise<string | null>;
+  onSaveAction: (
+    id: number | null,
+    goalId: number,
+    title: string,
+    dueDate: string,
+    competencyId: number | null,
+  ) => Promise<string | null>;
   onStatus: (action: PdiAction, status: PdiStatus) => void;
   onDelete: (target: ToDelete) => void;
   openActs: ReadonlySet<number>;
@@ -384,7 +403,9 @@ function GoalCard({
               action={action}
               goalId={action.goalId}
               onCancel={() => onCancel(`[data-edit="${action.id}"]`)}
-              onSave={(goalId, title, dueDate) => onSaveAction(action.id, goalId, title, dueDate)}
+              onSave={(goalId, title, dueDate, competencyId) =>
+                onSaveAction(action.id, goalId, title, dueDate, competencyId)
+              }
             />
           ) : (
             <ActionCard
@@ -402,7 +423,7 @@ function GoalCard({
           <ActionForm
             goalId={id}
             onCancel={() => onCancel(`[data-nag="${id}"]`)}
-            onSave={(goalId, title, dueDate) => onSaveAction(null, goalId, title, dueDate)}
+            onSave={(goalId, title, dueDate, competencyId) => onSaveAction(null, goalId, title, dueDate, competencyId)}
           />
         ) : (
           <button
@@ -492,6 +513,12 @@ function ActionCard({
             <span>{action.dueDate ? `Prazo: ${isoNumericDate(action.dueDate)}` : "Sem prazo"}</span>
             {action.overdue && <span className="pdi-late">Atrasada</span>}
           </div>
+          {/* 601b: só no cartão aberto (recolhido, a linha nem existe). */}
+          {open && action.competencyId !== null && action.competencyName ? (
+            <p className="pdi-act-comp">
+              Competência: <a href={`#competencias/${action.competencyId}`}>{action.competencyName}</a>
+            </p>
+          ) : null}
           <fieldset className="pdi-seg" aria-label={`Situação de ${action.title}`}>
             {STATUSES.map(([status, label]) => (
               <button
@@ -584,9 +611,23 @@ function ActionForm({
   action?: PdiAction;
   goalId: number;
   onCancel: () => void;
-  onSave: (goalId: number, title: string, dueDate: string) => Promise<string | null>;
+  onSave: (goalId: number, title: string, dueDate: string, competencyId: number | null) => Promise<string | null>;
 }) {
   const [title, setTitle] = useState(action?.title ?? "");
+  // 601b: Competência opcional; "" é Nenhuma. A lista vem das Competências ativas.
+  const [competencyId, setCompetencyId] = useState(action?.competencyId ? String(action.competencyId) : "");
+  const [competencies, setCompetencies] = useState<{ id: number; name: string }[] | null>(null);
+  const [listFailed, setListFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    recordsApi("competencies")
+      .list()
+      .then((list) => live && setCompetencies(list.map((c) => ({ id: c.id, name: String(c.name ?? "") }))))
+      .catch(() => live && setListFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
   const [dueDate, setDueDate] = useState(action?.dueDate ?? "");
   const [error, setError] = useState<{ field: "title" | "dueDate" | null; text: string }>({
     field: null,
@@ -610,7 +651,7 @@ function ActionForm({
     if (!title.trim()) return fail("title", MESSAGES.title);
     if (!dueDate) return fail("dueDate", MESSAGES.dueDate);
     setSaving(true);
-    const problem = await onSave(goalId, title.trim(), dueDate);
+    const problem = await onSave(goalId, title.trim(), dueDate, competencyId ? Number(competencyId) : null);
     setSaving(false);
     if (problem) fail(fieldOf(problem), problem);
   }
@@ -648,6 +689,40 @@ function ActionForm({
         aria-describedby="pdi-act-err"
         onChange={(e) => setDueDate(e.target.value)}
       />
+      <div className="pdi-label">
+        <label htmlFor="pdi-act-comp">Competência (opcional)</label>
+      </div>
+      <select
+        id="pdi-act-comp"
+        name="acao_competencia"
+        value={competencyId}
+        // Sem a lista, o campo fica travado no valor atual: nada de mostrar "Nenhuma" e gravar outra coisa.
+        disabled={competencies === null}
+        aria-describedby="pdi-act-comp-note"
+        onChange={(e) => setCompetencyId(e.target.value)}
+      >
+        {competencies === null ? (
+          <option value={competencyId}>
+            {listFailed ? (action?.competencyName ?? "Nenhuma") : "Carregando Competências…"}
+          </option>
+        ) : (
+          <>
+            <option value="">Nenhuma</option>
+            {competencies.map((c) => (
+              <option key={c.id} value={String(c.id)}>
+                {c.name}
+              </option>
+            ))}
+          </>
+        )}
+      </select>
+      {listFailed || competencies?.length === 0 ? (
+        <p className="meta" id="pdi-act-comp-note">
+          {listFailed
+            ? "Não deu para carregar as Competências. A ligação atual fica como está; tente de novo mais tarde."
+            : "Cadastre em Competências para ligar aqui."}
+        </p>
+      ) : null}
       <div className="err" id="pdi-act-err" role="alert">
         {error.text}
       </div>

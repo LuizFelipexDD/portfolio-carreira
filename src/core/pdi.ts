@@ -3,6 +3,7 @@
 // mostram (spec M1).
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import { TAG_MESSAGES } from "./competency-links.ts";
 import { ValidationError } from "./errors.ts";
 import { isCalendarDate, parse, visibleLength } from "./schemas.ts";
 
@@ -33,6 +34,9 @@ export type PdiAction = {
   dueDate: string | null;
   status: PdiStatus;
   overdue: boolean;
+  /** Competência ligada (ticket 601b); null sem ligação ou com a Competência na Lixeira. */
+  competencyId: number | null;
+  competencyName: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -88,14 +92,23 @@ const GoalId = z
   .positive({ error: PDI_MESSAGES.goalChoose })
   .max(Number.MAX_SAFE_INTEGER, { error: PDI_MESSAGES.goalChoose });
 
+const CompetencyId = z
+  .number({ error: TAG_MESSAGES.competencyChoose })
+  .int({ error: TAG_MESSAGES.competencyChoose })
+  .positive({ error: TAG_MESSAGES.competencyChoose })
+  .max(Number.MAX_SAFE_INTEGER, { error: TAG_MESSAGES.competencyChoose })
+  .nullable()
+  .optional();
+
 const GoalInput = z.object({ term: Term, text: GoalText });
 const GoalPatch = z.object({ text: GoalText });
-const ActionInput = z.object({ goalId: GoalId, title: Title, dueDate: DueDate });
+const ActionInput = z.object({ goalId: GoalId, title: Title, dueDate: DueDate, competencyId: CompetencyId });
 const ActionPatch = z.object({
   goalId: GoalId.optional(),
   title: Title.optional(),
   dueDate: DueDate.optional(),
   status: Status.optional(),
+  competencyId: CompetencyId,
 });
 
 const PDI_ID = 1;
@@ -107,6 +120,8 @@ type ActionRow = {
   title: string;
   due_date: string | null;
   status: PdiStatus;
+  competency_id?: number | null;
+  competency_name?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -136,6 +151,8 @@ const toAction = (row: ActionRow, today: string): PdiAction => ({
   dueDate: row.due_date,
   status: row.status,
   overdue: isOverdue(row, today),
+  competencyId: row.competency_id ?? null,
+  competencyName: row.competency_name ?? null,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -185,8 +202,11 @@ export function createPdi(db: Database.Database, options: { today?: () => string
 
   // Só as Ações ativas de Objetivos ativos. Ordem: prazo, sem prazo por último, depois id.
   const listActions = db.prepare<[number], ActionRow>(
-    `SELECT a.id, a.goal_id, a.term, a.title, a.due_date, a.status, a.created_at, a.updated_at
+    `SELECT a.id, a.goal_id, a.term, a.title, a.due_date, a.status, a.created_at, a.updated_at,
+       c.id AS competency_id, c.name AS competency_name
      FROM pdi_action a JOIN pdi_goal g ON g.id = a.goal_id
+     LEFT JOIN pdi_action_competency l ON l.pdi_action_id = a.id
+     LEFT JOIN competency c ON c.id = l.competency_id AND c.deleted_at IS NULL
      WHERE a.pdi_id = ? AND a.deleted_at IS NULL AND g.deleted_at IS NULL
      ORDER BY a.due_date IS NULL, a.due_date, a.id`,
   );
@@ -205,6 +225,38 @@ export function createPdi(db: Database.Database, options: { today?: () => string
     "UPDATE pdi_action SET deleted_at = ?, updated_at = ? WHERE id = ? AND pdi_id = ? AND deleted_at IS NULL",
   );
 
+  const activeCompetency = db.prepare<[number], { id: number; name: string }>(
+    "SELECT id, name FROM competency WHERE id = ? AND deleted_at IS NULL",
+  );
+  const linkedCompetency = db.prepare<[number], { id: number; name: string }>(
+    `SELECT c.id, c.name FROM pdi_action_competency l JOIN competency c ON c.id = l.competency_id
+     WHERE l.pdi_action_id = ? AND c.deleted_at IS NULL`,
+  );
+  // "Nenhuma" só tira a ligação com Competência ativa; a da Lixeira fica para o restaurar (ADR 0008).
+  const clearCompetency = db.prepare<[number]>(
+    `DELETE FROM pdi_action_competency WHERE pdi_action_id = ?
+     AND competency_id IN (SELECT id FROM competency WHERE deleted_at IS NULL)`,
+  );
+  // Uma Competência por Ação: escolher outra substitui também a ligação guardada da Lixeira.
+  const linkCompetency = db.prepare<[number, number]>(
+    "INSERT OR REPLACE INTO pdi_action_competency (pdi_action_id, competency_id) VALUES (?, ?)",
+  );
+
+  /** Liga (ou tira, com null) a Competência da Ação. Só Competência ativa; senão, erro em competencyId. */
+  const setCompetency = (actionId: number, competencyId: number | null) => {
+    if (competencyId !== null && !activeCompetency.get(competencyId)) {
+      throw new ValidationError({ competencyId: TAG_MESSAGES.competencyChoose });
+    }
+    clearCompetency.run(actionId);
+    if (competencyId !== null) linkCompetency.run(actionId, competencyId);
+  };
+
+  /** Linha da Ação com a Competência ligada, para devolver depois de gravar. */
+  const withCompetency = (row: ActionRow): ActionRow => {
+    const c = linkedCompetency.get(row.id);
+    return { ...row, competency_id: c?.id ?? null, competency_name: c?.name ?? null };
+  };
+
   /** Objetivo ativo para receber a Ação; senão, erro em goalId. */
   const activeGoal = (goalId: number): GoalRow => {
     const goal = readGoal.get(goalId, PDI_ID);
@@ -217,7 +269,8 @@ export function createPdi(db: Database.Database, options: { today?: () => string
     const now = new Date().toISOString();
     const row = insertAction.get(PDI_ID, goal.id, goal.term, input.title, input.dueDate, now, now);
     if (!row) throw new Error("A Ação não foi gravada.");
-    return row;
+    if (input.competencyId != null) setCompetency(row.id, input.competencyId);
+    return withCompetency(row);
   });
 
   const patchAction = db.transaction((id: number, patch: z.infer<typeof ActionPatch>): ActionRow | null => {
@@ -230,16 +283,16 @@ export function createPdi(db: Database.Database, options: { today?: () => string
       if (goal.term !== row.term) throw new ValidationError({ goalId: PDI_MESSAGES.goalOtherTerm });
       goalId = goal.id;
     }
-    return (
-      updateAction.get(
-        goalId,
-        patch.title ?? row.title,
-        patch.dueDate ?? row.due_date,
-        patch.status ?? row.status,
-        new Date().toISOString(),
-        id,
-      ) ?? null
+    if (patch.competencyId !== undefined) setCompetency(id, patch.competencyId);
+    const updated = updateAction.get(
+      goalId,
+      patch.title ?? row.title,
+      patch.dueDate ?? row.due_date,
+      patch.status ?? row.status,
+      new Date().toISOString(),
+      id,
     );
+    return updated ? withCompetency(updated) : null;
   });
 
   /** Regra 5: o Objetivo e as suas Ações ativas ganham o mesmo deleted_at, numa transação só. */

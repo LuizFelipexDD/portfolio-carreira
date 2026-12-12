@@ -1,6 +1,7 @@
 import type { Delivery } from "./api.ts";
 import { CardMenu } from "./CardMenu.tsx";
 import { deliveryDate } from "./format.ts";
+import { TagChips } from "./TagField.tsx";
 
 type Props = {
   deliveries: Delivery[] | null;
@@ -32,6 +33,7 @@ export function Deliveries({ deliveries, error, onEdit, onDelete }: Props) {
                   {deliveryDate(d.date)}
                 </time>
                 <span className="entry-title">{d.title}</span>
+                <TagChips names={d.competencies} />
               </div>
               <CardMenu
                 label={`Opções da Entrega ${d.title}`}

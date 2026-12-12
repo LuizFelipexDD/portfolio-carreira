@@ -2,6 +2,7 @@
 // Feedback agora; Curso (202) e Resultado (203) só acrescentam uma configuração em RECORD_KINDS.
 import type { ReactNode } from "react";
 import type { RecordItem } from "./api.ts";
+import { tagsOf, tagValueOf } from "./TagField.tsx";
 
 export type FieldValue = string | null;
 export type FieldValues = Record<string, FieldValue>;
@@ -26,6 +27,8 @@ export type FieldSpec =
   | (BaseField & { kind: "number"; placeholder?: string })
   /** Escolha múltipla de Entregas ativas (ticket 203). Valor: ids separados por vírgula; vai à API como number[]. */
   | (BaseField & { kind: "deliveries"; from: string })
+  /** 601b: etiquetas de Competência; valor uma por linha, vai à API como string[]. */
+  | (BaseField & { kind: "tags" })
   | (BaseField & {
       kind: "choice";
       options: readonly { value: string; label: string }[];
@@ -78,6 +81,7 @@ export function initialValues(fields: readonly FieldSpec[], item: RecordItem | n
   for (const field of fields) {
     const current = item?.[field.name];
     if (field.kind === "deliveries") values[field.name] = linkedIds(item?.[field.from]);
+    else if (field.kind === "tags") values[field.name] = tagValueOf(item?.[field.name]);
     else if (item) values[field.name] = current === null || current === undefined ? null : String(current);
     else if (field.kind === "date" && field.defaultToday) values[field.name] = today;
     else if (field.kind === "choice") values[field.name] = field.defaultValue ?? null;
@@ -96,6 +100,7 @@ export function payloadOf(fields: readonly FieldSpec[], values: FieldValues): Re
       continue;
     }
     if (field.kind === "deliveries") body[field.name] = idsOf(value);
+    else if (field.kind === "tags") body[field.name] = tagsOf(value);
     else if (field.kind === "choice" && field.numeric) body[field.name] = value === null ? null : Number(value);
     else if (field.kind === "number") body[field.name] = value === null || value.trim() === "" ? null : Number(value);
     else if (field.kind === "date") body[field.name] = value ?? "";

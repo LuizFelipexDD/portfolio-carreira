@@ -178,7 +178,13 @@ describe("404 · Tester", () => {
     await real.connect(transport);
     try {
       const { tools } = await real.listTools();
-      expect(tools.map((t) => t.name)).toEqual(["list_items"]);
+      expect(tools.map((t) => t.name)).toEqual([
+        "list_items",
+        "create_item",
+        "update_item",
+        "delete_item",
+        "restore_item",
+      ]); // 604a: + 4 de gravar
       for (const kind of ["delivery", "feedback", "course", "outcome", "pdi"]) {
         const r = await call({ kind }, real);
         expect(r.isError).toBe(false);

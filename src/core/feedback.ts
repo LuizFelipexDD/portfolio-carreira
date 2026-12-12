@@ -1,8 +1,9 @@
 // Feedback (GLOSSARY), ticket 201: só configura a base de src/core/records.ts.
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import { withCompetencies } from "./competency-links.ts";
 import { defineRecordKind, type RecordOf } from "./records.ts";
-import { isCalendarDate, visibleLength } from "./schemas.ts";
+import { isCalendarDate, parse, visibleLength } from "./schemas.ts";
 
 export const FEEDBACK_CONTEXTS = ["one_on_one", "appraisal", "informal"] as const;
 export const FEEDBACK_TYPES = ["praise", "improvement"] as const;
@@ -54,9 +55,18 @@ const FeedbackInput = z.object({
 });
 
 /** Feedback = { id, date, giver, context, said, type, createdAt, updatedAt } (docs/specs/tests/201.md). */
-export type Feedback = RecordOf<typeof FeedbackInput>;
+export type Feedback = RecordOf<typeof FeedbackInput> & { competencies: string[] };
 
+const asObject = (input: unknown): object =>
+  typeof input === "object" && input !== null && !Array.isArray(input) ? input : {};
+
+/** Feedbacks com as etiquetas de Competência (ticket 601b). */
 export const createFeedbacks = (db: Database.Database) =>
+  withCompetencies(db, createFeedbackRecords(db), "feedback_competency", "feedback_id", (input) =>
+    parse(FeedbackInput, asObject(input)),
+  );
+
+const createFeedbackRecords = (db: Database.Database) =>
   defineRecordKind(db, {
     table: "feedback",
     columns: [

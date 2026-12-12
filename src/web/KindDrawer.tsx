@@ -2,6 +2,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { ApiError, api, type Delivery, type RecordItem, recordsApi } from "./api.ts";
 import { dayMonth, todayIso } from "./format.ts";
 import { type FieldSpec, type FieldValues, idsOf, initialValues, payloadOf, type RecordKindUi } from "./records.ts";
+import { TagField } from "./TagField.tsx";
 
 export type RegisterKind = "delivery" | string;
 
@@ -223,6 +224,7 @@ function Field({
   if (field.kind === "deliveries") {
     return <DeliveryPicker id={id} label={field.label} value={value} error={error} onChange={onChange} />;
   }
+  if (field.kind === "tags") return <TagField id={id} value={value} error={error} onChange={onChange} />;
   if (field.kind === "choice") {
     return (
       <fieldset className="field">

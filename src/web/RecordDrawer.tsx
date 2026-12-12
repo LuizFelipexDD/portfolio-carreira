@@ -1,6 +1,23 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Delivery } from "./api.ts";
 import { todayIso } from "./format.ts";
+import { TagField, tagsOf, tagValueOf } from "./TagField.tsx";
+
+/** Ticket 601b · Campos do Brief em "Quer contar mais?" (todos opcionais, até 5000 letras no core). */
+const DETAILS = [
+  { name: "whatWasDone", label: "O que foi feito" },
+  { name: "valueDelivered", label: "Valor entregue" },
+  { name: "challenges", label: "Desafios" },
+  { name: "howSolved", label: "Como resolvi" },
+] as const;
+type DetailName = (typeof DETAILS)[number]["name"];
+type Details = Record<DetailName, string>;
+const detailsOf = (d: Delivery | null): Details => ({
+  whatWasDone: d?.whatWasDone ?? "",
+  valueDelivered: d?.valueDelivered ?? "",
+  challenges: d?.challenges ?? "",
+  howSolved: d?.howSolved ?? "",
+});
 
 type Props = {
   open: boolean;
@@ -15,11 +32,19 @@ type Props = {
   switcher?: ReactNode;
 };
 
+/** Primeiro campo de "Quer contar mais?" com erro do core (601b). */
+const extraError = (fields: Partial<Record<string, string>>) =>
+  [...DETAILS.map((f) => f.name), "competencies"].map((n) => [n, fields[n]]).find(([, t]) => !!t);
+
 /** Gaveta "Nova Entrega" ou "Editar Entrega": só os obrigatórios (título e data). */
 export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher }: Props) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayIso);
   const [error, setError] = useState("");
+  const [details, setDetails] = useState<Details>(() => detailsOf(editing));
+  const [tags, setTags] = useState<string | null>(() => tagValueOf(editing?.competencies));
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const extraRef = useRef<HTMLDetailsElement>(null);
   const [saving, setSaving] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
@@ -38,19 +63,26 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
     setShown(editing);
     setTitle(editing?.title ?? "");
     setDate(editing?.date ?? todayIso());
+    setDetails(detailsOf(editing));
+    setTags(tagValueOf(editing?.competencies));
+    setFieldErrors({});
     setError("");
   }
+
+  const extraFilled = !!tags || Object.values(details).some((v) => v.trim() !== "");
 
   async function save(event?: FormEvent) {
     event?.preventDefault();
     if (saving) return;
     setSaving(true);
     try {
-      const saved = editing
-        ? await api.updateDelivery(editing.id, { title, date })
-        : await api.createDelivery({ title, date });
+      const body = { title, date, ...details, competencies: tagsOf(tags) };
+      const saved = editing ? await api.updateDelivery(editing.id, body) : await api.createDelivery(body);
       setTitle("");
       setDate(todayIso());
+      setDetails(detailsOf(null));
+      setTags(null);
+      setFieldErrors({});
       setError("");
       onSaved(saved, Math.round((Date.now() - openedAt.current) / 1000), editing !== null);
     } catch (err) {
@@ -61,6 +93,13 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
       } else if (err instanceof ApiError && err.fields.date) {
         setError(err.fields.date);
         dateRef.current?.focus();
+      } else if (err instanceof ApiError && extraError(err.fields)) {
+        // Erro num campo de "Quer contar mais?": abre a seção e leva o foco ao campo.
+        const [name, text] = extraError(err.fields) as [string, string];
+        setFieldErrors({ [name]: text });
+        setError("Confira o que está marcado acima.");
+        extraRef.current?.setAttribute("open", "");
+        document.getElementById(`e-${name}`)?.focus();
       } else {
         setError(err instanceof Error ? err.message : "Não foi possível salvar. Tente de novo.");
       }
@@ -123,6 +162,33 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
                 : "Já vem com a data de hoje. Com título e data você já pode salvar."}
             </div>
           </div>
+          <details ref={extraRef} className="extra" open={extraFilled || undefined}>
+            <summary>Quer contar mais?</summary>
+            {DETAILS.map((f) => (
+              <div className="field" key={f.name}>
+                <p className="q">
+                  <label htmlFor={`e-${f.name}`}>{f.label}</label>
+                </p>
+                <textarea
+                  id={`e-${f.name}`}
+                  rows={3}
+                  value={details[f.name]}
+                  aria-invalid={fieldErrors[f.name] ? true : undefined}
+                  aria-describedby={fieldErrors[f.name] ? `e-${f.name}-err` : undefined}
+                  onChange={(e) => setDetails((d) => ({ ...d, [f.name]: e.target.value }))}
+                />
+                {fieldErrors[f.name] ? (
+                  <p className="field-err" id={`e-${f.name}-err`}>
+                    {fieldErrors[f.name]}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+            {/* Montado só com a gaveta aberta: as sugestões vêm frescas a cada vez. */}
+            {open ? (
+              <TagField id="e-competencies" value={tags} error={fieldErrors.competencies} onChange={setTags} />
+            ) : null}
+          </details>
           <div className="err" role="alert">
             {error}
           </div>
