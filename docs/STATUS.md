@@ -8,8 +8,8 @@
 | 1 | Painel (contadores, mês a mês, Feedbacks recentes, checklist do PDI) | feito |
 | 2a | Entregas, Resultados, Feedbacks, Cursos: registrar, ver, editar, apagar | feito (Curso sem Certificado) |
 | 2b | PDI (Objetivos e Ações) | feito (sem Competência na Ação, sem histórico) |
-| 2c | Competências | falta (601) |
-| 2d | Avaliações | falta (602) |
+| 2c | Competências | parcial: tela e evidências prontas; faltam etiquetas e Ação (601b) |
+| 2d | Avaliações | feito (sem documento anexo) |
 | 2e | Anexos (Certificado, documento da Avaliação) | falta (603) |
 | 3 | Marcar Ações do PDI no checklist | feito |
 | 4 | MCP: ler tudo | feito |
@@ -18,11 +18,12 @@
 | 5 | Restaurar uma cópia de segurança | falta (606) |
 | - | Histórico de PDIs | pendente (fora do M6) |
 
-- **Agora:** Marco 6 aberto em 2026-12-12 (`docs/specs/M6.md`): 601a a 606 planejados (8 partes mais o 605; o Arquiteto mediu 601, 603 e 604 acima de 3 h); Designer e Arquiteto primeiro. Antes, Marco 5 fechado em 2026-12-10 (`docs/specs/M5.md`): 501 a 504 feitos; o usuário atualizou o sistema real pelo `docs/roteiro-504.md` e confirmou que está tudo funcionando. Sem marco aberto: o usuário vai usar e trazer melhorias. Próximo marco sugerido: IA gravar (com Lixeira). Retro: `docs/retro/M5.md`.
+- **Hoje:** 601a e 602 na main; 606 em validação; 601b em construção; testes do 603a sendo escritos.
+- **Plano:** Marco 6 aberto em 2026-12-12 (`docs/specs/M6.md`): 601a a 606 planejados (8 partes mais o 605; o Arquiteto mediu 601, 603 e 604 acima de 3 h); Designer e Arquiteto primeiro. Antes, Marco 5 fechado em 2026-12-10 (`docs/specs/M5.md`): 501 a 504 feitos; o usuário atualizou o sistema real pelo `docs/roteiro-504.md` e confirmou que está tudo funcionando. Sem marco aberto: o usuário vai usar e trazer melhorias. Próximo marco sugerido: IA gravar (com Lixeira). Retro: `docs/retro/M5.md`.
 - **Antes:** Marco 4 (`docs/specs/M4.md`): 403 e 404 na main; 405: roteiro `docs/roteiro-405.md` e ensaio no Docker temporário prontos (PASS); espera o "ok" do usuário, que executa o roteiro. Os ajustes 401 e 402 também só chegam ao sistema real no 405.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
 - **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
-- **Main:** Marcos 0 a 5 completos, sem push. O sistema real roda a main (Marco 5).
+- **Main:** Marcos 0 a 5 completos mais o 601a e o 602, sem push. O sistema real roda o Marco 5.
 - **Fluxo v3 em vigor:** o usuário aprovou as 3 mudanças da retro e tirou o teto de delegações. Regras em `docs/TEAM.md`.
 - **Consumo de referência:** o M0 gastou ~3 milhões de tokens em 4 tickets (~750 mil por ticket).
 - **Detalhes técnicos do ambiente:** `docs/ARCHITECTURE.md`, seção "Ambiente do usuário".
@@ -52,8 +53,9 @@
 | 502 | 1 | feito (main) |
 | 503 | 0 | feito (main) |
 | 504 | 0 | feito (uso real confirmado) |
-| 601a/601b | 0 | planejado (M6) |
-| 602 | 0 | planejado (M6) |
+| 601a | 0 | feito (main) |
+| 601b | 0 | planejado (M6) |
+| 602 | 1 | feito (main) |
 | 603a/603b | 0 | planejado (M6) |
 | 604a/604b | 0 | planejado (M6) |
 | 606 | 0 | planejado (M6) |

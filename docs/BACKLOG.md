@@ -5,11 +5,11 @@
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · EM ANDAMENTO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
-| 601a | Competências: banco, tela e evidências | AFK | sim | Designer, Arquiteto (feitos) | planejado |
-| 602 | Avaliações | AFK | sim | Designer, Arquiteto (feitos) | planejado |
+| 601a | Competências: banco, tela e evidências | AFK | sim | Designer, Arquiteto (feitos) | feito (main 18ca287) |
+| 602 | Avaliações | AFK | sim | Designer, Arquiteto (feitos) | feito (main) |
 | 601b | Etiquetas em Entrega, Curso, Feedback; Competência na Ação; campos da Entrega do Brief | AFK | sim | 601a | planejado |
 | 603a | Anexos: banco, arquivos, cópias | AFK | sim | 602 | planejado |
-| 606 | Restaurar uma cópia de segurança | AFK | sim | nada | planejado |
+| 606 | Restaurar uma cópia de segurança | AFK | sim | nada | em validação |
 | 603b | Anexos na tela (Curso e Avaliação) | AFK | sim | 603a | planejado |
 | 604a | IA grava: ferramentas, cópia antes, Entrega, Feedback, Curso, Avaliação | AFK | sim | 601b, 602 | planejado |
 | 604b | IA grava: Resultado, Competência, PDI; lê anexos | AFK | sim | 604a, 603a | planejado |
@@ -20,6 +20,8 @@
 
 ## Sobras técnicas
 - Ver "Ideias futuras" (itens marcados M5, 401, 403/404, M2): achados não bloqueantes dos Reviewers e Testers.
+- (601a) A trava do Tab da gaveta não cobre select nem tabindex (a gaveta não tem nenhum hoje).
+- (602) Ordem das Avaliações repetida em 3 lugares; aviso de ciclo repetido não trata acentos compostos.
 
 ## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |

@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { createAppraisals, type LastAppraisal } from "./appraisal.ts";
 import { type BackupResult, backupDatabase } from "./backup.ts";
 import { createCompetencies } from "./competency.ts";
 import { createCourses } from "./course.ts";
@@ -11,6 +12,7 @@ import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
 import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
+export { APPRAISAL_MESSAGES, type Appraisal, type LastAppraisal } from "./appraisal.ts";
 export { type BackupResult, backupDirFor } from "./backup.ts";
 export {
   COMPETENCY_MESSAGES,
@@ -87,6 +89,8 @@ export type Dashboard = {
   months: MonthSummary[];
   /** Ticket 403: os 5 Feedbacks mais recentes, sem filtro de ano. */
   recentFeedbacks: RecentFeedback[];
+  /** Ticket 602: a 1ª Avaliação da lista (ciclo e conceito), sem filtro de ano; null sem nenhuma. */
+  lastAppraisal: LastAppraisal | null;
 };
 
 export type ListOptions = { year?: number };
@@ -234,6 +238,8 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   const outcomes = createOutcomes(db);
   /** Conta do Painel mês a mês e Feedbacks recentes (ticket 403). */
   const panel = createPanel(db);
+  /** Avaliações (ticket 602), na base comum de records.ts. */
+  const appraisals = createAppraisals(db);
 
   return {
     deliveries,
@@ -242,6 +248,7 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
     outcomes,
     /** Competências com evidências por ligação (ticket 601a). */
     competencies: createCompetencies(db),
+    appraisals,
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),
@@ -259,6 +266,7 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
         pdi: pdi.summary(),
         months: panel.months(year),
         recentFeedbacks: panel.recentFeedbacks(),
+        lastAppraisal: appraisals.last(),
       };
     },
 

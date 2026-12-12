@@ -23,6 +23,7 @@ const TRASHABLE = [
   { kind: "course", table: "course", title: "name", term: "NULL" },
   { kind: "outcome", table: "outcome", title: "description", term: "NULL" },
   { kind: "competency", table: "competency", title: "name", term: "NULL" },
+  { kind: "appraisal", table: "appraisal", title: "cycle", term: "NULL" },
 ] as const;
 
 export type TrashKind = (typeof TRASHABLE)[number]["kind"];
