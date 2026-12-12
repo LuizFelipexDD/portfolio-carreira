@@ -26,6 +26,8 @@ export const UNEXPECTED_FAILURE =
   "Não consegui concluir por um erro inesperado do sistema. Tente de novo; se repetir, confira se o sistema está ligado.";
 export const BACKUP_FAILED =
   "Não consegui fazer a cópia de segurança antes de gravar, então não gravei nada. Confira se o sistema está ligado e se a pasta de cópias tem espaço.";
+export const GOAL_TERM_FIXED =
+  "O prazo de um Objetivo não muda depois de criado, então não alterei nada. Para outro prazo, crie um Objetivo novo nesse prazo.";
 const SAY_FIRST = "Antes de gravar, diga ao usuário o que vai gravar. Antes de apagar, peça confirmação.";
 const AI_BACKUP_EVERY_MS = 60 * 60_000;
 const AI_BACKUPS_KEPT = 10;
@@ -155,14 +157,27 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
   };
 
   /** Erro do core vira isError com a frase dele; outro erro vira frase curta em português (detalhe só no stderr). */
+  /** Falha que não é do core: frase curta em português, detalhe só no stderr. */
+  const unexpected = (error: unknown) => {
+    console.error("[mcp] falha inesperada:", error);
+    return fail(UNEXPECTED_FAILURE);
+  };
+  /** Leitura feita antes de gravar: mesmo tratamento de erro da gravação. */
+  const safeRead = <T>(read: () => T): { ok: T } | { failed: ReturnType<typeof fail> } => {
+    try {
+      return { ok: read() };
+    } catch (error) {
+      return { failed: unexpected(error) };
+    }
+  };
+
   const guarded = async (run: () => ReturnType<typeof fail> | { content: ReturnType<typeof text> }) => {
     if (!(await ensureAiBackup())) return fail(BACKUP_FAILED);
     try {
       return run();
     } catch (error) {
       if (isValidationError(error) || isConflictError(error)) return fail(error.message);
-      console.error("[mcp] falha inesperada ao gravar:", error);
-      return fail(UNEXPECTED_FAILURE);
+      return unexpected(error);
     }
   };
 
@@ -228,8 +243,11 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
       const bad = unknownFields(e, d);
       if (bad) return bad;
       const api = e.api(portfolio);
-      const current = api.get(itemId);
+      const read = safeRead(() => api.get(itemId));
+      if ("failed" in read) return read.failed;
+      const current = read.ok;
       if (!current) return notFound(e, itemId);
+      if (k === "pdi_goal" && d.term !== undefined && d.term !== current.term) return fail(GOAL_TERM_FIXED);
       // Sobrepõe data ao que está gravado; ligações (competencies) só vão se vierem.
       const merged = e.merge
         ? e.merge(current, d)
@@ -258,7 +276,9 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     },
     async ({ kind: k, id: itemId }) => {
       const e = ENTRIES[k];
-      if (!e.api(portfolio).get(itemId)) return notFound(e, itemId);
+      const read = safeRead(() => e.api(portfolio).get(itemId));
+      if ("failed" in read) return read.failed;
+      if (!read.ok) return notFound(e, itemId);
       return guarded(() =>
         e.api(portfolio).remove(itemId)
           ? {
@@ -282,8 +302,9 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     },
     async ({ kind: k, id: itemId }) => {
       const e = ENTRIES[k];
-      if (!portfolio.trash.list().some((t) => t.kind === k && t.id === itemId))
-        return fail(`Não achei ${e.label} ${itemId} na Lixeira.`);
+      const read = safeRead(() => portfolio.trash.list().some((t) => t.kind === k && t.id === itemId));
+      if ("failed" in read) return read.failed;
+      if (!read.ok) return fail(`Não achei ${e.label} ${itemId} na Lixeira.`);
       return guarded(() =>
         portfolio.trash.restore(k, itemId)
           ? { structuredContent: { kind: k, id: itemId }, content: text(`${e.label} #${itemId} restaurad${e.g}.`) }
