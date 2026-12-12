@@ -2,6 +2,9 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Ticket 603b · Anexos na tela
+- No Curso dá para anexar o Certificado e, na Avaliação, o documento oficial (PDF ou imagem, até 20 MB), abrir em nova aba, trocar e remover. Ainda não está no seu computador.
+
 ## 2026-12-12 · Ticket 604a · A IA grava (primeira parte)
 - No Claude, a IA agora registra, edita, apaga (vai para a Lixeira) e restaura Entregas, Feedbacks, Cursos e Avaliações. Antes de gravar, faz uma cópia de segurança (no máximo uma por hora, à parte das suas).
 - Faltam Resultados, Competências e PDI (604b). Ainda não está no seu computador.
