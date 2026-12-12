@@ -6,10 +6,10 @@
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 601a | Competências: banco, tela e evidências | AFK | sim | Designer, Arquiteto (feitos) | feito (main 18ca287) |
-| 602 | Avaliações | AFK | sim | Designer, Arquiteto (feitos) | retrabalho 1 (cartão do Painel) |
+| 602 | Avaliações | AFK | sim | Designer, Arquiteto (feitos) | feito (main) |
 | 601b | Etiquetas em Entrega, Curso, Feedback; Competência na Ação; campos da Entrega do Brief | AFK | sim | 601a | planejado |
 | 603a | Anexos: banco, arquivos, cópias | AFK | sim | 602 | planejado |
-| 606 | Restaurar uma cópia de segurança | AFK | sim | nada | planejado |
+| 606 | Restaurar uma cópia de segurança | AFK | sim | nada | em validação |
 | 603b | Anexos na tela (Curso e Avaliação) | AFK | sim | 603a | planejado |
 | 604a | IA grava: ferramentas, cópia antes, Entrega, Feedback, Curso, Avaliação | AFK | sim | 601b, 602 | planejado |
 | 604b | IA grava: Resultado, Competência, PDI; lê anexos | AFK | sim | 604a, 603a | planejado |

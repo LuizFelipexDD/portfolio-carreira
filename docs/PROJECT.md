@@ -45,6 +45,7 @@
 ## Decisões delegadas e decisões do PM
 | Data | Decisão | Motivo |
 |---|---|---|
+| 2026-12-12 | Os campos "O que foi feito", "Valor entregue", "Desafios" e "Como resolvi" da Entrega aceitam até 5000 letras cada. | Sobra para um relato longo. |
 | 2026-12-12 | O nome de uma Competência aceita o mesmo tamanho (120 letras) na tela Competências e na etiqueta (601b). | Evita um nome que existe na tela e não pode ser marcado. |
 | 2026-12-09 | Itens apagados (pela tela ou pela IA) vão para uma Lixeira e podem ser restaurados por 30 dias. | O usuário liberou a IA para apagar; a Lixeira evita perda de dados por engano sem tirar esse poder. O usuário pode vetar. |
 | 2026-12-09 | Todos os dados ficam só no computador do usuário; saem apenas quando ele pede algo à IA. | Entregas da empresa podem ser sigilosas. Recomendação aceita sem objeção junto com a exigência de Docker. |

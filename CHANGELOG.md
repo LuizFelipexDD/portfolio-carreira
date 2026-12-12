@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Ticket 602 · Avaliações
+- Nova tela "Avaliações" (menu Crescimento): registrar, editar e apagar (vai para a Lixeira). O Painel ganhou o cartão "Última Avaliação".
+- O documento anexo vem no 603. Ainda não está no seu computador.
+
 ## 2026-12-12 · Ticket 601a · Competências
 - Nova tela "Competências" (menu Crescimento): criar, editar e apagar, com nível de 1 a 5, e ver o que comprova cada uma.
 - Ainda falta marcar a Competência nas Entregas, Cursos, Feedbacks e Ações (601b). Ainda não está no seu computador.
