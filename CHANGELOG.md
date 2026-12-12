@@ -2,6 +2,14 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Ticket 604a · A IA grava (primeira parte)
+- No Claude, a IA agora registra, edita, apaga (vai para a Lixeira) e restaura Entregas, Feedbacks, Cursos e Avaliações. Antes de gravar, faz uma cópia de segurança (no máximo uma por hora, à parte das suas).
+- Faltam Resultados, Competências e PDI (604b). Ainda não está no seu computador.
+
+## 2026-12-12 · Ticket 601b · Competências nos registros
+- Entregas, Cursos e Feedbacks ganharam o campo "Competências"; a Ação do PDI pode ligar uma Competência.
+- A Entrega ganhou os campos: o que foi feito, valor entregue, desafios e como resolvi. Ainda não está no seu computador.
+
 ## 2026-12-12 · Ticket 606 · Restaurar uma cópia
 - Agora dá para voltar a uma cópia de segurança, em 5 passos (README, "Restaurar uma cópia"). Antes de trocar, o programa guarda o estado atual numa cópia nova.
 - Os anexos entram nas cópias. A tela para anexar arquivos ainda vem (603b). Ainda não está no seu computador.
