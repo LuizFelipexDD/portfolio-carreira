@@ -19,6 +19,9 @@ const userVersion = (db: Database.Database) => db.pragma("user_version", { simpl
 /** Versão do banco e a que este código espera. Banco mais novo que o código não tem pendência (ADR 0007). */
 export type SchemaStatus = { current: number; latest: number; pending: boolean };
 
+/** Versão mais nova que este código conhece (número da última migração). */
+export const latestSchemaVersion = (): number => Math.max(0, ...migrationFiles().map((m) => m.version));
+
 export function schemaStatus(db: Database.Database): SchemaStatus {
   const current = userVersion(db);
   const latest = Math.max(0, ...migrationFiles().map((m) => m.version));
