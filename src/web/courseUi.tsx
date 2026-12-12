@@ -1,4 +1,6 @@
 // Ticket 202 · Configuração de tela do Curso (textos do protótipo M2 e SYSTEM.md seção 9).
+
+import { AttachmentLine } from "./AttachmentField.tsx";
 import type { RecordItem } from "./api.ts";
 import type { RecordKindUi } from "./records.ts";
 import { TagChips } from "./TagField.tsx";
@@ -37,6 +39,7 @@ export const COURSE_UI: RecordKindUi = {
   dateOf: (item: RecordItem) => (typeof item.completedOn === "string" ? item.completedOn : null),
   groupOf: (item: RecordItem) => (item.status === "completed" ? "Concluídos" : "Em andamento"),
   noDate: "—",
+  attachment: { legend: "Certificado", label: "Certificado", extra: true },
   renderRow: (item: RecordItem) => {
     const meta = [item.institution ? String(item.institution) : null, item.hours ? `${item.hours} h` : null]
       .filter(Boolean)
@@ -48,6 +51,7 @@ export const COURSE_UI: RecordKindUi = {
         {meta ? <span className="meta">{meta}</span> : null}
         {item.learned ? <span className="meta">Aprendi: {String(item.learned)}</span> : null}
         <TagChips names={item.competencies} />
+        <AttachmentLine item={item} plural="courses" label="Certificado" title={String(item.name ?? "")} />
       </>
     );
   },

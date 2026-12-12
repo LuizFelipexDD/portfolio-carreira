@@ -136,7 +136,8 @@ export async function buildApp({
     }
   }
   if (backupOk) purgeTrash(portfolio, backupAt, app.log);
-  cleanAttachments(portfolio, now(), app.log);
+  // 603b (revisão do 603a): os arquivos soltos também só saem depois de uma cópia que deu certo.
+  if (backupOk) cleanAttachments(portfolio, now(), app.log);
 
   const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
   const allowedOrigins = new Set([...allowedHosts].map((host) => `http://${host}`));

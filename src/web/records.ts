@@ -73,6 +73,8 @@ export type RecordKindUi = {
   saveLabel?: string;
   /** 602: aviso sem impedir quando o campo repete o de outro item (sem diferenciar maiúsculas). */
   duplicate?: { field: string; message: string };
+  /** 603b: anexo do item (grupo na gaveta e rótulo na lista). extra: fica em "Quer contar mais?". */
+  attachment?: { legend: string; label: string; extra: boolean };
 };
 
 /** Valores do formulário em branco (ou do item, ao editar). */
