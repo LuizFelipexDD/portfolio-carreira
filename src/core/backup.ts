@@ -24,11 +24,11 @@ export const backupDirFor = (backupDirEnv: string | undefined, dataDir: string):
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** AAAA-MM-DD_HHMMSS na hora local do processo (TZ). */
-const stampOf = (t: Date) =>
+export const stampOf = (t: Date) =>
   `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}_${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}`;
 
 /** Cria a pasta do backup sem sobrescrever outra do mesmo segundo (-2, -3...). */
-function createFolder(backupDir: string, stamp: string): BackupResult {
+export function createFolder(backupDir: string, stamp: string): BackupResult {
   for (let n = 1; ; n++) {
     const name = n === 1 ? stamp : `${stamp}-${n}`;
     const path = join(backupDir, name);

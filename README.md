@@ -36,7 +36,7 @@ O comando mostra o nome da pasta criada.
 2. Pare o sistema: `docker compose stop`.
 3. Restaure: `docker compose run --rm app node src/cli/restore.ts /backups/2026-12-01_100000` (troque pelo nome da sua pasta).
 4. Leia a mensagem: antes de trocar, o comando guarda o estado atual numa cópia nova e mostra o nome dela. Se algo der errado, nada é trocado e a mensagem diz qual cópia restaurar.
-5. Ligue de novo: `docker compose up -d`. Cópia antiga é atualizada sozinha ao ligar.
+5. Ligue de novo: `docker compose up -d`. Se a cópia for de uma versão anterior do programa, ele a atualiza sozinho ao ligar; você não precisa fazer nada.
 
 ## Conectar ao Claude Code
 

@@ -131,15 +131,69 @@ describe("606 · restaurar a mais antiga com 30 cópias na pasta", () => {
 });
 
 describe("606 · sobra de .restore-old (um restaurar parou no meio)", () => {
-  it("recusa sem trocar nada e aponta a cópia mais recente", async () => {
+  it("guarda a sobra numa pasta própria em BACKUP_DIR, diz o nome e segue", async () => {
     makeCopy(copyDir);
-    makeCopy(join(backupDir, "2026-12-10_080000"));
+    mkdirSync(join(dataDir, ".restore-old", "attachments"), { recursive: true });
+    writeFileSync(join(dataDir, ".restore-old", "attachments", "7.pdf"), "anexo da sobra");
+    const result = await restoreBackup({ dataDir, backupDir, source: copyDir, now: NOW });
+    expect(result.leftoverSaved).toMatch(/^sobra-restaurar_\d{4}-\d{2}-\d{2}_\d{6}$/);
+    const saved = join(backupDir, result.leftoverSaved as string);
+    expect(readFileSync(join(saved, "attachments", "7.pdf"), "utf8")).toBe("anexo da sobra");
+    expect(existsSync(join(dataDir, ".restore-old"))).toBe(false);
+    expect(readFileSync(join(dataDir, "attachments", "1.pdf"), "utf8")).toBe("anexo da cópia");
+  });
+
+  it("a limpeza das 30 cópias nunca apaga a sobra guardada", async () => {
+    for (let i = 0; i < 30; i += 1) makeCopy(join(backupDir, `2026-11-${String(i + 1).padStart(2, "0")}_090000`));
     mkdirSync(join(dataDir, ".restore-old"), { recursive: true });
+    writeFileSync(join(dataDir, ".restore-old", "portfolio.db"), "sobra");
+    const result = await restoreBackup({ dataDir, backupDir, source: join(backupDir, "2026-11-30_090000"), now: NOW });
+    expect(readdirSync(backupDir)).toContain(result.leftoverSaved);
+    expect(readFileSync(join(backupDir, result.leftoverSaved as string, "portfolio.db"), "utf8")).toBe("sobra");
+  });
+
+  it("se não consegue guardar a sobra, recusa sem mudar nada", async () => {
+    makeCopy(copyDir);
+    mkdirSync(join(dataDir, ".restore-old"), { recursive: true });
+    writeFileSync(join(dataDir, ".restore-old", "portfolio.db"), "sobra");
+    const blocked = join(root, "nao-e-pasta");
+    writeFileSync(blocked, "um arquivo no lugar da pasta de cópias");
     const before = current();
-    const error = await restoreBackup({ dataDir, backupDir, source: copyDir, now: NOW }).catch((e) => e);
+    const error = await restoreBackup({ dataDir, backupDir: blocked, source: copyDir, now: NOW }).catch((e) => e);
     expect(error).toBeInstanceOf(RestoreError);
-    expect(error.message).toContain("2026-12-10_080000");
+    expect(error.message).toContain("Nada foi trocado");
     expect(current()).toEqual(before);
-    expect(readdirSync(backupDir)).toEqual(["2026-12-10_080000"]);
+    expect(readFileSync(join(dataDir, ".restore-old", "portfolio.db"), "utf8")).toBe("sobra");
+  });
+});
+
+describe("606 · retrabalho 1 do Revisor", () => {
+  it("se o desfazer da troca também falha, a mensagem não diz 'Nada foi trocado' e cita a cópia", async () => {
+    makeCopy(copyDir);
+    let calls = 0;
+    const rename = (from: string, to: string) => {
+      calls += 1;
+      if (calls === 2) {
+        // Quebra o desfazer: some com o destino do 1º rename antes de lançar.
+        rmSync(join(dataDir, ".restore-old", "attachments"), { recursive: true, force: true });
+        throw new Error("falha injetada");
+      }
+      renameSyncReal(from, to);
+    };
+    const error = await restoreBackup({ dataDir, backupDir, source: copyDir, now: NOW, rename }).catch((e) => e);
+    expect(error).toBeInstanceOf(RestoreError);
+    expect(error.message).not.toContain("Nada foi trocado");
+    expect(error.message).toContain(`restaure a cópia ${readdirSync(backupDir)[0]}`);
+  });
+
+  it("com anexos e sem banco, os anexos atuais ficam guardados em BACKUP_DIR", async () => {
+    makeCopy(copyDir);
+    rmSync(join(dataDir, "portfolio.db"));
+    const result = await restoreBackup({ dataDir, backupDir, source: copyDir, now: NOW });
+    expect(result.safetyBackup).toMatch(/^anexos-antes-de-restaurar_/);
+    expect(readFileSync(join(backupDir, result.safetyBackup as string, "99.pdf"), "utf8")).toBe(
+      "anexo do estado atual",
+    );
+    expect(readFileSync(join(dataDir, "attachments", "1.pdf"), "utf8")).toBe("anexo da cópia");
   });
 });
