@@ -83,7 +83,11 @@ export function createCompetencyResolver(db: Database.Database) {
 /** Ligações de um tipo (tabela e coluna vêm só de constantes do código). */
 export function createTagLinks(db: Database.Database, table: string, itemColumn: string) {
   const resolveId = createCompetencyResolver(db);
-  const clear = db.prepare<[number]>(`DELETE FROM ${table} WHERE ${itemColumn} = ?`);
+  // Só tira ligações com Competências ativas: a tela não vê as da Lixeira, e restaurar precisa delas (ADR 0008).
+  const clear = db.prepare<[number]>(
+    `DELETE FROM ${table} WHERE ${itemColumn} = ?
+     AND competency_id IN (SELECT id FROM competency WHERE deleted_at IS NULL)`,
+  );
   const link = db.prepare<[number, number]>(
     `INSERT OR IGNORE INTO ${table} (${itemColumn}, competency_id) VALUES (?, ?)`,
   );

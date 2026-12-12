@@ -1,5 +1,7 @@
+import { join } from "node:path";
 import type Database from "better-sqlite3";
 import { createAppraisals, type LastAppraisal } from "./appraisal.ts";
+import { type AttachmentOwner, createAttachments, withAttachment } from "./attachment.ts";
 import { type BackupResult, backupDatabase } from "./backup.ts";
 import { createCompetencies } from "./competency.ts";
 import { withCompetencies } from "./competency-links.ts";
@@ -14,6 +16,14 @@ import { DeliveryDetails, DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { APPRAISAL_MESSAGES, type Appraisal, type LastAppraisal } from "./appraisal.ts";
+export {
+  ATTACHMENT_MAX_BYTES,
+  ATTACHMENT_MESSAGES,
+  ATTACHMENT_MIMES,
+  AttachmentError,
+  type AttachmentOwner,
+  type AttachmentSummary,
+} from "./attachment.ts";
 export { type BackupResult, backupDirFor } from "./backup.ts";
 export {
   COMPETENCY_MESSAGES,
@@ -161,7 +171,7 @@ export function openPortfolio({ dataDir, migration = "new-database-only", timeZo
     db.close();
     throw error;
   }
-  return portfolioOn(db, timeZone);
+  return portfolioOn(db, dataDir, timeZone);
 }
 
 /**
@@ -187,7 +197,9 @@ export async function openPortfolioForServer({
     if (pending && current >= 1) {
       if (backupDir === undefined) throw new MigrationBackupError(new Error("não há pasta de backups definida."));
       try {
-        preMigrationBackup = await backupDatabase(db, backupDir, now);
+        preMigrationBackup = await backupDatabase(db, backupDir, now, {
+          attachmentsFrom: join(dataDir, "attachments"),
+        });
       } catch (error) {
         throw new MigrationBackupError(error);
       }
@@ -197,10 +209,10 @@ export async function openPortfolioForServer({
     db.close();
     throw error;
   }
-  return { portfolio: portfolioOn(db, timeZone), preMigrationBackup };
+  return { portfolio: portfolioOn(db, dataDir, timeZone), preMigrationBackup };
 }
 
-function portfolioOn(db: Database.Database, timeZone?: string) {
+function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) {
   const insert = db.prepare<unknown[], DeliveryRow>(
     `INSERT INTO delivery (date, title, what_was_done, value_delivered, challenges, how_solved, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${DELIVERY_COLUMNS}`,
@@ -270,14 +282,16 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
   const pdi = createPdi(db, { today: () => localToday(timeZone) });
   /** Feedbacks (ticket 201), na base comum de records.ts. */
   const feedbacks = createFeedbacks(db);
-  /** Cursos (ticket 202), na mesma base. */
-  const courses = createCourses(db);
+  /** Anexos do Curso e da Avaliação (ticket 603a, ADR 0009). */
+  const attachments = createAttachments(db, dataDir);
+  /** Cursos (ticket 202), na mesma base, com o resumo do anexo (603a). */
+  const courses = withAttachments(createCourses(db), attachments, "course");
   /** Resultados ligados a Entregas (ticket 203), na mesma base mais a ligação. */
   const outcomes = createOutcomes(db);
   /** Conta do Painel mês a mês e Feedbacks recentes (ticket 403). */
   const panel = createPanel(db);
   /** Avaliações (ticket 602), na base comum de records.ts. */
-  const appraisals = createAppraisals(db);
+  const appraisals = withAttachments(createAppraisals(db), attachments, "appraisal");
 
   return {
     deliveries,
@@ -287,6 +301,8 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
     /** Competências com evidências por ligação (ticket 601a). */
     competencies: createCompetencies(db),
     appraisals,
+    /** Anexos (ticket 603a). A limpeza de soltos só pelo servidor, na partida, depois da cópia e da Lixeira. */
+    attachments,
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),
@@ -310,7 +326,9 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
 
     /** Backup em backupDir/AAAA-MM-DD_HHMMSS/ (ADR 0003). Mantém os 30 mais recentes. */
     backup(backupDir: string, options: { now?: Date } = {}): Promise<BackupResult> {
-      return backupDatabase(db, backupDir, options.now ?? new Date());
+      return backupDatabase(db, backupDir, options.now ?? new Date(), {
+        attachmentsFrom: join(dataDir, "attachments"),
+      });
     },
 
     close(): void {
@@ -320,3 +338,20 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
 }
 
 export type Portfolio = ReturnType<typeof portfolioOn>;
+
+/** 603a: a lista, o criar e o editar do Curso e da Avaliação trazem `attachment` (nome, tipo e tamanho, ou null). */
+function withAttachments<
+  T extends { id: number },
+  K extends { list(): T[]; create(input: unknown): T; update(id: number, input: unknown): T | null },
+>(kind: K, attachments: ReturnType<typeof createAttachments>, owner: AttachmentOwner) {
+  const one = (item: T) => ({ ...item, attachment: attachments.summaries(owner).get(item.id) ?? null });
+  return {
+    ...kind,
+    list: () => withAttachment(kind.list(), attachments.summaries(owner)),
+    create: (input: unknown) => one(kind.create(input)),
+    update: (id: number, input: unknown) => {
+      const item = kind.update(id, input);
+      return item ? one(item) : null;
+    },
+  };
+}

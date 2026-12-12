@@ -617,12 +617,13 @@ function ActionForm({
   // 601b: Competência opcional; "" é Nenhuma. A lista vem das Competências ativas.
   const [competencyId, setCompetencyId] = useState(action?.competencyId ? String(action.competencyId) : "");
   const [competencies, setCompetencies] = useState<{ id: number; name: string }[] | null>(null);
+  const [listFailed, setListFailed] = useState(false);
   useEffect(() => {
     let live = true;
     recordsApi("competencies")
       .list()
       .then((list) => live && setCompetencies(list.map((c) => ({ id: c.id, name: String(c.name ?? "") }))))
-      .catch(() => live && setCompetencies([]));
+      .catch(() => live && setListFailed(true));
     return () => {
       live = false;
     };
@@ -695,16 +696,33 @@ function ActionForm({
         id="pdi-act-comp"
         name="acao_competencia"
         value={competencyId}
+        // Sem a lista, o campo fica travado no valor atual: nada de mostrar "Nenhuma" e gravar outra coisa.
+        disabled={competencies === null}
+        aria-describedby="pdi-act-comp-note"
         onChange={(e) => setCompetencyId(e.target.value)}
       >
-        <option value="">Nenhuma</option>
-        {(competencies ?? []).map((c) => (
-          <option key={c.id} value={String(c.id)}>
-            {c.name}
+        {competencies === null ? (
+          <option value={competencyId}>
+            {listFailed ? (action?.competencyName ?? "Nenhuma") : "Carregando Competências…"}
           </option>
-        ))}
+        ) : (
+          <>
+            <option value="">Nenhuma</option>
+            {competencies.map((c) => (
+              <option key={c.id} value={String(c.id)}>
+                {c.name}
+              </option>
+            ))}
+          </>
+        )}
       </select>
-      {competencies?.length === 0 ? <p className="meta">Cadastre em Competências para ligar aqui.</p> : null}
+      {listFailed || competencies?.length === 0 ? (
+        <p className="meta" id="pdi-act-comp-note">
+          {listFailed
+            ? "Não deu para carregar as Competências. A ligação atual fica como está; tente de novo mais tarde."
+            : "Cadastre em Competências para ligar aqui."}
+        </p>
+      ) : null}
       <div className="err" id="pdi-act-err" role="alert">
         {error.text}
       </div>

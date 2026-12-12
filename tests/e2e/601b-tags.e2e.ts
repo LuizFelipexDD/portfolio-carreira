@@ -65,7 +65,7 @@ test.describe("601b · Etiquetas na gaveta da Entrega", () => {
     expect(await findComp(request, name)).toHaveLength(1);
     await expect(row(page, title).locator(".chips")).toContainText(name);
     await page.goto(`/#competencias/${c.id}`);
-    await expect(page.getByText(title, { exact: false })).toBeVisible(); // evidência
+    await expect(page.getByRole("link", { name: title })).toBeVisible(); // evidência (o aviso "salva" não é link)
     await page.screenshot({ path: `${SHOTS}/evidencia.png`, fullPage: true });
   });
 
