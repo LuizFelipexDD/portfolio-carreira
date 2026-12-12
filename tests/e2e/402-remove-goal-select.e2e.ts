@@ -48,7 +48,9 @@ test.describe("402 · Formulário da Ação sem o campo Objetivo", () => {
 
     await addIn(page, g2).click();
     await expect(page.getByLabel("Objetivo", { exact: true })).toHaveCount(0);
-    await expect(form(page).locator("input, select, textarea")).toHaveCount(2);
+    // Ação, Prazo e, desde o 601b, a Competência (opcional). Objetivo continua fora.
+    await expect(form(page).locator("input, select, textarea")).toHaveCount(3);
+    await expect(form(page).getByLabel("Competência (opcional)", { exact: true })).toBeVisible();
     await expect(form(page).getByLabel("Ação", { exact: true })).toBeVisible();
     await expect(form(page).getByLabel("Prazo", { exact: true })).toBeVisible();
 

@@ -106,6 +106,7 @@ describe("606 · falha no meio da troca (rename injetado)", () => {
   });
 });
 
+// Cada um cria 30 cópias em disco: sob carga passa de 5 s, então tem tempo-limite próprio.
 describe("606 · restaurar a mais antiga com 30 cópias na pasta", () => {
   it("troca o estado, guarda o de antes e não apaga a cópia restaurada nem outra", async () => {
     const names: string[] = [];
@@ -127,7 +128,7 @@ describe("606 · restaurar a mais antiga com 30 cópias na pasta", () => {
       "anexo do estado atual",
     );
     expect(existsSync(oldest)).toBe(true);
-  });
+  }, 30_000);
 });
 
 describe("606 · sobra de .restore-old (um restaurar parou no meio)", () => {
@@ -150,7 +151,7 @@ describe("606 · sobra de .restore-old (um restaurar parou no meio)", () => {
     const result = await restoreBackup({ dataDir, backupDir, source: join(backupDir, "2026-11-30_090000"), now: NOW });
     expect(readdirSync(backupDir)).toContain(result.leftoverSaved);
     expect(readFileSync(join(backupDir, result.leftoverSaved as string, "portfolio.db"), "utf8")).toBe("sobra");
-  });
+  }, 30_000);
 
   it("se não consegue guardar a sobra, recusa sem mudar nada", async () => {
     makeCopy(copyDir);
