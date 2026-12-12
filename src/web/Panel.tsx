@@ -21,6 +21,8 @@ type Props = {
   onChanged: () => Promise<{ deliveries: boolean }>;
   /** Troca o ano do Painel (o App busca de novo). */
   onYear: (year: number) => void | Promise<void>;
+  /** 602: "Registrar Avaliação" do cartão vazio abre a gaveta já nesse tipo. */
+  onRegisterAppraisal: () => void;
 };
 
 /** Nome do prazo: botão do seletor, legenda e meta do checklist (docs/design/SYSTEM.md). */
@@ -367,6 +369,39 @@ function MonthGrid({
   );
 }
 
+/** Ticket 602 · Cartão "Última Avaliação" no topo da lateral: ciclo e conceito, ou o convite a registrar. */
+function LastAppraisal({
+  last,
+  onRegister,
+}: {
+  last: Dashboard["lastAppraisal"] | null | undefined;
+  onRegister: () => void;
+}) {
+  return (
+    <section className="last-ap" aria-labelledby="h-ap">
+      <h2 id="h-ap">Última Avaliação</h2>
+      {last === undefined ? (
+        <p className="meta">Carregando…</p>
+      ) : last === null ? (
+        <>
+          <p className="none">Nenhuma Avaliação ainda.</p>
+          <button type="button" className="ghost" onClick={onRegister}>
+            Registrar Avaliação
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="ap-cycle">{last.cycle}</p>
+          <p className="meta">{last.grade ? `Conceito: ${last.grade}` : "Sem conceito"}</p>
+          <a className="more" href="#avaliacoes">
+            Ver Avaliações →
+          </a>
+        </>
+      )}
+    </section>
+  );
+}
+
 /** Aside "Feedbacks recentes": os 5 mais novos, sem filtro de ano (ticket 403). */
 function RecentFeedbacks({ items }: { items: RecentFeedback[] | null | undefined }) {
   return (
@@ -397,7 +432,7 @@ function RecentFeedbacks({ items }: { items: RecentFeedback[] | null | undefined
   );
 }
 
-export function Panel({ dashboard, year, error, onToast, onChanged, onYear }: Props) {
+export function Panel({ dashboard, year, error, onToast, onChanged, onYear, onRegisterAppraisal }: Props) {
   // Feedbacks e Cursos concluídos: contas do core, sem ano (201 e 202, R5/R6). Entregas seguem o ano.
   // Ticket 202 (R8): se recarregar falha com dados já na tela, eles ficam e o checklist mostra o aviso.
   const stale = error !== null && dashboard !== null;
@@ -431,6 +466,7 @@ export function Panel({ dashboard, year, error, onToast, onChanged, onYear }: Pr
           </a>
         </div>
         <aside aria-label="Lateral do Painel">
+          <LastAppraisal last={shown === null ? undefined : shown?.lastAppraisal} onRegister={onRegisterAppraisal} />
           <RecentFeedbacks items={shown === null ? null : shown?.recentFeedbacks} />
           <Todo pdi={pdi} stale={stale} onToast={onToast} onChanged={onChanged} />
         </aside>
