@@ -176,9 +176,9 @@ describe("404 · list_items lê tudo, só leitura", () => {
       overdue: true,
     });
     expect(r.text).toContain("Médio prazo:");
-    expect(r.text).toContain("Objetivo: Liderar time");
-    expect(r.text).toContain("  - Mentorar · prazo 2000-01-01 · Em andamento · ATRASADA");
-    expect(r.text).toContain("  - Ler livro · prazo 2999-01-01 · A fazer");
+    expect(r.text).toContain(`Objetivo #${g.id}: Liderar time`);
+    expect(r.text).toContain(`  - #${a.id} · Mentorar · prazo 2000-01-01 · Em andamento · ATRASADA`);
+    expect(r.text).toMatch(/ {2}- #\d+ · Ler livro · prazo 2999-01-01 · A fazer/);
   });
 
   it("Critério 5 · nada da Lixeira aparece, em nenhum tipo", async () => {

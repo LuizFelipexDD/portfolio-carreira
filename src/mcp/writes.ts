@@ -1,4 +1,4 @@
-// Ticket 604a (ADR 0010): a IA grava por 4 ferramentas genéricas. Só chama create/get/update/remove do core
+// Tickets 604a e 604b (ADR 0010): a IA grava por 4 ferramentas genéricas, nos 8 tipos. Só chama create/get/update/remove do core
 // e o trash.restore, com a mesma validação da tela. Antes de cada gravação, uma cópia em <BACKUP_DIR>/ia/.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -6,11 +6,24 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { isConflictError, isValidationError, type Portfolio } from "../core/index.ts";
 
-export const WRITE_KINDS = ["delivery", "feedback", "course", "appraisal"] as const;
+export const WRITE_KINDS = [
+  "delivery",
+  "feedback",
+  "course",
+  "appraisal",
+  "outcome",
+  "competency",
+  "pdi_goal",
+  "pdi_action",
+] as const;
 type WriteKind = (typeof WRITE_KINDS)[number];
 
 export const WRITE_KIND_INVALID =
-  "Tipo inválido. Use um destes: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação).";
+  "Tipo inválido. Use um destes: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação), outcome (Resultado), competency (Competência), pdi_goal (Objetivo do PDI), pdi_action (Ação do PDI).";
+export const DATA_NOT_OBJECT =
+  'O campo data deve ser um objeto com os campos do item, por exemplo {"title": "Entreguei o painel"}. Nada foi gravado.';
+export const UNEXPECTED_FAILURE =
+  "Não consegui concluir por um erro inesperado do sistema. Tente de novo; se repetir, confira se o sistema está ligado.";
 export const BACKUP_FAILED =
   "Não consegui fazer a cópia de segurança antes de gravar, então não gravei nada. Confira se o sistema está ligado e se a pasta de cópias tem espaço.";
 const SAY_FIRST = "Antes de gravar, diga ao usuário o que vai gravar. Antes de apagar, peça confirmação.";
@@ -21,10 +34,12 @@ const STAMP = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})(?:-\d+)?$/;
 type Item = { id: number } & Record<string, unknown>;
 type Entry = {
   label: string;
-  /** Final do particípio: "a" (Entrega, Avaliação) ou "o" (Feedback, Curso). */
+  /** Final do particípio: "a" (Entrega, Avaliação, Competência, Ação) ou "o" (Feedback, Curso, Resultado, Objetivo). */
   g: "a" | "o";
   /** Campos que a IA pode mandar em data (anexo nunca: critério 8). */
   fields: readonly string[];
+  /** 604b: como juntar o que está gravado com o que veio (padrão: campos não nulos gravados + data). */
+  merge?: (current: Item, d: Record<string, unknown>) => Record<string, unknown>;
   api: (p: Portfolio) => {
     create(input: unknown): Item;
     get(id: number): Item | null;
@@ -58,7 +73,50 @@ const ENTRIES: Record<WriteKind, Entry> = {
     fields: ["cycle", "periodStart", "periodEnd", "grade", "strengths", "improvements", "summary"],
     api: (p) => p.appraisals as unknown as ReturnType<Entry["api"]>,
   },
+  outcome: {
+    label: "Resultado",
+    g: "o",
+    fields: ["date", "description", "metric", "deliveryIds"],
+    // Sem deliveryIds, mantém as Entregas ativas ligadas; as da Lixeira o core já preserva.
+    merge: (current, d) => ({
+      ...pick(current, ["date", "description", "metric"]),
+      deliveryIds: ((current.deliveries ?? []) as { id: number }[]).map((x) => x.id),
+      ...d,
+    }),
+    api: (p) => p.outcomes as unknown as ReturnType<Entry["api"]>,
+  },
+  competency: {
+    label: "Competência",
+    g: "a",
+    fields: ["name", "type", "currentLevel", "targetLevel"],
+    api: (p) => p.competencies as unknown as ReturnType<Entry["api"]>,
+  },
+  pdi_goal: {
+    label: "Objetivo",
+    g: "o",
+    fields: ["term", "text"],
+    // O core troca só o texto; o prazo nunca muda na edição.
+    merge: (current, d) => ({ text: d.text === undefined ? current.text : d.text }),
+    api: (p) => p.pdi.goals as unknown as ReturnType<Entry["api"]>,
+  },
+  pdi_action: {
+    label: "Ação",
+    g: "a",
+    fields: ["goalId", "title", "dueDate", "status", "competencyId"],
+    // O core já edita só o que veio: sem competencyId, a ligação fica.
+    merge: (_current, d) => d,
+    api: (p) => p.pdi.actions as unknown as ReturnType<Entry["api"]>,
+  },
 };
+
+function pick(item: Item, keys: readonly string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of keys) if (item[k] !== null && item[k] !== undefined) out[k] = item[k];
+  return out;
+}
+
+const asData = (d: unknown): Record<string, unknown> | null =>
+  d !== null && typeof d === "object" && !Array.isArray(d) ? (d as Record<string, unknown>) : null;
 
 const text = (t: string) => [{ type: "text" as const, text: t }];
 const fail = (t: string) => ({ isError: true, content: text(t) });
@@ -96,29 +154,34 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     }
   };
 
-  /** Erro do core vira isError com a frase dele; outro erro sobe. */
+  /** Erro do core vira isError com a frase dele; outro erro vira frase curta em português (detalhe só no stderr). */
   const guarded = async (run: () => ReturnType<typeof fail> | { content: ReturnType<typeof text> }) => {
     if (!(await ensureAiBackup())) return fail(BACKUP_FAILED);
     try {
       return run();
     } catch (error) {
       if (isValidationError(error) || isConflictError(error)) return fail(error.message);
-      throw error;
+      console.error("[mcp] falha inesperada ao gravar:", error);
+      return fail(UNEXPECTED_FAILURE);
     }
   };
 
   const kind = z
     .enum(WRITE_KINDS, { error: WRITE_KIND_INVALID })
-    .describe("Tipo: delivery (Entrega), feedback (Feedback), course (Curso) ou appraisal (Avaliação).");
+    .describe(
+      "Tipo: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação), outcome (Resultado), competency (Competência), pdi_goal (Objetivo do PDI) ou pdi_action (Ação do PDI).",
+    );
   const id = z
     .number({ error: "O id deve ser um número inteiro positivo, como o #id do list_items." })
     .int({ error: "O id deve ser um número inteiro positivo, como o #id do list_items." })
     .positive({ error: "O id deve ser um número inteiro positivo, como o #id do list_items." })
     .describe("O número do item, como aparece em #id no list_items.");
+  // Validado no handler (asData), para a frase de erro sair em português.
   const data = z
-    .record(z.string(), z.unknown())
+    .unknown()
+    .optional()
     .describe(
-      "Campos do item. Entrega: date (AAAA-MM-DD), title, whatWasDone, valueDelivered, challenges, howSolved, competencies (lista de nomes). Feedback: date, said, type (praise|improvement), giver, context (one_on_one|appraisal|informal), competencies. Curso: name, status (in_progress|completed), institution, completedOn, hours, learned, competencies. Avaliação: cycle, periodStart, periodEnd, grade, strengths, improvements, summary.",
+      "Objeto com os campos do item. Entrega: date (AAAA-MM-DD), title, whatWasDone, valueDelivered, challenges, howSolved, competencies (lista de nomes). Feedback: date, said, type (praise|improvement), giver, context (one_on_one|appraisal|informal), competencies. Curso: name, status (in_progress|completed), institution, completedOn, hours, learned, competencies. Avaliação: cycle, periodStart, periodEnd, grade, strengths, improvements, summary. Resultado: date, description, metric, deliveryIds (lista de #id de Entregas; [] tira todas). Competência: name, type (technical|behavioral), currentLevel e targetLevel (1 a 5). Objetivo do PDI: term (short|medium|long, não muda depois), text. Ação do PDI: goalId (#id do Objetivo, do mesmo prazo), title, dueDate (AAAA-MM-DD), status (todo|doing|done), competencyId (#id da Competência ou null). Na edição, null limpa um campo e o que não vier fica como está.",
     );
 
   /** Campo que o tipo não tem é recusado, com a lista dos que ele tem. */
@@ -133,12 +196,14 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     "create_item",
     {
       title: "Registrar um item no portfólio",
-      description: `Registra uma Entrega, um Feedback, um Curso ou uma Avaliação, com as mesmas regras da tela. ${SAY_FIRST}`,
+      description: `Registra uma Entrega, um Feedback, um Curso, uma Avaliação, um Resultado (date, description, metric, deliveryIds), uma Competência (name, type, currentLevel, targetLevel), um Objetivo do PDI (term, text) ou uma Ação do PDI (goalId, title, dueDate, competencyId), com as mesmas regras da tela. ${SAY_FIRST}`,
       inputSchema: { kind, data },
       annotations: { destructiveHint: false },
     },
-    async ({ kind: k, data: d }) => {
+    async ({ kind: k, data: raw }) => {
       const e = ENTRIES[k];
+      const d = asData(raw);
+      if (!d) return fail(DATA_NOT_OBJECT);
       const bad = unknownFields(e, d);
       if (bad) return bad;
       return guarded(() => {
@@ -156,18 +221,25 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
       inputSchema: { kind, id, data },
       annotations: { destructiveHint: true, idempotentHint: true },
     },
-    async ({ kind: k, id: itemId, data: d }) => {
+    async ({ kind: k, id: itemId, data: raw }) => {
       const e = ENTRIES[k];
+      const d = asData(raw);
+      if (!d) return fail(DATA_NOT_OBJECT);
       const bad = unknownFields(e, d);
       if (bad) return bad;
       const api = e.api(portfolio);
       const current = api.get(itemId);
       if (!current) return notFound(e, itemId);
       // Sobrepõe data ao que está gravado; ligações (competencies) só vão se vierem.
-      const merged: Record<string, unknown> = {};
-      for (const f of e.fields)
-        if (f !== "competencies" && current[f] !== null && current[f] !== undefined) merged[f] = current[f];
-      Object.assign(merged, d);
+      const merged = e.merge
+        ? e.merge(current, d)
+        : {
+            ...pick(
+              current,
+              e.fields.filter((f) => f !== "competencies"),
+            ),
+            ...d,
+          };
       return guarded(() => {
         const item = api.update(itemId, merged);
         if (!item) return notFound(e, itemId);
