@@ -2,7 +2,7 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
-## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · EM ANDAMENTO
+## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · PRONTO NA MAIN (falta o sistema real, 605)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
 | 601a | Competências: banco, tela e evidências | AFK | sim | Designer, Arquiteto (feitos) | feito (main 18ca287) |
@@ -12,8 +12,8 @@
 | 606 | Restaurar uma cópia de segurança | AFK | sim | nada | feito (main) |
 | 603b | Anexos na tela (Curso e Avaliação) | AFK | sim | 603a | feito (main) |
 | 604a | IA grava: ferramentas, cópia antes, Entrega, Feedback, Curso, Avaliação | AFK | sim | 601b, 602 | feito (main) |
-| 604b | IA grava: Resultado, Competência, PDI; lê anexos | AFK | sim | 604a, 603a | em validação |
-| 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | planejado |
+| 604b | IA grava: Resultado, Competência, PDI; lê anexos | AFK | sim | 604a, 603a | feito (main) |
+| 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | ensaio PASS; espera o "ok" do usuário |
 
 ## Brief pendente
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
@@ -30,6 +30,10 @@
 - (606) Sem banco, se a troca falhar, a mensagem cita uma pasta que não é cópia restaurável.
 - (603b) Se o item salva, o arquivo falha e a gaveta é fechada, a lista não recarrega (risco de registrar duas vezes); a recusa do arquivo não avisa que o item já foi salvo.
 - (603b) Arquivo pouco acima de 20 MB mostra "tem 20 MB. O limite é 20 MB."; "Abrir" da gaveta não avisa o leitor de tela que abre em nova aba.
+
+- (604b) Comentário repetido em `src/mcp/writes.ts:159`.
+- (M6) A Lixeira vazia ainda diz "uma Entrega ou uma Ação do PDI"; hoje todo tipo vai para lá (ideia 2 do Produto).
+- (603b) Tester propõe juntar testes de tela repetidos (teclado, 390 px, 21 MB, "Abrir").
 
 ## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -85,11 +89,7 @@
 - Sobras do M2 (não bloqueiam): limite de tempo de 2 s só na contagem de Resultados ao apagar Entrega (`src/web/api.ts:23`; sem ele, se o servidor travar, o teclado fica preso até apertar Esc); D-02 do Tester (trocar de tela durante a espera mostra a confirmação na outra tela; teste `test.fail` em `tests/e2e/203-r2-tester.e2e.ts`).
 - Pequenas melhorias do M1: centralizar formatação de data/prazo e recarregar lista com foco se o checklist falhar.
 - Marco 2, aprovado pelo usuário na retro do M1: o primeiro ticket de risco inclui um script de ensaio Docker guardado no projeto (caminho do Docker, porta, pasta de cópias e limpeza prontos; só nomes temporários `m2-ensaio*`).
-- A IA lê o PDI e as Ações ("o que eu preciso fazer esta semana?").
-- Competências, com a Ação do PDI ligada a uma Competência.
-- Avaliações e anexos (certificados, documentos).
-- Resumo mensal e Feedbacks recentes no Painel.
 - Histórico de PDIs antigos.
-- A IA registra, edita e apaga, usando a Lixeira.
-- Backup a cada 24 h e restaurar uma cópia.
+- Backup a cada 24 h.
+- Ideias do Produto depois do M6: `docs/produto/M6.md`.
 - Referência antiga: `docs/specs/proposta-tickets-M0-M2.md`.

@@ -8,7 +8,7 @@ Leva uns 20 minutos. O que chega:
 
 **Esta atualização muda o banco** (da versão 6 para a 9, só acrescentando coisas). O sistema faz uma cópia de segurança sozinho ao ligar, antes de mudar, e você vai conferir que ela existe.
 
-Só faça isto depois de me dizer "ok" no chat. Antes disso, o time ensaia tudo com nomes temporários, sem encostar no seu sistema.
+Só faça isto depois de me dizer "ok" no chat. O time já ensaiou tudo com nomes temporários (passou), sem encostar no seu sistema.
 
 ## Passos
 1. **Preparar.** Abra o Docker Desktop (a baleia perto do relógio deve estar parada). **Feche o Claude Code** e o Claude Desktop. Anote a hora do relógio.
@@ -24,7 +24,7 @@ Só faça isto depois de me dizer "ok" no chat. Antes disso, o time ensaia tudo 
 4. **Conferir a cópia de antes.** Abra a pasta `C:\PortifolioCarreira\backups`. A pasta mais nova tem hora de depois da que você anotou (exemplo: `2026-12-12_093015` é 12/12 às 09:30:15). Abra o `manifest.json` dela com o Bloco de Notas: deve aparecer `"schemaVersion": 6`, ou seja, a cópia foi feita **antes** da mudança.
 5. **Abrir a tela.** No navegador, abra **http://localhost:3210** e aperte **Ctrl+F5** uma vez. Confira que os seus registros, o PDI e a **Lixeira** continuam como antes.
 6. **Competências.** No menu, em "Crescimento", clique em **Competências**. Clique em **Novo registro**, crie uma de teste (nome "Teste 605", Tipo, "Nível atual" e "Nível desejado") e clique em **Salvar Competência**.
-7. **Etiquetas.** Abra uma Entrega com os 3 pontinhos → **Editar**. No campo **Competências**, digite "Teste 605", escolha e salve. Volte a **Competências** e clique em "Teste 605": a Entrega aparece em **Evidências**.
+7. **Etiquetas.** Abra uma Entrega com os 3 pontinhos → **Editar**. Clique em **Quer contar mais?**. No campo **Competências**, digite "Teste 605", escolha e salve. Volte a **Competências** e clique em "Teste 605": a Entrega aparece em **Evidências**.
 8. **Avaliações.** No menu, clique em **Avaliações** → **Novo registro**. Preencha "Qual é o ciclo?" (ex.: "Teste 605") e clique em **Salvar Avaliação**. Ela aparece na lista.
 9. **Anexo.** Edite essa Avaliação. Em **Documento da Avaliação**, clique em **Escolher arquivo**, escolha um PDF qualquer e clique em **Salvar Avaliação**. Na lista aparece "Documento: nome do arquivo (tamanho)". Clique em **Abrir**: o PDF abre numa aba nova. (No Curso, o mesmo campo se chama **Certificado** e fica em "Quer contar mais?".)
 10. **IA: conferir a ligação.** No PowerShell, rode `claude mcp list`. Deve aparecer `portfolio` com **✓ Connected**. A ligação é a mesma de antes: não precisa refazer.
@@ -48,9 +48,11 @@ Só faça isto depois de me dizer "ok" no chat. Antes disso, o time ensaia tudo 
 ## Como voltar atrás (só se o PM pedir)
 Os seus dados ficam no Docker, e a versão anterior aceita abrir o banco novo. No PowerShell, em `C:\PortifolioCarreira`, uma linha de cada vez:
 ```
+git stash
 git switch --detach 7279345
 docker compose up -d --build
 ```
+`git stash` guarda, sem apagar, mudanças em documentos do projeto; sem ele o passo seguinte é recusado. Para voltar à versão nova: `git switch main`, `git stash pop` (se aparecer "No stash entries found", está certo) e `docker compose up -d --build`.
 Isso volta para a versão do fim do Marco 5. Se precisar dos dados de antes, a cópia do passo 4 pode ser restaurada (veja "Restaurar uma cópia" no README), com o PM acompanhando.
 
 ## Ao terminar, me responda (sim ou não)

@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Ticket 604b · A IA grava (tudo)
+- No Claude, a IA agora também registra, edita, apaga (vai para a Lixeira) e restaura Resultados, Competências, Objetivos e Ações do PDI. Ela vê o nome e o tipo dos anexos, não o conteúdo.
+- O prazo de um Objetivo não muda depois de criado: a IA avisa em vez de dizer que editou. Ainda não está no seu computador.
+
 ## 2026-12-12 · Ticket 603b · Anexos na tela
 - No Curso dá para anexar o Certificado e, na Avaliação, o documento oficial (PDF ou imagem, até 20 MB), abrir em nova aba, trocar e remover. Ainda não está no seu computador.
 
