@@ -41,3 +41,6 @@ Core, API HTTP, tela (lista, gaveta, Painel, Lixeira).
 
 ## Fora de escopo
 Anexo (603); gráficos de notas; IA gravar (604).
+
+## Divisão (PM)
+Sem divisão. Roda em paralelo com o 601a; o 601 entra primeiro na main e o 602 faz rebase (Arquiteto).

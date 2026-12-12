@@ -46,3 +46,8 @@ Core (regras e migração), API HTTP, tela (Competências, gaveta de Entrega/Cur
 
 ## Fora de escopo
 Gráficos de evolução de nível; sugestão de nível pela IA; IA gravar (604).
+
+## Divisão (PM, 2026-12-12; estimativa do Arquiteto passa de 3 h)
+- **601a** (migração 0007, core, API, tela Competências): critérios 1, 6, 7, 8 e 9, mais a lista de evidências (por ligação, testada pelo core e pela API, antes das gavetas ligarem).
+- **601b** (gavetas e PDI): critérios 2, 3, 4 e 5, e o novo critério 10. Bloqueado por 601a.
+10. (novo, 601b) Dado a gaveta de Entrega, quando abre "Quer contar mais?", então há os campos opcionais "O que foi feito", "Valor entregue", "Desafios" e "Como resolvi" (as colunas já existem no banco, sem migração). Salvam, aparecem ao editar e persistem. Entregas antigas continuam iguais. Estes campos são do Brief (PROJECT.md) e nunca foram para a tela.

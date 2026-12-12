@@ -14,9 +14,11 @@
 | 3 | Marcar Ações do PDI no checklist | feito |
 | 4 | MCP: ler tudo | feito |
 | 4 | MCP: criar, editar e apagar | falta (604) |
+| 2f | Entrega com todos os campos do Brief (o que foi feito, valor, desafios, como resolvi) | falta (601b) |
+| 5 | Restaurar uma cópia de segurança | falta (606) |
 | - | Histórico de PDIs | pendente (fora do M6) |
 
-- **Agora:** Marco 6 aberto em 2026-12-12 (`docs/specs/M6.md`): 601 a 605 planejados; Designer e Arquiteto primeiro. Antes, Marco 5 fechado em 2026-12-10 (`docs/specs/M5.md`): 501 a 504 feitos; o usuário atualizou o sistema real pelo `docs/roteiro-504.md` e confirmou que está tudo funcionando. Sem marco aberto: o usuário vai usar e trazer melhorias. Próximo marco sugerido: IA gravar (com Lixeira). Retro: `docs/retro/M5.md`.
+- **Agora:** Marco 6 aberto em 2026-12-12 (`docs/specs/M6.md`): 601a a 606 planejados (8 partes mais o 605; o Arquiteto mediu 601, 603 e 604 acima de 3 h); Designer e Arquiteto primeiro. Antes, Marco 5 fechado em 2026-12-10 (`docs/specs/M5.md`): 501 a 504 feitos; o usuário atualizou o sistema real pelo `docs/roteiro-504.md` e confirmou que está tudo funcionando. Sem marco aberto: o usuário vai usar e trazer melhorias. Próximo marco sugerido: IA gravar (com Lixeira). Retro: `docs/retro/M5.md`.
 - **Antes:** Marco 4 (`docs/specs/M4.md`): 403 e 404 na main; 405: roteiro `docs/roteiro-405.md` e ensaio no Docker temporário prontos (PASS); espera o "ok" do usuário, que executa o roteiro. Os ajustes 401 e 402 também só chegam ao sistema real no 405.
 - **Marco 3:** fechado em 2026-12-10; usuário confirmou o uso real (retro `docs/retro/M3.md`).
 - **Marcos 0 a 2:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
@@ -50,8 +52,9 @@
 | 502 | 1 | feito (main) |
 | 503 | 0 | feito (main) |
 | 504 | 0 | feito (uso real confirmado) |
-| 601 | 0 | planejado (M6) |
+| 601a/601b | 0 | planejado (M6) |
 | 602 | 0 | planejado (M6) |
-| 603 | 0 | planejado (M6) |
-| 604 | 0 | planejado (M6) |
+| 603a/603b | 0 | planejado (M6) |
+| 604a/604b | 0 | planejado (M6) |
+| 606 | 0 | planejado (M6) |
 | 605 | 0 | planejado (M6) |

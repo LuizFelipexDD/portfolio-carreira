@@ -48,3 +48,10 @@ Core (guardar, trocar, remover, backup), API HTTP (envio, download, recusas), te
 
 ## Fora de escopo
 Ler o conteúdo do PDF pela IA; vários anexos por item; anexo em Entrega.
+
+## Divisão (PM, 2026-12-12; estimativa do Arquiteto passa de 3 h)
+- **603a** (migração 0009, core, rotas, cópias, limpeza): critérios 1 e 3 pela API, 2, 4, 5 e 7. Bloqueado por 602.
+- **603b** (tela do anexo no Curso e na Avaliação): critérios 1 e 3 na tela e o erro de arquivo recusado visível e lido. Bloqueado por 603a.
+- O critério 6 (a IA vê nome e tipo) fica no 604b.
+- O critério 5 de "restaurar a cópia" depende do 606 (comando de restaurar): prova-se lá.
+- Decisão do PM (impacto do Arquiteto): trocar ou remover o anexo só vale ao salvar e o arquivo antigo não vai para a Lixeira; recupera-se pela cópia. Cada cópia leva os anexos (100 MB de anexos ocupam ~3 GB nas 30 cópias); aceito, o usuário pode vetar.

@@ -5,11 +5,15 @@
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · EM ANDAMENTO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
-| 601 | Competências (tela, evidências, etiquetas, Ação do PDI) | AFK | sim | Designer, Arquiteto | planejado |
-| 602 | Avaliações | AFK | sim | Designer, Arquiteto | planejado |
-| 603 | Anexos: Certificado e documento da Avaliação | AFK | sim | 602 | planejado |
-| 604 | A IA registra, edita, apaga e restaura | AFK | sim | 601, 602 | planejado |
-| 605 | Atualizar o sistema real | HITL | sim | 601 a 604 | planejado |
+| 601a | Competências: banco, tela e evidências | AFK | sim | Designer, Arquiteto (feitos) | planejado |
+| 602 | Avaliações | AFK | sim | Designer, Arquiteto (feitos) | planejado |
+| 601b | Etiquetas em Entrega, Curso, Feedback; Competência na Ação; campos da Entrega do Brief | AFK | sim | 601a | planejado |
+| 603a | Anexos: banco, arquivos, cópias | AFK | sim | 602 | planejado |
+| 606 | Restaurar uma cópia de segurança | AFK | sim | nada | planejado |
+| 603b | Anexos na tela (Curso e Avaliação) | AFK | sim | 603a | planejado |
+| 604a | IA grava: ferramentas, cópia antes, Entrega, Feedback, Curso, Avaliação | AFK | sim | 601b, 602 | planejado |
+| 604b | IA grava: Resultado, Competência, PDI; lê anexos | AFK | sim | 604a, 603a | planejado |
+| 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | planejado |
 
 ## Brief pendente
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.

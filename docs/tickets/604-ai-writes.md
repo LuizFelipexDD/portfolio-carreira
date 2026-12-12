@@ -44,3 +44,7 @@ MCP (Vitest + InMemoryTransport): cada tipo cria, edita, apaga e restaura; erros
 
 ## Fora de escopo
 Anexos pela IA; apagar de verdade; restaurar cópias de segurança; ler PDFs.
+
+## Divisão (PM, 2026-12-12; estimativa do Arquiteto passa de 3 h)
+- **604a** (as 4 ferramentas, a cópia antes, Entrega, Feedback, Curso e Avaliação, e `list_items` com `competency` e `appraisal`): critérios 1 e 2 desses tipos, 3, 4, 5, 7 e 8. Inclui os campos da Entrega do 601b (o que foi feito, valor entregue, desafios, como resolvi) e as Competências por etiqueta. Bloqueado por 601b e 602.
+- **604b** (Resultado, Competência, Objetivo e Ação do PDI; nome e tipo do anexo na leitura): critérios 1 e 2 dos outros tipos, 6 e 9. Bloqueado por 604a e 603a.
