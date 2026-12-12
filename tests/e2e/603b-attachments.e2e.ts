@@ -96,7 +96,10 @@ async function field(drawer: ReturnType<typeof dialog>, owner: Owner) {
 const fill = async (drawer: ReturnType<typeof dialog>, owner: Owner, title: string) =>
   drawer.getByLabel(owner === "Curso" ? "Qual é o nome do Curso?" : "Qual é o ciclo?", { exact: true }).fill(title);
 const saveBtn = (drawer: ReturnType<typeof dialog>, editing: boolean, owner: Owner) =>
-  drawer.getByRole("button", { name: editing ? "Salvar alterações" : CFG[owner].saveNew, exact: true });
+  drawer.getByRole("button", {
+    name: editing && owner === "Curso" ? "Salvar alterações" : CFG[owner].saveNew,
+    exact: true,
+  });
 const picker = (drawer: ReturnType<typeof dialog>) => drawer.locator('input[type="file"]');
 
 for (const owner of ["Curso", "Avaliação"] as const) {
@@ -425,3 +428,47 @@ test.describe("603b · Curso e Avaliação sem regressão", () => {
     void dots;
   });
 });
+
+// Cuidado de tela (TEAM.md): "Abrir" tem de funcionar no navegador de verdade, não só pela API.
+for (const owner of ["Curso", "Avaliação"] as const) {
+  for (const [label, name, mime, buf] of [
+    ["PDF", "doc.pdf", "application/pdf", PDF],
+    ["imagem PNG", "foto.png", "image/png", PNG],
+  ] as const) {
+    test(`603b · Abrir ${label} no ${owner}: nova aba com o arquivo certo (200, tipo e nosniff) e sem erro de CSP`, async ({
+      page,
+      request,
+      baseURL,
+    }) => {
+      const it = await seed(request, baseURL as string, owner, [name, mime, buf]);
+      await openList(page, owner);
+      const link = row(page, it.title).getByRole("link", { name: /^Abrir / });
+      const csp: string[] = [];
+      const seen: Array<{ url: string; status: number; headers: Record<string, string> }> = [];
+      page.context().on("response", (r) => {
+        if (r.url().includes("/attachment")) seen.push({ url: r.url(), status: r.status(), headers: r.headers() });
+      });
+      page.context().on("console", (m) => {
+        if (/content security policy|refused to/i.test(m.text())) csp.push(m.text());
+      });
+      const [popup] = await Promise.all([page.context().waitForEvent("page"), link.click()]);
+      await popup.waitForLoadState("load").catch(() => undefined);
+      expect(popup.url()).toContain(`/${it.id}/attachment`);
+      const response = seen.find((r) => r.url === popup.url());
+      expect(response, "a nova aba carregou o anexo").toBeDefined();
+      expect(response?.status).toBe(200);
+      expect(response?.headers["content-type"]).toContain(mime);
+      expect(response?.headers["x-content-type-options"]).toBe("nosniff");
+      if (mime.startsWith("image/")) {
+        const ok = await popup.evaluate(() => {
+          const img = document.querySelector("img");
+          return img ? img.naturalWidth > 0 : false;
+        });
+        expect(ok).toBe(true);
+      }
+      await popup.screenshot({ path: `${SHOTS}/abrir-${owner}-${label.replace(" ", "-")}.png` }).catch(() => undefined);
+      await popup.close();
+      expect(csp).toEqual([]);
+    });
+  }
+}
