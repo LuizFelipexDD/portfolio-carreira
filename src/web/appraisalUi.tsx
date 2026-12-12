@@ -1,5 +1,6 @@
 // Ticket 602 · Configuração de tela da Avaliação (textos de docs/design/M6.md, seção 5).
 import { useId, useState } from "react";
+import { AttachmentLine } from "./AttachmentField.tsx";
 import type { RecordItem } from "./api.ts";
 import { isoNumericDate } from "./format.ts";
 import type { RecordKindUi } from "./records.ts";
@@ -40,6 +41,7 @@ function AppraisalRow({ item }: { item: RecordItem }) {
         {cycle}
       </button>
       {meta ? <span className="meta">{meta}</span> : null}
+      <AttachmentLine item={item} plural="appraisals" label="Documento" title={cycle} />
       {!open && text(item.summary) ? <span className="ap-clamp">{text(item.summary)}</span> : null}
       <div id={panelId} hidden={!open}>
         {open
@@ -67,6 +69,7 @@ export const APPRAISAL_UI: RecordKindUi = {
   menuGroup: "crescimento",
   flat: true,
   saveLabel: "Salvar Avaliação",
+  attachment: { legend: "Documento da Avaliação", label: "Documento", extra: false },
   duplicate: { field: "cycle", message: "Já existe uma Avaliação com este ciclo." },
   fields: [
     { name: "cycle", kind: "text", label: "Qual é o ciclo?", required: true, placeholder: "Ex.: Avaliação 2026-S1" },

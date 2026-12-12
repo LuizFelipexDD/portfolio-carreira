@@ -1,6 +1,6 @@
 // Rotas dos anexos (ticket 603a, ADR 0009): PUT, GET e DELETE em /api/courses/:id/attachment e /api/appraisals/:id/attachment.
 // O arquivo vem cru no corpo (até 20 MB só aqui), o nome em X-File-Name. Host e Origin continuam no gancho de app.ts.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
 import {
   ATTACHMENT_MAX_BYTES,
@@ -61,6 +61,9 @@ export function registerAttachmentRoutes(app: FastifyInstance, portfolio: Portfo
         const id = parseId(request.params.id);
         const found = id === null ? null : portfolio.attachments.open(owner, id);
         if (!found) return reply.code(404).send({ code: "not_found", message: "Este item não tem anexo." });
+        // 603b: a linha existe, mas o arquivo sumiu da pasta: 404, não 500.
+        if (!existsSync(found.path))
+          return reply.code(404).send({ code: "not_found", message: "Não foi possível abrir o arquivo." });
         return reply
           .type(found.mime)
           .header("content-disposition", `inline; filename*=UTF-8''${encodeFileName(found.name)}`)

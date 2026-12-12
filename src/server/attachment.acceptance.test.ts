@@ -442,6 +442,27 @@ describe("603a · Limpeza de arquivos soltos na partida", () => {
     expect((await get(`/api/courses/${course}/attachment`)).statusCode).toBe(200);
   });
 
+  it("603b · Sem cópia da partida que deu certo, nenhum arquivo solto sai", async () => {
+    mkdirSync(filesDir(), { recursive: true });
+    const loose = "00000000-0000-4000-8000-000000000003.pdf";
+    writeFileSync(join(filesDir(), loose), "solto antigo");
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    utimesSync(join(filesDir(), loose), twoHoursAgo, twoHoursAgo);
+    rmSync(backupDir, { recursive: true, force: true });
+    writeFileSync(backupDir, "não é pasta: a cópia falha");
+    await restart();
+    expect(diskWithoutTmp()).toContain(loose);
+  });
+
+  it("603b · Arquivo do anexo sumiu da pasta: Abrir devolve 404, não 500", async () => {
+    const course = (await send("POST", "/api/courses", { name: "C", status: "in_progress" })).json().id as number;
+    await put(`/api/courses/${course}/attachment`, PDF);
+    rmSync(join(filesDir(), (active()[0] as Row).stored_name));
+    const res = await get(`/api/courses/${course}/attachment`);
+    expect(res.statusCode).toBe(404);
+    expect(res.json().message).toBe("Não foi possível abrir o arquivo.");
+  });
+
   it("A limpeza não derruba o sistema: com a pasta de anexos vazia ou ausente, a partida funciona", async () => {
     rmSync(filesDir(), { recursive: true, force: true });
     await restart();

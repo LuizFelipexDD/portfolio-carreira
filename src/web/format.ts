@@ -44,3 +44,11 @@ const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numer
 
 /** "novembro de 2026" a partir de AAAA-MM-DD (sem mudar o mês por causa do fuso). */
 export const monthOf = (iso: string) => monthName.format(new Date(`${iso.slice(0, 7)}-01T00:00:00Z`));
+
+/** 603b: tamanho de arquivo em pt-BR ("2,1 KB", "3,4 MB"). */
+const oneDecimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${oneDecimal.format(bytes / 1024)} KB`;
+  return `${oneDecimal.format(bytes / (1024 * 1024))} MB`;
+}
