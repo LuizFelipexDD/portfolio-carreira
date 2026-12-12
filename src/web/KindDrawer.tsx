@@ -118,10 +118,30 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
     />
   );
 
+  /** 601a: o Tab fica preso na gaveta (do último volta ao primeiro, e ao contrário com Shift). */
+  function trapTab(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab") return;
+    const all = [
+      ...event.currentTarget.querySelectorAll<HTMLElement>(
+        "button:not([disabled]), input:not([disabled]), textarea:not([disabled]), summary, [href]",
+      ),
+    ].filter((el) => el.offsetParent !== null);
+    const first = all[0];
+    const last = all[all.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   return (
     <div className="drawer-root open">
       <div className="scrim" onClick={onClose} aria-hidden="true" />
-      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby={`${formId}-title`}>
+      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby={`${formId}-title`} onKeyDown={trapTab}>
         <div className="dh">
           <h2 id={`${formId}-title`}>
             {editing ? "Editar" : "Registrar"} {ui.singular}
@@ -187,7 +207,7 @@ function Field({
           {field.label}
           {req}
         </legend>
-        <div className="pdi-seg" id={id} tabIndex={-1}>
+        <div className={field.className ? `pdi-seg ${field.className}` : "pdi-seg"} id={id} tabIndex={-1}>
           {field.options.map((o) => (
             <button
               key={o.value}

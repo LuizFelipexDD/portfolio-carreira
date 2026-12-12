@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { isValidationError, openPortfolio, type Portfolio } from "./index.ts";
 
 const TODAY = "2026-12-09";
@@ -69,7 +70,7 @@ describe("102 · Core", () => {
     it("O banco novo chega à versão 2, com a única linha do PDI e as colunas de pdi_action", () => {
       const db = new Database(join(dataDir, "portfolio.db"), { readonly: true });
       try {
-        expect(db.pragma("user_version", { simple: true })).toBe(6); // 302: a 0006 entra no banco novo
+        expect(db.pragma("user_version", { simple: true })).toBe(LATEST_SCHEMA_VERSION); // 302: a 0006 entra no banco novo
         expect(db.prepare("SELECT id FROM pdi").all()).toEqual([{ id: 1 }]);
         const columns = (db.prepare("PRAGMA table_info(pdi_action)").all() as { name: string }[]).map((c) => c.name);
         expect(columns).toEqual(

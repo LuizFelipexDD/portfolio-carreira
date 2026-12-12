@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import { type BackupResult, backupDatabase } from "./backup.ts";
+import { createCompetencies } from "./competency.ts";
 import { createCourses } from "./course.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
@@ -11,6 +12,15 @@ import { DeliveryInput, parse, Year } from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { type BackupResult, backupDirFor } from "./backup.ts";
+export {
+  COMPETENCY_MESSAGES,
+  COMPETENCY_TYPES,
+  type Competency,
+  type CompetencyAction,
+  type CompetencyDetail,
+  type CompetencyEvidence,
+  type CompetencyType,
+} from "./competency.ts";
 export { COURSE_MESSAGES, COURSE_STATUSES, type Course, type CourseStatus } from "./course.ts";
 export {
   ConflictError,
@@ -230,6 +240,8 @@ function portfolioOn(db: Database.Database, timeZone?: string) {
     feedbacks,
     courses,
     outcomes,
+    /** Competências com evidências por ligação (ticket 601a). */
+    competencies: createCompetencies(db),
 
     /** Lixeira (ADR 0002). purge só pelo servidor, na partida, depois da cópia (ticket 101). */
     trash: createTrash(db),

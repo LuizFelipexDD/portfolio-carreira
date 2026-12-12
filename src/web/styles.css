@@ -927,6 +927,46 @@ input {
   padding: 0;
   margin: var(--sp-8) 0 var(--sp-4);
 }
+/* M6 §1: com 5 ou mais tipos, o seletor vira grade de 3 colunas, botões de 44 px (cabe em 390 px). */
+.kind-switch .pdi-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: var(--r-field);
+}
+.kind-switch .pdi-seg button {
+  min-height: var(--hit-md);
+  border-top: var(--bw) solid var(--field-line);
+  border-left: var(--bw) solid var(--field-line);
+  margin: calc(-1 * var(--bw)) 0 0 calc(-1 * var(--bw));
+}
+/* 601a: níveis 1 a 5 da Competência, alvo de 44 px. */
+.pdi-seg.lvl button {
+  min-height: var(--hit-md);
+}
+/* 601a: nome da Competência na lista e no detalhe (link), e as evidências. */
+.comp-name {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.comp-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-8);
+}
+.comp-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.comp-head h1 {
+  overflow-wrap: anywhere;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-md);
+  color: var(--ink);
+}
 .field {
   border: 0;
   padding: 0;

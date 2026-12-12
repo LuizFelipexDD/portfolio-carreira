@@ -8,6 +8,9 @@ import { createV2Database } from "./v2-database.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
 
+/** 601a: versão mais nova do banco, calculada pelos arquivos de migração (não um número fixo). */
+export const LATEST_SCHEMA_VERSION = readdirSync(MIGRATIONS_DIR).filter((n) => /^\d{4}-.+\.sql$/.test(n)).length;
+
 /** Linhas gravadas nas versões 3 (Feedback) e 4 (Curso). Cada tipo tem um item na Lixeira. */
 export const OLD_ROWS = {
   feedback: [

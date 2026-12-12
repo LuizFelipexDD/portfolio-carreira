@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { createV1Database, inspect, V1_DELIVERIES } from "../testing/v1-database.ts";
 import { buildApp } from "./app.ts";
 
@@ -82,7 +83,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
     await app.close();
 
     const after = inspect(dbFile);
-    expect(after.userVersion).toBe(6); // 302: a 0003 a 0006 seguem a 0002 na mesma partida
+    expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: a 0003 a 0006 seguem a 0002 na mesma partida
     expect(after.tables).toEqual(expect.arrayContaining(["delivery", "pdi", "pdi_action"]));
     expect(after.deliveries).toEqual(V1_DELIVERIES);
 
@@ -105,7 +106,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
 
     expect(copies()).toEqual(["2026-12-09_130507", "2026-12-09_130607"]);
     const manifest = JSON.parse(readFileSync(join(backupDir, "2026-12-09_130607", "manifest.json"), "utf8"));
-    expect(manifest.schemaVersion).toBe(6); // 302: versão mais nova
+    expect(manifest.schemaVersion).toBe(LATEST_SCHEMA_VERSION); // versão mais nova
     expect(inspect(dbFile).deliveries).toEqual(V1_DELIVERIES);
   });
 

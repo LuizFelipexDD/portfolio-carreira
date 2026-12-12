@@ -9,6 +9,8 @@ type RecordApi = {
   create(input: unknown): unknown;
   update(id: number, input: unknown): unknown | null;
   remove(id: number): boolean;
+  /** Opcional: detalhe de um item (GET /:id), null se não existe ou está na Lixeira. */
+  get?(id: number): unknown | null;
 };
 
 const PLURAL = /^[a-z][a-z-]*$/;
@@ -25,6 +27,15 @@ export function registerRecordRoutes(app: FastifyInstance, plural: string, recor
   const missing = { code: "not_found", message: notFound } as const;
 
   app.get(base, async () => records.list());
+
+  const { get } = records;
+  if (get) {
+    app.get<IdParams>(`${base}/:id`, async (request, reply) => {
+      const id = parseId(request.params.id);
+      const found = id === null ? null : get.call(records, id);
+      return found ?? reply.code(404).send(missing);
+    });
+  }
 
   app.post(base, async (request, reply) => reply.code(201).send(records.create(request.body)));
 

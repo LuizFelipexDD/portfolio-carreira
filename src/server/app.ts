@@ -70,6 +70,13 @@ export async function buildApp({
   now = () => new Date(),
 }: AppOptions) {
   const app = Fastify({ logger, bodyLimit: 64 * 1024 });
+  // 601a: JSON vazio (DELETE e restaurar sem corpo) vale como "sem corpo"; o resto segue o parser padrão do Fastify,
+  // que recusa __proto__ e constructor.
+  const defaultJson = app.getDefaultJsonParser("error", "error");
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (request, body, done) => {
+    if (String(body).trim() === "") return done(null, undefined);
+    return defaultJson(request, String(body), done);
+  });
   const zone = timeZone ?? process.env.TZ;
 
   // ADR 0007: com migração pendente num banco com dados, a cópia vem antes. Se ela falhar, não liga.
@@ -171,6 +178,7 @@ export async function buildApp({
   // Ticket 201: tipos simples na base comum. 202 e 203 acrescentam uma linha cada.
   registerRecordRoutes(app, "feedbacks", portfolio.feedbacks, "Este Feedback não existe ou está na Lixeira.");
   registerRecordRoutes(app, "courses", portfolio.courses, "Este Curso não existe ou está na Lixeira.");
+  registerRecordRoutes(app, "competencies", portfolio.competencies, "Esta Competência não existe ou está na Lixeira.");
   // Ticket 203: Resultados. A contagem por Entrega vem do core (confirmação de apagar a Entrega, critério 7).
   app.get<{ Querystring: { deliveryId?: string } }>("/api/outcomes/count", async (request, reply) => {
     const raw = request.query.deliveryId ?? "";

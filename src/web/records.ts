@@ -31,6 +31,10 @@ export type FieldSpec =
       options: readonly { value: string; label: string }[];
       /** Sempre uma opção ativa (com esta padrão) ou opcional: tocar de novo na ativa limpa a escolha. */
       defaultValue?: string;
+      /** 601a: o valor vai à API como número (ex.: níveis 1 a 5). */
+      numeric?: boolean;
+      /** 601a: classe extra do segmentado (ex.: "lvl", botões de 44 px). */
+      className?: string;
     });
 
 export type RecordKindUi = {
@@ -58,6 +62,10 @@ export type RecordKindUi = {
   empty: string;
   /** "da mais recente para a mais antiga" */
   order: string;
+  /** 601a: grupo do menu (padrão: Registros). */
+  menuGroup?: "registros" | "crescimento";
+  /** 601a: lista corrida, sem títulos de mês ou de grupo (ex.: Competências, em ordem alfabética). */
+  flat?: boolean;
 };
 
 /** Valores do formulário em branco (ou do item, ao editar). */
@@ -84,6 +92,7 @@ export function payloadOf(fields: readonly FieldSpec[], values: FieldValues): Re
       continue;
     }
     if (field.kind === "deliveries") body[field.name] = idsOf(value);
+    else if (field.kind === "choice" && field.numeric) body[field.name] = value === null ? null : Number(value);
     else if (field.kind === "number") body[field.name] = value === null || value.trim() === "" ? null : Number(value);
     else if (field.kind === "date") body[field.name] = value ?? "";
     else body[field.name] = value;

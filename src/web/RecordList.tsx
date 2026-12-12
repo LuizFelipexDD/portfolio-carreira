@@ -18,7 +18,7 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
   const groups: { month: string; items: RecordItem[] }[] = [];
   for (const item of items ?? []) {
     const date = ui.dateOf(item);
-    const month = ui.groupOf ? ui.groupOf(item) : date ? monthOf(date) : "Sem data";
+    const month = ui.flat ? "" : ui.groupOf ? ui.groupOf(item) : date ? monthOf(date) : "Sem data";
     const last = groups[groups.length - 1];
     if (last?.month === month) last.items.push(item);
     else groups.push({ month, items: [item] });
@@ -55,8 +55,8 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
       ) : (
         groups.map((group) => (
           <div key={group.month} className="month">
-            <h2 className={ui.groupOf ? "month-h own" : "month-h"}>{group.month}</h2>
-            <ul className="entries" aria-label={group.month}>
+            {ui.flat ? null : <h2 className={ui.groupOf ? "month-h own" : "month-h"}>{group.month}</h2>}
+            <ul className="entries" aria-label={ui.flat ? ui.pluralLabel : group.month}>
               {group.items.map((item) => {
                 const title = ui.titleOf(item);
                 const date = ui.dateOf(item);

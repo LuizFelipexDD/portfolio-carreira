@@ -29,7 +29,8 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
   const [items, setItems] = useState<Record<string, RecordItem[] | null>>({});
   const [errors, setErrors] = useState<Record<string, string | null>>({});
   const [drawer, setDrawer] = useState<{ kind: string; editing: RecordItem | null } | null>(null);
-  const [toDelete, setToDelete] = useState<{ kind: string; item: RecordItem } | null>(null);
+  /** after: em vez do foco na lista, quem pediu decide (ex.: o detalhe da Competência volta à lista, 601a). */
+  const [toDelete, setToDelete] = useState<{ kind: string; item: RecordItem; after?: () => void } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const returnFocus = useRef<HTMLElement | null>(null);
   const pendingFocus = useRef<{ kind: string; run: () => void } | null>(null);
@@ -114,11 +115,14 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
       // Depois da lista nova: o "Apagar" seguinte ou, sem itens, o título da tela.
       pendingFocus.current = {
         kind: ui.kind,
-        run: () => {
-          const all = document.querySelectorAll<HTMLElement>("[data-rdel]");
-          (all[Math.max(index, 0)] ?? all[all.length - 1] ?? document.getElementById(headingOf(ui)))?.focus();
-        },
+        run: target.after
+          ? () => document.getElementById(headingOf(ui))?.focus()
+          : () => {
+              const all = document.querySelectorAll<HTMLElement>("[data-rdel]");
+              (all[Math.max(index, 0)] ?? all[all.length - 1] ?? document.getElementById(headingOf(ui)))?.focus();
+            },
       };
+      target.after?.();
       showToast(`${ui.singular} apagad${ending(ui)}.`);
       const loaded = await loadKind(ui);
       // Sem a lista nova, o foco não espera a próxima carga: vai já para o título.
@@ -155,6 +159,16 @@ export function useRecordKinds({ kinds, recButton, switching, switcher, showToas
     modalOpen: drawerOpen || deleteOpen,
     openNew: (kind: string) => setDrawer({ kind, editing: null }),
     close: () => setDrawer(null),
+    /** 601a: lista já carregada de um tipo (o detalhe busca de novo quando ela muda). */
+    itemsOf: (kind: string) => items[kind] ?? null,
+    edit: (kind: string, item: RecordItem) => {
+      rememberOpener();
+      setDrawer({ kind, editing: item });
+    },
+    askDelete: (kind: string, item: RecordItem, after?: () => void) => {
+      rememberOpener();
+      setToDelete({ kind, item, after });
+    },
     renderList: (ui: RecordKindUi) => (
       <RecordList
         ui={ui}

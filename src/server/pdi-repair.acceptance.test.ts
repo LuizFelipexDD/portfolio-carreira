@@ -8,6 +8,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { migrate, openDatabase } from "../core/db.ts";
+import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { buildApp } from "./app.ts";
 
 const PORT = 3264;
@@ -23,7 +24,7 @@ beforeEach(() => {
   dataDir = join(root, "data");
   const db = openDatabase(dataDir);
   migrate(db); // banco novo já na versão 6
-  expect(db.pragma("user_version", { simple: true })).toBe(6);
+  expect(db.pragma("user_version", { simple: true })).toBe(LATEST_SCHEMA_VERSION);
   db.close();
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));

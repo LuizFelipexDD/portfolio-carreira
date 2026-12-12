@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { createV1Database, inspect } from "../testing/v1-database.ts";
 import {
   isValidationError,
@@ -48,7 +49,7 @@ describe("102 · Bordas da abertura (ADR 0007)", () => {
     const p = openPortfolio({ dataDir, migration: "new-database-only" });
     p.close();
 
-    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(6); // 302: versão mais nova
+    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(LATEST_SCHEMA_VERSION); // versão mais nova
   });
 
   it("Banco mais novo que o código abre normalmente e não muda de versão", () => {
@@ -80,7 +81,7 @@ describe("102 · Bordas da abertura (ADR 0007)", () => {
     portfolio.close();
 
     expect(preMigrationBackup).toBeNull();
-    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(6); // 302: versão mais nova
+    expect(inspect(join(dataDir, "portfolio.db")).userVersion).toBe(LATEST_SCHEMA_VERSION); // versão mais nova
   });
 });
 

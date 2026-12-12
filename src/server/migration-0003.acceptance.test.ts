@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { createV2Database, inspectV2 } from "../testing/v2-database.ts";
 import { buildApp } from "./app.ts";
 
@@ -54,7 +55,7 @@ describe("201 · Migração 0003 sobre um banco da versão 2", () => {
     await (await buildApp({ dataDir, port: 3222, backupDir, now: () => NOW })).close();
 
     const after = inspectV2(dbFile);
-    expect(after.userVersion).toBe(6); // 302: a 0004 a 0006 seguem a 0003 na mesma partida
+    expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: a 0004 a 0006 seguem a 0003 na mesma partida
     expect(after.tables).toContain("feedback");
     expect(after.delivery).toEqual(before.delivery);
     expect(after.pdi).toEqual(before.pdi);

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createDatabaseAtVersion, inspectDatabase } from "../testing/old-database.ts";
+import { createDatabaseAtVersion, inspectDatabase, LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { buildApp } from "./app.ts";
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
@@ -56,7 +56,7 @@ describe("202 · Migração 0004 sobre um banco da versão 3", () => {
     await (await buildApp({ dataDir, port: 3232, backupDir, now: () => NOW })).close();
 
     const after = inspectDatabase(dbFile);
-    expect(after.userVersion).toBe(6); // 302: a 0005 e a 0006 seguem a 0004 na mesma partida
+    expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: a 0005 e a 0006 seguem a 0004 na mesma partida
     expect(after.tables).toContain("course");
     for (const t of OLD_TABLES)
       expect(t === "pdi_action" ? withoutGoalId(after.rows[t]) : after.rows[t], t).toEqual(before.rows[t]); // 302: sem goal_id

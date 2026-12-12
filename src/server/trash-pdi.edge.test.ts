@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
 import { flatBlock, withGoal } from "../testing/pdi-compat.ts";
 import { createV1Database, inspect, V1_DELIVERIES } from "../testing/v1-database.ts";
 import { buildApp } from "./app.ts";
@@ -129,7 +130,7 @@ describe("Partida que atualiza o banco (sugestão 2 do Reviewer no 102)", () => 
     expect(inCopy.deliveries.map((d) => (d as { id: number }).id)).toEqual([1, 2, 3, 4]);
     // No banco migrado ela saiu; a de 19 dias (id 3) continua na Lixeira.
     const after = inspect(file);
-    expect(after.userVersion).toBe(6); // 302: versão mais nova
+    expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: versão mais nova
     expect(after.deliveries).toEqual(V1_DELIVERIES);
   });
 });

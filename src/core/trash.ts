@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { COMPETENCY_MESSAGES } from "./competency.ts";
 import { ConflictError } from "./errors.ts";
 import { PDI_MESSAGES, type PdiTerm } from "./pdi.ts";
 
@@ -21,6 +22,7 @@ const TRASHABLE = [
   { kind: "feedback", table: "feedback", title: "said", term: "NULL" },
   { kind: "course", table: "course", title: "name", term: "NULL" },
   { kind: "outcome", table: "outcome", title: "description", term: "NULL" },
+  { kind: "competency", table: "competency", title: "name", term: "NULL" },
 ] as const;
 
 export type TrashKind = (typeof TRASHABLE)[number]["kind"];
@@ -77,6 +79,12 @@ export function createTrash(db: Database.Database) {
     purgeAll.reduce((total, statement) => total + statement.run(cutoff).changes, 0),
   );
 
+  // 601a: a Competência não volta se outra ativa já usa o mesmo nome (ADR 0008).
+  const competencyNameTaken = db.prepare<[number], { found: number }>(
+    `SELECT 1 AS found FROM competency t WHERE t.id = ? AND t.deleted_at IS NOT NULL
+     AND EXISTS (SELECT 1 FROM competency a WHERE a.name_key = t.name_key AND a.deleted_at IS NULL)`,
+  );
+
   return {
     /** Itens apagados, do mais novo para o mais antigo. */
     list(): TrashItem[] {
@@ -99,6 +107,8 @@ export function createTrash(db: Database.Database) {
       const now = new Date().toISOString();
       if (kind === "pdi_goal") return restoreGoal(id, now);
       if (kind === "pdi_action" && actionGoalInTrash.get(id)) throw new ConflictError(PDI_MESSAGES.actionGoalInTrash);
+      if (kind === "competency" && competencyNameTaken.get(id))
+        throw new ConflictError(COMPETENCY_MESSAGES.restoreClash);
       return statement.run(now, id).changes > 0;
     },
 

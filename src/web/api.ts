@@ -150,6 +150,20 @@ export const recordsApi = (plural: string) => ({
   remove: (id: number) => write<null>("DELETE", `/api/${plural}/${id}`),
 });
 
+// Ticket 601a · Detalhe da Competência: evidências (Entrega, Curso, Feedback) e Ações do PDI ligadas.
+export type CompetencyEvidence = { kind: "delivery" | "course" | "feedback"; id: number; title: string; date: string };
+export type CompetencyDetail = RecordItem & {
+  name: string;
+  type: "technical" | "behavioral";
+  currentLevel: number | null;
+  targetLevel: number | null;
+  evidences: CompetencyEvidence[];
+  actions: { id: number; title: string; term: string; status: string; dueDate: string | null }[];
+};
+export const competencyApi = {
+  get: (id: number) => request<CompetencyDetail>(`/api/competencies/${id}`),
+};
+
 export const pdiApi = {
   get: () => request<Pdi>("/api/pdi"),
   createGoal: (input: { term: PdiTerm; text: string }) => write<PdiGoal>("POST", "/api/pdi/goals", input),

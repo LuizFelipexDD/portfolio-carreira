@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
+import { CompetencyDetail } from "./CompetencyDetail.tsx";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { Deliveries } from "./Deliveries.tsx";
 import { greetingDate } from "./format.ts";
@@ -18,6 +19,9 @@ const VIEWS: Record<string, string> = {
   "#pdi": "pdi",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [`#${k.hash}`, k.hash])),
 };
+/** 601a: o menu separa Registros de Crescimento. */
+const REGISTROS = RECORD_KINDS.filter((k) => (k.menuGroup ?? "registros") === "registros");
+const CRESCIMENTO = RECORD_KINDS.filter((k) => k.menuGroup === "crescimento");
 /** Tipos do seletor da gaveta "Novo registro" (ticket 201). */
 const REGISTER_KINDS = [
   { kind: "delivery", label: "Entrega" },
@@ -36,7 +40,10 @@ const RESTORED: Record<string, string> = {
   pdi_action: "Ação restaurada.",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, restoredText(k)])),
 };
-const readView = (): string => VIEWS[location.hash] ?? "painel";
+/** 601a: #competencias/ID abre o detalhe da Competência. */
+const DETAIL = /^#competencias\/(\d{1,15})$/;
+const readView = (): string => (DETAIL.test(location.hash) ? "competencia" : (VIEWS[location.hash] ?? "painel"));
+const detailId = (): number => Number(DETAIL.exec(location.hash)?.[1] ?? 0);
 const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : "Não foi possível carregar os dados.");
 
 export function App() {
@@ -306,7 +313,10 @@ export function App() {
     return () => removeEventListener("keydown", onKey);
   }, [drawerOpen, closeDrawer]);
 
-  const kindView = RECORD_KINDS.find((k) => k.hash === view);
+  const kindView = RECORD_KINDS.find((k) => k.hash === view || (view === "competencia" && k.kind === "competency"));
+  const inProgressCourses = new Set(
+    (kinds.itemsOf("course") ?? []).filter((c) => c.status === "in_progress").map((c) => c.id),
+  );
 
   /** "Novo registro": na tela de um tipo (ex.: Feedbacks) já abre nele; nas outras, na Entrega. */
   function openRegister() {
@@ -384,8 +394,22 @@ export function App() {
               <a href="#entregas" aria-current={view === "entregas" ? "page" : undefined}>
                 Entregas
               </a>
-              {RECORD_KINDS.map((k) => (
+              {REGISTROS.map((k) => (
                 <a key={k.kind} href={`#${k.hash}`} aria-current={view === k.hash ? "page" : undefined}>
+                  {k.pluralLabel}
+                </a>
+              ))}
+            </div>
+            <div className="g">
+              <span className="gl">Crescimento</span>
+              {CRESCIMENTO.map((k) => (
+                <a
+                  key={k.kind}
+                  href={`#${k.hash}`}
+                  aria-current={
+                    view === k.hash || (view === "competencia" && k.kind === "competency") ? "page" : undefined
+                  }
+                >
                   {k.pluralLabel}
                 </a>
               ))}
@@ -408,6 +432,19 @@ export function App() {
               onToast={showToast}
               onChanged={load}
               onYear={changeYear}
+            />
+          ) : view === "competencia" ? (
+            <CompetencyDetail
+              key={location.hash}
+              id={detailId()}
+              version={kinds.itemsOf("competency")}
+              inProgressCourses={inProgressCourses}
+              onEdit={(item) => kinds.edit("competency", item)}
+              onDelete={(item) =>
+                kinds.askDelete("competency", item, () => {
+                  location.hash = "#competencias";
+                })
+              }
             />
           ) : kindView ? (
             kinds.renderList(kindView)
