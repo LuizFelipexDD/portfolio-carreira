@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 
@@ -45,9 +45,10 @@ function createFolder(backupDir: string, stamp: string): BackupResult {
  * Apaga os backups mais antigos. A cópia recém-criada sempre fica (mesmo com o relógio voltando no tempo),
  * junto com as BACKUPS_KEPT - 1 mais recentes entre as outras.
  */
-function prune(backupDir: string, keep: string): void {
+function prune(backupDir: string, keep: string, protect: string[] = []): void {
   const others = readdirSync(backupDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && BACKUP_NAME.test(entry.name) && entry.name !== keep)
+    .filter((entry) => !protect.includes(resolve(backupDir, entry.name)))
     .map((entry) => entry.name)
     .sort();
   for (const name of others.slice(0, Math.max(0, others.length - (BACKUPS_KEPT - 1)))) {
@@ -55,8 +56,19 @@ function prune(backupDir: string, keep: string): void {
   }
 }
 
+/**
+ * Opções extras: attachmentsFrom copia essa pasta para attachments/ do backup (606, reusado no 603);
+ * protect lista pastas (caminho absoluto) que a limpeza nunca apaga, como a cópia sendo restaurada.
+ */
+export type BackupOptions = { attachmentsFrom?: string; protect?: string[] };
+
 /** Backup consistente pela API do SQLite, mais manifest.json, e depois a limpeza dos antigos. */
-export async function backupDatabase(db: Database.Database, backupDir: string, now: Date): Promise<BackupResult> {
+export async function backupDatabase(
+  db: Database.Database,
+  backupDir: string,
+  now: Date,
+  options: BackupOptions = {},
+): Promise<BackupResult> {
   mkdirSync(backupDir, { recursive: true });
   const result = createFolder(backupDir, stampOf(now));
   try {
@@ -69,6 +81,9 @@ export async function backupDatabase(db: Database.Database, backupDir: string, n
       schemaVersion: db.pragma("user_version", { simple: true }) as number,
       counts: { deliveries: deliveries?.n ?? 0 },
     };
+    if (options.attachmentsFrom && existsSync(options.attachmentsFrom)) {
+      cpSync(options.attachmentsFrom, join(result.path, "attachments"), { recursive: true });
+    }
     writeFileSync(join(result.path, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   } catch (error) {
     // Backup pela metade não conta: some para não ocupar uma das 30 vagas.
@@ -76,7 +91,7 @@ export async function backupDatabase(db: Database.Database, backupDir: string, n
     throw error;
   }
   try {
-    prune(backupDir, result.name);
+    prune(backupDir, result.name, options.protect);
   } catch (error) {
     return { ...result, cleanupError: error instanceof Error ? error : new Error(String(error)) };
   }

@@ -30,6 +30,14 @@ docker exec portfolio-carreira node src/cli/backup.ts
 
 O comando mostra o nome da pasta criada.
 
+### Restaurar uma cópia
+
+1. Escolha a pasta da cópia em `backups\` (o nome é a data e a hora, por exemplo `2026-12-01_100000`).
+2. Pare o sistema: `docker compose stop`.
+3. Restaure: `docker compose run --rm app node src/cli/restore.ts /backups/2026-12-01_100000` (troque pelo nome da sua pasta).
+4. Leia a mensagem: antes de trocar, o comando guarda o estado atual numa cópia nova e mostra o nome dela. Se algo der errado, nada é trocado e a mensagem diz qual cópia restaurar.
+5. Ligue de novo: `docker compose up -d`. Cópia antiga é atualizada sozinha ao ligar.
+
 ## Conectar ao Claude Code
 
 Com o sistema rodando (`docker compose up -d --build`), rode uma vez:
