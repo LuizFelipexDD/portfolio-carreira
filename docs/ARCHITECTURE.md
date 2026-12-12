@@ -25,7 +25,7 @@ src/
     schemas.ts     esquemas zod de cada tipo (usados pela tela e pela IA)
   server/          adaptador HTTP (Fastify): /api/*, serve dist/web, checagens de Host/Origin
   mcp/             adaptador MCP (stdio): main.ts e as ferramentas
-  cli/             backup.ts, restore.ts, seed.ts
+  cli/             backup.ts, seed.ts (restore.ts: planejado)
   web/             tela em React + Vite (segue docs/design/SYSTEM.md e o protótipo C)
   testing/         bancos de versões antigas para testar migração (v1, v2...)
 scripts/           docker-rehearsal.ts: ensaio de atualização no Docker, só nomes m2-ensaio* (ticket 201)
@@ -43,7 +43,7 @@ Testes de regra, HTTP e MCP ficam ao lado do código (`*.test.ts`).
 | Subir para uso real | `docker compose up -d --build` e abrir http://localhost:3210 | Usuário (Docker) |
 | Parar | `docker compose stop` | Usuário |
 | Backup na hora | `docker exec portfolio-carreira node src/cli/backup.ts` | Usuário |
-| Restaurar | `docker compose stop` · `docker compose run --rm app node src/cli/restore.ts /backups/<pasta>` · `docker compose up -d` | Usuário |
+| Restaurar | planejado: `restore.ts` ainda não existe | — |
 | Instalar dependências | `npm install` (também liga o gancho de pré-commit) | Time (Node 24 do Windows) |
 | Desenvolver | `npm run dev` (dados em `./.data-dev/`) | Time |
 | Checar tudo | `npm run check` (format, lint, tipos, testes) | Time e gancho |
@@ -63,8 +63,8 @@ Configuração em `.env` (copiar de `.env.example`): `APP_PORT=3210`, `TZ=Americ
 6. **Dados reais só no container.** Agentes do time nunca gravam no container `portfolio-carreira`, nunca criam `.mcp.json` no projeto e usam `./.data-dev/` ou banco em memória.
 7. **Sem internet na tela:** sem CDN, fontes externas ou análises de uso.
 8. Dependência nova ou serviço novo: só com ADR.
-9. **Tipos simples** (Feedback, Curso, Resultado) usam a base `src/core/records.ts` + rotas e tela genéricas; cada tipo novo entra com configuração e uma linha em `TRASHABLE`. Migração: um número por ticket, reservado no marco e integrado em ordem.
-10. **IA (MCP) só lê, por uma ferramenta:** `list_items` com `kind` = `delivery | feedback | course | outcome | pdi`, montada por uma tabela `kind → listar + formatar` em `src/mcp` sobre os `list`/`get` do core. Até 100 itens ou 30.000 caracteres, com `truncated` e `total`. Substitui, para leitura, a lista de ferramentas planejada no ADR 0004; ferramentas de escrita só em marco próprio (ticket 404).
+9. **Tipos simples** (Feedback, Curso, Resultado) usam a base `src/core/records.ts` + rotas e tela genéricas; cada tipo novo entra com configuração e uma linha em `TRASHABLE`. Migração: um número por ticket, reservado no marco e integrado em ordem (M6: 601 = 0007, 602 = 0008, 603 = 0009; ADR 0008).
+10. **IA (MCP) só lê, por uma ferramenta:** `list_items` com `kind` = `delivery | feedback | course | outcome | pdi`, montada por uma tabela `kind → listar + formatar` em `src/mcp` sobre os `list`/`get` do core. Até 100 itens ou 30.000 caracteres, com `truncated` e `total`. Substitui, para leitura, a lista de ferramentas planejada no ADR 0004; ferramentas de escrita só em marco próprio (ticket 404). **Planejado no M6 (ADR 0010):** `create_item`, `update_item`, `delete_item` e `restore_item` por `kind`, com cópia própria em `backups/ia/` (1 por hora, 10 guardadas), sem apagar de verdade e sem anexos.
 
 ## Nomes no código
 
@@ -98,13 +98,12 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 
 ## Decisões-chave
 
-- [0001 · Stack](adr/0001-stack.md): TypeScript em Node 24, Fastify, React com Vite, um container.
-- [0002 · Banco e Lixeira](adr/0002-banco-sqlite-e-lixeira.md): SQLite (better-sqlite3), migrações SQL, apagar = marcar.
+- [0001 · Stack](adr/0001-stack.md): TypeScript em Node 24, Fastify, React com Vite, um container. [0002 · Banco e Lixeira](adr/0002-banco-sqlite-e-lixeira.md): SQLite (better-sqlite3), migrações SQL, apagar = marcar.
 - [0003 · Dados, anexos e backup](adr/0003-dados-anexos-e-backup.md): volume do Docker, backup diário numa pasta do Windows, 30 cópias.
 - [0004 · MCP e conexão do Claude](adr/0004-mcp-e-conexao-claude.md): stdio via `docker exec`, mesmo core, escopo de usuário no Claude Code.
-- [0005 · Segurança local](adr/0005-seguranca-local.md): só 127.0.0.1, checagem de Host e Origin, sem login.
-- [0006 · Qualidade e testes](adr/0006-qualidade-e-testes.md): Biome, tsc, Vitest, Playwright com Edge, gancho sem dependência.
+- [0005 · Segurança local](adr/0005-seguranca-local.md): só 127.0.0.1, checagem de Host e Origin, sem login (anexos abrem `inline`, ADR 0009). [0006 · Qualidade e testes](adr/0006-qualidade-e-testes.md): Biome, tsc, Vitest, Playwright com Edge.
 - [0007 · Evolução do banco](adr/0007-evolucao-do-banco.md): migrações só aditivas, cópia obrigatória antes, só o servidor migra.
+- [0008 · Competências e Avaliações](adr/0008-competencias-e-avaliacoes.md) · [0009 · Anexos](adr/0009-anexos.md) · [0010 · IA grava](adr/0010-ia-grava.md): M6, planejados.
 
 ## Ambiente do usuário
 
@@ -118,4 +117,4 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
   - Reabrir o Docker Desktop religa o container que estava lá e ele faz uma cópia comum. Numa atualização, a cópia de antes da migração é a que tem a hora de depois do `compose up` (ex.: 154545 foi a religada, 154627 a de antes da migração).
   - Docker fechado (`failed to connect to the docker API`) ou motor parado ("missing shared directory", causa não investigada): abrir ou reiniciar o Docker Desktop e esperar "Engine running".
   - Ensaio em outra porta: passe `-e APP_PORT=<porta>` (senão a checagem de Origin recusa) e `-e BACKUP_DIR=/data/backups` (cópias no volume, sem Filesharing). No Git Bash, `MSYS_NO_PATHCONV=1` evita que `/data/...` vire caminho do Windows.
-  - Escrita simultânea pela tela e pela IA no mesmo banco: não testada (WAL, `busy_timeout` 5000). Hoje a IA só lê; testar antes de a IA gravar.
+  - Escrita simultânea pela tela e pela IA no mesmo banco: não testada (WAL, `busy_timeout` 5000). Hoje a IA só lê; o 604 prova com dois processos.
