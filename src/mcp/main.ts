@@ -2,7 +2,7 @@
 // no Docker, DATA_DIR=/data. O stdout é do protocolo; qualquer aviso vai para o stderr.
 import { resolve } from "node:path";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { openPortfolio, type Portfolio } from "../core/index.ts";
+import { backupDirFor, openPortfolio, type Portfolio } from "../core/index.ts";
 import { createMcpServer } from "./server.ts";
 
 const dataDir = resolve(process.env.DATA_DIR ?? ".data-dev");
@@ -14,7 +14,8 @@ try {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
 }
-const server = createMcpServer({ portfolio });
+// ADR 0010: a IA grava só com uma cópia antes, na mesma pasta de cópias do servidor (subpasta ia/).
+const server = createMcpServer({ portfolio, backupDir: backupDirFor(process.env.BACKUP_DIR, dataDir) });
 
 let closing = false;
 const shutdown = async () => {

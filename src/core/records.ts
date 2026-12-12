@@ -52,6 +52,7 @@ export function defineRecordKind<S extends z.ZodType>(db: Database.Database, con
   const listActive = db.prepare<[], Row>(
     `SELECT ${selected} FROM ${table} WHERE deleted_at IS NULL ORDER BY ${orderBy}`,
   );
+  const getActive = db.prepare<[number], Row>(`SELECT ${selected} FROM ${table} WHERE id = ? AND deleted_at IS NULL`);
   const countActive = db.prepare<[], { n: number }>(`SELECT count(*) AS n FROM ${table} WHERE deleted_at IS NULL`);
   const updateActive = db.prepare<unknown[], Row>(
     `UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(", ")}, updated_at = ?
@@ -84,6 +85,12 @@ export function defineRecordKind<S extends z.ZodType>(db: Database.Database, con
 
     list(): Item[] {
       return listActive.all().map(toItem);
+    },
+
+    /** Um item fora da Lixeira, ou null (604: a IA lê antes de editar só o que mandou). */
+    get(id: number): Item | null {
+      const row = getActive.get(id);
+      return row ? toItem(row) : null;
     },
 
     /** Troca todos os campos. null se o item não existe ou está na Lixeira (só leitura). */

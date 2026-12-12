@@ -225,6 +225,9 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
     `SELECT ${DELIVERY_COLUMNS} FROM delivery
      WHERE deleted_at IS NULL AND date BETWEEN ? AND ? ORDER BY date DESC, id DESC`,
   );
+  const getOne = db.prepare<[number], DeliveryRow>(
+    `SELECT ${DELIVERY_COLUMNS} FROM delivery WHERE id = ? AND deleted_at IS NULL`,
+  );
   const countByYear = db.prepare<[string, string], { n: number }>(
     "SELECT count(*) AS n FROM delivery WHERE deleted_at IS NULL AND date BETWEEN ? AND ?",
   );
@@ -260,6 +263,12 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
       if (options.year === undefined) return listAll.all().map(toDelivery);
       const { from, to } = yearRange(parse(Year, options.year, "year"));
       return listByYear.all(from, to).map(toDelivery);
+    },
+
+    /** Uma Entrega fora da Lixeira, ou null (604). */
+    get(id: number) {
+      const row = getOne.get(id);
+      return row ? toDelivery(row) : null;
     },
 
     /** Apagar nunca apaga: só preenche deleted_at (Lixeira, ARCHITECTURE regra 4). */
@@ -325,9 +334,10 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
     },
 
     /** Backup em backupDir/AAAA-MM-DD_HHMMSS/ (ADR 0003). Mantém os 30 mais recentes. */
-    backup(backupDir: string, options: { now?: Date } = {}): Promise<BackupResult> {
+    backup(backupDir: string, options: { now?: Date; keep?: number } = {}): Promise<BackupResult> {
       return backupDatabase(db, backupDir, options.now ?? new Date(), {
         attachmentsFrom: join(dataDir, "attachments"),
+        ...(options.keep === undefined ? {} : { keep: options.keep }),
       });
     },
 
@@ -342,12 +352,21 @@ export type Portfolio = ReturnType<typeof portfolioOn>;
 /** 603a: a lista, o criar e o editar do Curso e da Avaliação trazem `attachment` (nome, tipo e tamanho, ou null). */
 function withAttachments<
   T extends { id: number },
-  K extends { list(): T[]; create(input: unknown): T; update(id: number, input: unknown): T | null },
+  K extends {
+    list(): T[];
+    get(id: number): T | null;
+    create(input: unknown): T;
+    update(id: number, input: unknown): T | null;
+  },
 >(kind: K, attachments: ReturnType<typeof createAttachments>, owner: AttachmentOwner) {
   const one = (item: T) => ({ ...item, attachment: attachments.summaries(owner).get(item.id) ?? null });
   return {
     ...kind,
     list: () => withAttachment(kind.list(), attachments.summaries(owner)),
+    get: (id: number) => {
+      const item = kind.get(id);
+      return item ? one(item) : null;
+    },
     create: (input: unknown) => one(kind.create(input)),
     update: (id: number, input: unknown) => {
       const item = kind.update(id, input);

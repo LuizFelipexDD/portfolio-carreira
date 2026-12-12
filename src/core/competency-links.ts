@@ -125,6 +125,7 @@ export function createTagLinks(db: Database.Database, table: string, itemColumn:
 type Base<T extends { id: number }> = {
   create(input: unknown): T;
   update(id: number, input: unknown): T | null;
+  get(id: number): T | null;
   list(...args: never[]): T[];
 };
 
@@ -162,6 +163,10 @@ export function withCompetencies<T extends { id: number }, B extends Base<T>>(
         () => parseTags(input),
       );
       return tagged(create(input, tags ?? []));
+    },
+    get(id: number): Tagged | null {
+      const item = base.get(id);
+      return item ? tagged(item) : null;
     },
     update(id: number, input: unknown): Tagged | null {
       const [, tags] = validateAll<[unknown, string[] | undefined]>(

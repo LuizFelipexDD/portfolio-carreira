@@ -51,10 +51,16 @@ const items = (r: Result) => r.data.items as Record<string, unknown>[];
 describe("404 · list_items lê tudo, só leitura", () => {
   it("só existe list_items, só leitura, com os 5 tipos no esquema", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name)).toEqual(["list_items"]);
+    expect(tools.map((t) => t.name)).toEqual([
+      "list_items",
+      "create_item",
+      "update_item",
+      "delete_item",
+      "restore_item",
+    ]); // 604a: + 4 de gravar
     expect(tools[0]?.annotations?.readOnlyHint).toBe(true);
     const kind = ((tools[0]?.inputSchema.properties ?? {}) as Record<string, { enum?: string[] }>).kind;
-    expect(kind?.enum).toEqual(["delivery", "feedback", "course", "outcome", "pdi"]);
+    expect(kind?.enum).toEqual(["delivery", "feedback", "course", "outcome", "competency", "appraisal", "pdi"]);
   });
 
   it("Critério 6 · com um Portfolio em que toda escrita lança erro, os 5 tipos respondem", async () => {
@@ -116,8 +122,8 @@ describe("404 · list_items lê tudo, só leitura", () => {
       type: "improvement",
       said: "Ótima demo",
     });
-    expect(r.text).toContain("- 2026-11-03 · Ponto de melhoria · de Ana · 1:1 · Ótima demo");
-    expect(r.text).toContain("- 2025-05-01 · Elogio · de não informado · não informado · Antigo");
+    expect(r.text).toContain("- #2 · 2026-11-03 · Ponto de melhoria · de Ana · 1:1 · Ótima demo");
+    expect(r.text).toContain("- #1 · 2025-05-01 · Elogio · de não informado · não informado · Antigo");
     expect(r.data.truncated).toBe(false);
     expect(items(await call(client, { kind: "feedback", year: 2025 })).map((i) => i.said)).toEqual(["Antigo"]);
   });
@@ -131,8 +137,8 @@ describe("404 · list_items lê tudo, só leitura", () => {
     expect(Object.keys(items(r)[0] ?? {}).sort()).toEqual(
       ["completedOn", "hours", "id", "institution", "learned", "name", "status"].sort(),
     );
-    expect(r.text).toContain("- Andando · não informado · Em andamento · não informado · Aprendi: Testes");
-    expect(r.text).toContain("- Velho · não informado · Concluído em 2024-02-01 · 10 h · Aprendi: não informado");
+    expect(r.text).toContain("- #3 · Andando · não informado · Em andamento · não informado · Aprendi: Testes");
+    expect(r.text).toContain("- #1 · Velho · não informado · Concluído em 2024-02-01 · 10 h · Aprendi: não informado");
   });
 
   it("Critério 3 e 5 · Resultados com Entregas ligadas fora da Lixeira", async () => {
@@ -149,7 +155,7 @@ describe("404 · list_items lê tudo, só leitura", () => {
     const r = await call(client, { kind: "outcome" });
     expect(items(r).map((i) => i.description)).toEqual(["Menos erros", "Antes"]);
     expect(items(r)[0]?.deliveries).toEqual([{ id: keep.id, date: "2026-01-01", title: "Fica" }]);
-    expect(r.text).toContain("- 2026-04-01 · Menos erros · Métrica: -30% · Entregas: Fica");
+    expect(r.text).toContain("- #2 · 2026-04-01 · Menos erros · Métrica: -30% · Entregas: Fica");
     expect(r.text).not.toContain("Vai");
   });
 

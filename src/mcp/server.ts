@@ -5,12 +5,13 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { isValidationError, type Portfolio, parseYear } from "../core/index.ts";
+import { registerWriteTools, type WriteOptions } from "./writes.ts";
 
-export const KINDS = ["delivery", "feedback", "course", "outcome", "pdi"] as const;
+export const KINDS = ["delivery", "feedback", "course", "outcome", "competency", "appraisal", "pdi"] as const;
 type Kind = (typeof KINDS)[number];
 
 export const KIND_INVALID =
-  "Tipo inválido. Use um destes: delivery (Entregas), feedback (Feedbacks), course (Cursos), outcome (Resultados), pdi (PDI).";
+  "Tipo inválido. Use um destes: delivery (Entregas), feedback (Feedbacks), course (Cursos), outcome (Resultados), competency (Competências), appraisal (Avaliações), pdi (PDI).";
 export const YEAR_NOT_ALLOWED = "O filtro de ano vale só para Entregas, Feedbacks e Resultados.";
 export const MAX_ITEMS = 100;
 export const MAX_CHARS = 30_000;
@@ -20,6 +21,7 @@ const NONE = "não informado";
 const FEEDBACK_TYPE: Record<string, string> = { praise: "Elogio", improvement: "Ponto de melhoria" };
 const FEEDBACK_CONTEXT: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
 const TERM_NAME: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
+const COMPETENCY_TYPE: Record<string, string> = { technical: "Técnica", behavioral: "Comportamental" };
 const ACTION_STATUS: Record<string, string> = { todo: "A fazer", doing: "Em andamento", done: "Feita" };
 
 const orNone = (v: string | number | null | undefined): string =>
@@ -50,7 +52,7 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
     yearFilter: true,
     list: (p, year) =>
       p.deliveries.list(year === undefined ? {} : { year }).map(({ id, date, title }) => ({ id, date, title })),
-    line: (i: Any) => `- ${i.date} · ${i.title}`,
+    line: (i: Any) => `- #${i.id} · ${i.date} · ${i.title}`,
   },
   feedback: {
     plural: "Feedbacks",
@@ -63,7 +65,7 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
         .filter(inYear(year))
         .map(({ id, date, giver, context, type, said }) => ({ id, date, giver, context, type, said })),
     line: (i: Any) =>
-      `- ${i.date} · ${FEEDBACK_TYPE[i.type] ?? i.type} · de ${orNone(i.giver)} · ${
+      `- #${i.id} · ${i.date} · ${FEEDBACK_TYPE[i.type] ?? i.type} · de ${orNone(i.giver)} · ${
         i.context ? (FEEDBACK_CONTEXT[i.context] ?? i.context) : NONE
       } · ${i.said}`,
   },
@@ -83,7 +85,7 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
         learned,
       })),
     line: (i: Any) =>
-      `- ${i.name} · ${orNone(i.institution)} · ${
+      `- #${i.id} · ${i.name} · ${orNone(i.institution)} · ${
         i.status === "completed" ? `Concluído em ${orNone(i.completedOn)}` : "Em andamento"
       } · ${i.hours === null || i.hours === undefined ? NONE : `${i.hours} h`} · Aprendi: ${orNone(i.learned)}`,
   },
@@ -104,9 +106,42 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
           deliveries: deliveries.map(({ id, date, title }) => ({ id, date, title })),
         })),
     line: (i: Any) =>
-      `- ${i.date} · ${i.description} · Métrica: ${orNone(i.metric)} · Entregas: ${
+      `- #${i.id} · ${i.date} · ${i.description} · Métrica: ${orNone(i.metric)} · Entregas: ${
         i.deliveries.length === 0 ? "nenhuma" : i.deliveries.map((d: Any) => d.title).join("; ")
       }`,
+  },
+  competency: {
+    plural: "Competências",
+    empty: () => "Nenhuma Competência registrada.",
+    header: (n) => (n === 1 ? "1 Competência:" : `${n} Competências:`),
+    yearFilter: false,
+    list: (p) =>
+      p.competencies
+        .list()
+        .map(({ id, name, type, currentLevel, targetLevel }) => ({ id, name, type, currentLevel, targetLevel })),
+    line: (i: Any) =>
+      `- #${i.id} · ${i.name} · ${COMPETENCY_TYPE[i.type] ?? i.type} · nível ${orNone(i.currentLevel)} de meta ${orNone(
+        i.targetLevel,
+      )}`,
+  },
+  appraisal: {
+    plural: "Avaliações",
+    empty: () => "Nenhuma Avaliação registrada.",
+    header: (n) => (n === 1 ? "1 Avaliação:" : `${n} Avaliações, da mais recente para a mais antiga:`),
+    yearFilter: false,
+    list: (p) =>
+      p.appraisals.list().map(({ id, cycle, periodStart, periodEnd, grade, summary }) => ({
+        id,
+        cycle,
+        periodStart,
+        periodEnd,
+        grade,
+        summary,
+      })),
+    line: (i: Any) =>
+      `- #${i.id} · ${i.cycle} · ${i.periodStart || i.periodEnd ? `${orNone(i.periodStart)} a ${orNone(i.periodEnd)}` : "período não informado"} · Nota: ${orNone(
+        i.grade,
+      )} · Resumo: ${orNone(i.summary)}`,
   },
 };
 
@@ -167,19 +202,20 @@ function pdiResult(p: Portfolio) {
   return { structuredContent: { blocks }, content: [{ type: "text" as const, text: lines.join("\n") }] };
 }
 
-export function createMcpServer({ portfolio }: { portfolio: Portfolio }): McpServer {
-  const server = new McpServer({ name: "portfolio", version: "0.2.0" });
+/** backupDir: pasta das cópias (a IA só grava com ela, ADR 0010); now: relógio, injetável nos testes. */
+export function createMcpServer({ portfolio, backupDir, now }: WriteOptions): McpServer {
+  const server = new McpServer({ name: "portfolio", version: "0.3.0" });
 
   server.registerTool(
     "list_items",
     {
       title: "Listar itens do portfólio",
       description:
-        "Lê (só leitura) o Portfólio de Carreira do usuário. Tipos: 'delivery' (Entregas), 'feedback' (Feedbacks recebidos), 'course' (Cursos: em andamento primeiro), 'outcome' (Resultados, com as Entregas ligadas) e 'pdi' (PDI por prazo, com Objetivos e Ações). Listas vêm da mais recente para a mais antiga; itens na Lixeira não aparecem. 'year' filtra Entregas, Feedbacks e Resultados. Listas longas vêm cortadas (truncated: true, total).",
+        "Lê (só leitura) o Portfólio de Carreira do usuário. Tipos: 'delivery' (Entregas), 'feedback' (Feedbacks recebidos), 'course' (Cursos: em andamento primeiro), 'outcome' (Resultados, com as Entregas ligadas) 'competency' (Competências, com nível atual e meta), 'appraisal' (Avaliações) e 'pdi' (PDI por prazo, com Objetivos e Ações). Cada linha começa com #id, o número para editar, apagar ou restaurar. Listas vêm da mais recente para a mais antiga; itens na Lixeira não aparecem. 'year' filtra Entregas, Feedbacks e Resultados. Listas longas vêm cortadas (truncated: true, total).",
       inputSchema: {
         kind: z
           .enum(KINDS, { error: KIND_INVALID })
-          .describe("Tipo de item: delivery, feedback, course, outcome ou pdi."),
+          .describe("Tipo de item: delivery, feedback, course, outcome, competency, appraisal ou pdi."),
         year: z
           .number()
           .int()
@@ -190,7 +226,7 @@ export function createMcpServer({ portfolio }: { portfolio: Portfolio }): McpSer
     },
     async ({ kind, year }) => {
       if (!KINDS.includes(kind)) return errorResult(KIND_INVALID);
-      if (year !== undefined && (kind === "course" || kind === "pdi")) return errorResult(YEAR_NOT_ALLOWED);
+      if (year !== undefined && !(kind !== "pdi" && LIST_KINDS[kind].yearFilter)) return errorResult(YEAR_NOT_ALLOWED);
       let checkedYear: number | undefined;
       try {
         checkedYear = year === undefined ? undefined : parseYear(year);
@@ -204,5 +240,6 @@ export function createMcpServer({ portfolio }: { portfolio: Portfolio }): McpSer
     },
   );
 
+  registerWriteTools(server, { portfolio, backupDir, ...(now ? { now } : {}) });
   return server;
 }

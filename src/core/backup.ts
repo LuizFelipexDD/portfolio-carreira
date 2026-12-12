@@ -45,22 +45,22 @@ export function createFolder(backupDir: string, stamp: string): BackupResult {
  * Apaga os backups mais antigos. A cópia recém-criada sempre fica (mesmo com o relógio voltando no tempo),
  * junto com as BACKUPS_KEPT - 1 mais recentes entre as outras.
  */
-function prune(backupDir: string, keep: string, protect: string[] = []): void {
+function prune(backupDir: string, keep: string, protect: string[] = [], kept = BACKUPS_KEPT): void {
   const others = readdirSync(backupDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && BACKUP_NAME.test(entry.name) && entry.name !== keep)
     .filter((entry) => !protect.includes(resolve(backupDir, entry.name)))
     .map((entry) => entry.name)
     .sort();
-  for (const name of others.slice(0, Math.max(0, others.length - (BACKUPS_KEPT - 1)))) {
+  for (const name of others.slice(0, Math.max(0, others.length - (kept - 1)))) {
     rmSync(join(backupDir, name), { recursive: true, force: true });
   }
 }
 
 /**
  * Opções extras: attachmentsFrom copia essa pasta para attachments/ do backup (606, reusado no 603);
- * protect lista pastas (caminho absoluto) que a limpeza nunca apaga, como a cópia sendo restaurada.
+ * keep troca quantas cópias ficam (padrão 30; a IA usa 10 em ia/, ADR 0010); protect lista pastas (caminho absoluto) que a limpeza nunca apaga, como a cópia sendo restaurada.
  */
-export type BackupOptions = { attachmentsFrom?: string; protect?: string[] };
+export type BackupOptions = { attachmentsFrom?: string; protect?: string[]; keep?: number };
 
 /** Backup consistente pela API do SQLite, mais manifest.json, e depois a limpeza dos antigos. */
 export async function backupDatabase(
@@ -106,7 +106,7 @@ export async function backupDatabase(
     throw error;
   }
   try {
-    prune(backupDir, result.name, options.protect);
+    prune(backupDir, result.name, options.protect, options.keep);
   } catch (error) {
     return { ...result, cleanupError: error instanceof Error ? error : new Error(String(error)) };
   }
