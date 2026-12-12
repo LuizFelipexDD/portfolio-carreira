@@ -66,7 +66,7 @@ test("301 Tester · Novo registro: nome acessível exato, abre com espaço, X de
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: /Registrar/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Registrar(?! Avaliação)/ })).toHaveCount(0); // "Registrar Avaliação" é o botão do cartão vazio do Painel (602)
   await expect(rec(page)).toHaveAccessibleName("Novo registro");
 
   await rec(page).focus();
