@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Ticket 606 · Restaurar uma cópia
+- Agora dá para voltar a uma cópia de segurança, em 5 passos (README, "Restaurar uma cópia"). Antes de trocar, o programa guarda o estado atual numa cópia nova.
+- Os anexos entram nas cópias. A tela para anexar arquivos ainda vem (603b). Ainda não está no seu computador.
+
 ## 2026-12-12 · Ticket 602 · Avaliações
 - Nova tela "Avaliações" (menu Crescimento): registrar, editar e apagar (vai para a Lixeira). O Painel ganhou o cartão "Última Avaliação".
 - O documento anexo vem no 603. Ainda não está no seu computador.
