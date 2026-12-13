@@ -8,6 +8,8 @@ export const MESSAGES = {
   yearInvalid: "Escolha um ano válido.",
   detailInvalid: "Escreva só texto neste campo.",
   detailTooLong: "Use no máximo 5000 caracteres neste campo.",
+  resultTooLong: "Use no máximo 5000 caracteres no resultado.",
+  resultMetricTooLong: "Use no máximo 200 caracteres no número ou métrica.",
 } as const;
 
 /** AAAA-MM-DD que existe no calendário (2026-02-30 não passa). */
@@ -42,24 +44,34 @@ export const DeliveryInput = z.object({
 export type DeliveryInput = z.infer<typeof DeliveryInput>;
 
 const DETAIL_MAX = 5000;
+export const RESULT_MAX = 5000;
+export const RESULT_METRIC_MAX = 200;
 /** Campo opcional da Entrega (ticket 601b): ausente fica undefined (editar mantém); em branco vira null. */
-const detail = z.preprocess(
-  (v) => (typeof v === "string" && v.trim() === "" ? null : v),
-  z
-    .string({ error: MESSAGES.detailInvalid })
-    .trim()
-    .refine((v) => visibleLength(v) <= DETAIL_MAX, { error: MESSAGES.detailTooLong })
-    .nullable()
-    .optional(),
-);
+const detailOf = (max: number, tooLong: string) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z
+      .string({ error: MESSAGES.detailInvalid })
+      .trim()
+      .refine((v) => visibleLength(v) <= max, { error: tooLong })
+      .nullable()
+      .optional(),
+  );
+const detail = detailOf(DETAIL_MAX, MESSAGES.detailTooLong);
 
-/** Os 4 campos da Entrega do Brief: o que foi feito, valor entregue, desafios e como resolvi. */
-export const DeliveryDetails = z.object({
-  whatWasDone: detail,
-  valueDelivered: detail,
-  challenges: detail,
-  howSolved: detail,
-});
+/**
+ * Os 4 campos da Entrega do Brief (o que foi feito, valor entregue, desafios e como resolvi) e o Resultado (702).
+ * limits: ao editar, o limite do Resultado é o maior entre o normal e o tamanho gravado.
+ */
+export const deliveryDetails = (limits = { result: RESULT_MAX, resultMetric: RESULT_METRIC_MAX }) =>
+  z.object({
+    whatWasDone: detail,
+    valueDelivered: detail,
+    challenges: detail,
+    howSolved: detail,
+    result: detailOf(limits.result, MESSAGES.resultTooLong),
+    resultMetric: detailOf(limits.resultMetric, MESSAGES.resultMetricTooLong),
+  });
 
 export const Year = z.coerce
   .number({ error: MESSAGES.yearInvalid })

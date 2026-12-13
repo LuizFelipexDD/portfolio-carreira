@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { COMPETENCY_MESSAGES, isValidationError, OUTCOME_MESSAGES, PDI_MESSAGES } from "../core/index.ts";
+import { COMPETENCY_MESSAGES, isValidationError, PDI_MESSAGES } from "../core/index.ts";
 import { call, createdId, makeRig, type Rig } from "../testing/mcp-writes.ts";
 
 let rig: Rig;
@@ -19,7 +19,6 @@ const p = () => rig.portfolio;
 const trash = () => p().trash.list();
 const inTrash = (kind: string, id: number) => trash().some((t) => t.kind === kind && t.id === id);
 const stable = (rows: Row[]) => JSON.stringify(rows.map(({ updatedAt: _u, ...rest }) => rest));
-const delivery = (title: string) => p().deliveries.create({ date: "2026-12-01", title });
 
 const goals = (): Row[] =>
   p()
@@ -31,7 +30,7 @@ const actions = (): Row[] =>
     .blocks.flatMap((b) => b.goals.flatMap((g) => g.actions)) as unknown as Row[];
 
 type K = {
-  kind: "outcome" | "competency" | "pdi_goal" | "pdi_action";
+  kind: "competency" | "pdi_goal" | "pdi_action"; // 702: outcome saiu (recusado; ver ai-writes-m7)
   label: string;
   list: () => Row[];
   /** Dados de criação (pode precisar de um item de apoio, por isso é uma função). */
@@ -46,23 +45,6 @@ type K = {
 };
 
 const KINDS: K[] = [
-  {
-    kind: "outcome",
-    label: "Resultado",
-    list: () => p().outcomes.list() as unknown as Row[],
-    create: () => ({
-      date: "2026-12-01",
-      description: "Reduzi o atraso das filas em 30%",
-      metric: "30%",
-      deliveryIds: [delivery("E1").id, delivery("E2").id],
-    }),
-    expect: (d) => ({ date: d.date, description: d.description, metric: d.metric }),
-    edit: { metric: "35%" },
-    kept: ["date", "description", "deliveries"],
-    invalid: () => ({ date: "2026-02-30", description: "x" }),
-    empty: () => ({ date: "2026-12-01", description: "   " }),
-    create_core: (d) => p().outcomes.create(d),
-  },
   {
     kind: "competency",
     label: "Competência",
@@ -132,23 +114,14 @@ describe("604b · As ferramentas passam a aceitar os 8 tipos (critério 1)", () 
     }
     const create = tools.find((t) => t.name === "create_item");
     const doc = `${create?.description} ${JSON.stringify(create?.inputSchema)}`;
-    for (const word of [
-      "deliveryIds",
-      "metric",
-      "currentLevel",
-      "targetLevel",
-      "term",
-      "goalId",
-      "dueDate",
-      "competencyId",
-    ])
+    for (const word of ["metric", "currentLevel", "targetLevel", "term", "goalId", "dueDate", "competencyId"])
       expect(doc, word).toContain(word);
   });
 
-  it("kind de tipo que não existe recusa e a frase lista os 8 tipos", async () => {
+  it("kind de tipo que não existe recusa e a frase lista os 7 tipos de gravar (702: sem outcome)", async () => {
     const r = await call(rig.client, "create_item", { kind: "pdi", data: { term: "short", text: "x" } });
     expect(r.isError).toBe(true);
-    for (const k of ["delivery", "feedback", "course", "outcome", "competency", "appraisal", "pdi_goal", "pdi_action"])
+    for (const k of ["delivery", "feedback", "course", "competency", "appraisal", "pdi_goal", "pdi_action"])
       expect(r.text, k).toContain(k);
     expect(trash()).toHaveLength(0);
     expect(goals()).toHaveLength(0);
@@ -243,85 +216,6 @@ for (const k of KINDS) {
     });
   });
 }
-
-describe("604b · Resultado: as ligações com Entregas só mudam se vierem (critério 2)", () => {
-  const make = async (ids: number[]) =>
-    createdId(
-      await call(rig.client, "create_item", {
-        kind: "outcome",
-        data: { date: "2026-12-01", description: "R", metric: "10%", deliveryIds: ids },
-      }),
-    );
-  const linked = (id: number) =>
-    (
-      (p()
-        .outcomes.list()
-        .find((o) => o.id === id)?.deliveries ?? []) as Array<{ id: number }>
-    )
-      .map((d) => d.id)
-      .sort();
-
-  it("sem deliveryIds mantém as Entregas; com a lista troca; com [] limpa", async () => {
-    const [a, b, c] = [delivery("A").id, delivery("B").id, delivery("C").id];
-    const id = await make([a, b]);
-    await call(rig.client, "update_item", { kind: "outcome", id, data: { description: "R2" } });
-    expect(linked(id)).toEqual([a, b].sort());
-    await call(rig.client, "update_item", { kind: "outcome", id, data: { deliveryIds: [c] } });
-    expect(linked(id)).toEqual([c]);
-    await call(rig.client, "update_item", { kind: "outcome", id, data: { deliveryIds: [] } });
-    expect(linked(id)).toEqual([]);
-  });
-
-  it("Entrega que não existe ou está na Lixeira: recusa com a frase do core e não grava nada", async () => {
-    const a = delivery("A");
-    const gone = delivery("G");
-    p().deliveries.remove(gone.id);
-    const id = await make([a.id]);
-    const before = stable(p().outcomes.list() as unknown as Row[]);
-    for (const bad of [[999], [gone.id], [a.id, 999]]) {
-      const r = await call(rig.client, "update_item", { kind: "outcome", id, data: { deliveryIds: bad } });
-      expect(r.isError, JSON.stringify(bad)).toBe(true);
-      expect(r.text).toContain(OUTCOME_MESSAGES.deliveryIdsInvalid);
-    }
-    const created = await call(rig.client, "create_item", {
-      kind: "outcome",
-      data: { date: "2026-12-01", description: "Novo", deliveryIds: [999] },
-    });
-    expect(created.isError).toBe(true);
-    expect(p().outcomes.list()).toHaveLength(1);
-    expect(stable(p().outcomes.list() as unknown as Row[])).toBe(before);
-  });
-
-  it("Entrega na Lixeira: editar o Resultado pela IA não perde a ligação; restaurar a Entrega a traz de volta", async () => {
-    const [a, b] = [delivery("A").id, delivery("B").id];
-    const id = await make([a, b]);
-    p().deliveries.remove(a);
-    expect(linked(id)).toEqual([b]); // a tela esconde a Entrega da Lixeira
-    await call(rig.client, "update_item", { kind: "outcome", id, data: { description: "R3" } });
-    await call(rig.client, "update_item", { kind: "outcome", id, data: { deliveryIds: [b] } });
-    p().trash.restore("delivery", a);
-    expect(linked(id)).toEqual([a, b].sort());
-  });
-
-  it("Apagar e restaurar o Resultado pela IA mantém as Entregas ligadas (e não apaga as Entregas)", async () => {
-    const [a, b] = [delivery("A").id, delivery("B").id];
-    const id = await make([a, b]);
-    await call(rig.client, "delete_item", { kind: "outcome", id });
-    expect(p().deliveries.list()).toHaveLength(2);
-    await call(rig.client, "restore_item", { kind: "outcome", id });
-    expect(linked(id)).toEqual([a, b].sort());
-  });
-
-  it("A métrica pode ser limpa com null ou texto vazio; o resto não muda", async () => {
-    const id = await make([]);
-    await call(rig.client, "update_item", { kind: "outcome", id, data: { metric: null } });
-    expect(
-      p()
-        .outcomes.list()
-        .find((o) => o.id === id),
-    ).toMatchObject({ metric: null, description: "R" });
-  });
-});
 
 describe("604b · Competência: edição parcial e ligações (critério 2)", () => {
   const make = async () =>
@@ -544,7 +438,6 @@ describe("604b · Cópia antes de gravar vale para os tipos novos (critério 5)"
     expect(readdirSync(iaDir)).toHaveLength(1);
     for (const [kind, data] of [
       ["competency", { name: "Go", type: "technical" }],
-      ["outcome", { date: "2026-12-01", description: "R" }],
       ["pdi_action", { goalId: createdId(g), title: "A", dueDate: "2027-01-01" }],
     ] as const) {
       rig.clock.now = new Date(rig.clock.now.getTime() + 10 * 60_000);
@@ -562,14 +455,12 @@ describe("604b · Cópia antes de gravar vale para os tipos novos (critério 5)"
     const c = await rig.connect({ backupDir: asFile });
     const goal = p().pdi.goals.create({ term: "short", text: "Já existe" });
     const comp = p().competencies.create({ name: "Já existe", type: "technical" });
-    const out = p().outcomes.create({ date: "2026-12-01", description: "Já existe" });
     const act = p().pdi.actions.create({ goalId: goal.id, title: "Já existe", dueDate: "2027-01-01" });
-    const before = JSON.stringify([goals(), actions(), p().competencies.list(), p().outcomes.list()]);
+    const before = JSON.stringify([goals(), actions(), p().competencies.list()]);
     for (const [kind, id, data] of [
       ["pdi_goal", goal.id, { text: "Mudou" }],
       ["pdi_action", act.id, { status: "done" }],
       ["competency", comp.id, { name: "Mudou" }],
-      ["outcome", out.id, { description: "Mudou" }],
     ] as const) {
       for (const [tool, args] of [
         ["create_item", { data: kind === "pdi_goal" ? { term: "short", text: "Novo" } : data }],
@@ -581,7 +472,7 @@ describe("604b · Cópia antes de gravar vale para os tipos novos (critério 5)"
         expect(r.text, `${tool} ${kind}`).toMatch(/cópia de segurança/);
       }
     }
-    expect(JSON.stringify([goals(), actions(), p().competencies.list(), p().outcomes.list()])).toBe(before);
+    expect(JSON.stringify([goals(), actions(), p().competencies.list()])).toBe(before);
     expect(trash()).toHaveLength(0);
   });
 });

@@ -96,7 +96,8 @@ test("301 Tester · Novo registro: nome acessível exato, abre com espaço, X de
   await expect(rec(page)).toBeFocused();
 });
 
-for (const hash of ["cursos", "feedbacks", "resultados", "painel"]) {
+for (const hash of ["cursos", "feedbacks", "painel"]) {
+  // 702: #resultados agora abre Entregas
   test(`301 Tester · Formulário de ${hash}: legendas mantêm cor e espaço com o campo de cima em foco`, async ({
     page,
   }) => {

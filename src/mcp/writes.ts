@@ -19,7 +19,9 @@ export const WRITE_KINDS = [
 type WriteKind = (typeof WRITE_KINDS)[number];
 
 export const WRITE_KIND_INVALID =
-  "Tipo inválido. Use um destes: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação), outcome (Resultado), competency (Competência), pdi_goal (Objetivo do PDI), pdi_action (Ação do PDI).";
+  "Tipo inválido. Use um destes: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação), competency (Competência), pdi_goal (Objetivo do PDI), pdi_action (Ação do PDI).";
+/** 702 (ADR 0011): o Resultado mora na Entrega. Recusado antes de qualquer cópia; só restore_item segue (funde). */
+export const OUTCOME_REFUSAL = "Resultado agora faz parte da Entrega. Use kind delivery com result e metric.";
 export const DATA_NOT_OBJECT =
   'O campo data deve ser um objeto com os campos do item, por exemplo {"title": "Entreguei o painel"}. Nada foi gravado.';
 export const UNEXPECTED_FAILURE =
@@ -40,6 +42,8 @@ type Entry = {
   g: "a" | "o";
   /** Campos que a IA pode mandar em data (anexo nunca: critério 8). */
   fields: readonly string[];
+  /** 702: troca os nomes da IA pelos do core (metric → resultMetric na Entrega). */
+  toCore?: (d: Record<string, unknown>) => Record<string, unknown>;
   /** 604b: como juntar o que está gravado com o que veio (padrão: campos não nulos gravados + data). */
   merge?: (current: Item, d: Record<string, unknown>) => Record<string, unknown>;
   api: (p: Portfolio) => {
@@ -50,17 +54,32 @@ type Entry = {
   };
 };
 
-const ENTRIES: Record<WriteKind, Entry> = {
+/** 702: a IA usa metric; o core e a tela usam resultMetric. */
+const metricToCore = ({ metric, ...rest }: Record<string, unknown>) =>
+  metric === undefined ? rest : { ...rest, resultMetric: metric };
+
+const ENTRIES: Record<Exclude<WriteKind, "outcome">, Entry> = {
   delivery: {
     label: "Entrega",
     g: "a",
-    fields: ["date", "title", "whatWasDone", "valueDelivered", "challenges", "howSolved", "competencies"],
+    fields: [
+      "date",
+      "title",
+      "whatWasDone",
+      "valueDelivered",
+      "challenges",
+      "howSolved",
+      "result",
+      "metric",
+      "competencies",
+    ],
+    toCore: metricToCore,
     api: (p) => p.deliveries as unknown as ReturnType<Entry["api"]>,
   },
   feedback: {
     label: "Feedback",
     g: "o",
-    fields: ["date", "said", "type", "giver", "context", "competencies"],
+    fields: ["date", "said", "type", "title", "giver", "context", "competencies"],
     api: (p) => p.feedbacks as unknown as ReturnType<Entry["api"]>,
   },
   course: {
@@ -74,18 +93,6 @@ const ENTRIES: Record<WriteKind, Entry> = {
     g: "a",
     fields: ["cycle", "periodStart", "periodEnd", "grade", "strengths", "improvements", "summary"],
     api: (p) => p.appraisals as unknown as ReturnType<Entry["api"]>,
-  },
-  outcome: {
-    label: "Resultado",
-    g: "o",
-    fields: ["date", "description", "metric", "deliveryIds"],
-    // Sem deliveryIds, mantém as Entregas ativas ligadas; as da Lixeira o core já preserva.
-    merge: (current, d) => ({
-      ...pick(current, ["date", "description", "metric"]),
-      deliveryIds: ((current.deliveries ?? []) as { id: number }[]).map((x) => x.id),
-      ...d,
-    }),
-    api: (p) => p.outcomes as unknown as ReturnType<Entry["api"]>,
   },
   competency: {
     label: "Competência",
@@ -184,7 +191,7 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
   const kind = z
     .enum(WRITE_KINDS, { error: WRITE_KIND_INVALID })
     .describe(
-      "Tipo: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação), outcome (Resultado), competency (Competência), pdi_goal (Objetivo do PDI) ou pdi_action (Ação do PDI).",
+      "Tipo: delivery (Entrega), feedback (Feedback), course (Curso), appraisal (Avaliação), competency (Competência), pdi_goal (Objetivo do PDI) ou pdi_action (Ação do PDI). outcome só no restore_item (o Resultado restaurado entra na Entrega).",
     );
   const id = z
     .number({ error: "O id deve ser um número inteiro positivo, como o #id do list_items." })
@@ -196,7 +203,7 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     .unknown()
     .optional()
     .describe(
-      "Objeto com os campos do item. Entrega: date (AAAA-MM-DD), title, whatWasDone, valueDelivered, challenges, howSolved, competencies (lista de nomes). Feedback: date, said, type (praise|improvement), giver, context (one_on_one|appraisal|informal), competencies. Curso: name, status (in_progress|completed), institution, completedOn, hours, learned, competencies. Avaliação: cycle, periodStart, periodEnd, grade, strengths, improvements, summary. Resultado: date, description, metric, deliveryIds (lista de #id de Entregas; [] tira todas). Competência: name, type (technical|behavioral), currentLevel e targetLevel (1 a 5). Objetivo do PDI: term (short|medium|long, não muda depois), text. Ação do PDI: goalId (#id do Objetivo, do mesmo prazo), title, dueDate (AAAA-MM-DD), status (todo|doing|done), competencyId (#id da Competência ou null). Na edição, null limpa um campo e o que não vier fica como está.",
+      "Objeto com os campos do item. Entrega: date (AAAA-MM-DD), title, whatWasDone, valueDelivered, challenges, howSolved, result (o resultado, até 5000 letras), metric (número ou métrica, até 200 letras), competencies (lista de nomes). Feedback: date, said, type (praise|improvement), title (título opcional, até 120 letras), giver, context (one_on_one|appraisal|informal), competencies. Curso: name, status (in_progress|completed), institution, completedOn, hours, learned, competencies. Avaliação: cycle, periodStart, periodEnd, grade, strengths, improvements, summary. Competência: name, type (technical|behavioral), currentLevel e targetLevel (1 a 5). Objetivo do PDI: term (short|medium|long, não muda depois), text. Ação do PDI: goalId (#id do Objetivo, do mesmo prazo), title, dueDate (AAAA-MM-DD), status (todo|doing|done), competencyId (#id da Competência ou null). Na edição, null limpa um campo e o que não vier fica como está.",
     );
 
   /** Campo que o tipo não tem é recusado, com a lista dos que ele tem. */
@@ -211,18 +218,19 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     "create_item",
     {
       title: "Registrar um item no portfólio",
-      description: `Registra uma Entrega, um Feedback, um Curso, uma Avaliação, um Resultado (date, description, metric, deliveryIds), uma Competência (name, type, currentLevel, targetLevel), um Objetivo do PDI (term, text) ou uma Ação do PDI (goalId, title, dueDate, competencyId), com as mesmas regras da tela. ${SAY_FIRST}`,
+      description: `Registra uma Entrega, um Feedback, um Curso, uma Avaliação, uma Competência (name, type, currentLevel, targetLevel), um Objetivo do PDI (term, text) ou uma Ação do PDI (goalId, title, dueDate, competencyId), com as mesmas regras da tela. ${SAY_FIRST}`,
       inputSchema: { kind, data },
       annotations: { destructiveHint: false },
     },
     async ({ kind: k, data: raw }) => {
+      if (k === "outcome") return fail(OUTCOME_REFUSAL);
       const e = ENTRIES[k];
       const d = asData(raw);
       if (!d) return fail(DATA_NOT_OBJECT);
       const bad = unknownFields(e, d);
       if (bad) return bad;
       return guarded(() => {
-        const item = e.api(portfolio).create(d);
+        const item = e.api(portfolio).create(e.toCore ? e.toCore(d) : d);
         return { structuredContent: { item }, content: text(`${e.label} #${item.id} registrad${e.g}.`) };
       });
     },
@@ -237,6 +245,7 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
       annotations: { destructiveHint: true, idempotentHint: true },
     },
     async ({ kind: k, id: itemId, data: raw }) => {
+      if (k === "outcome") return fail(OUTCOME_REFUSAL);
       const e = ENTRIES[k];
       const d = asData(raw);
       if (!d) return fail(DATA_NOT_OBJECT);
@@ -259,7 +268,7 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
             ...d,
           };
       return guarded(() => {
-        const item = api.update(itemId, merged);
+        const item = api.update(itemId, e.toCore ? e.toCore(merged) : merged);
         if (!item) return notFound(e, itemId);
         return { structuredContent: { item }, content: text(`${e.label} #${item.id} editad${e.g}.`) };
       });
@@ -275,6 +284,7 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
       annotations: { destructiveHint: true },
     },
     async ({ kind: k, id: itemId }) => {
+      if (k === "outcome") return fail(OUTCOME_REFUSAL);
       const e = ENTRIES[k];
       const read = safeRead(() => e.api(portfolio).get(itemId));
       if ("failed" in read) return read.failed;
@@ -296,15 +306,25 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
     "restore_item",
     {
       title: "Restaurar um item da Lixeira",
-      description: `Tira da Lixeira um item apagado. ${SAY_FIRST}`,
+      description: `Tira da Lixeira um item apagado. Um Resultado antigo (kind outcome) volta já dentro da Entrega ligada a ele. ${SAY_FIRST}`,
       inputSchema: { kind, id },
       annotations: { destructiveHint: false },
     },
     async ({ kind: k, id: itemId }) => {
-      const e = ENTRIES[k];
+      const e = k === "outcome" ? { label: "Resultado", g: "o" } : ENTRIES[k];
       const read = safeRead(() => portfolio.trash.list().some((t) => t.kind === k && t.id === itemId));
       if ("failed" in read) return read.failed;
       if (!read.ok) return fail(`Não achei ${e.label} ${itemId} na Lixeira.`);
+      if (k === "outcome")
+        return guarded(() => {
+          const merged = portfolio.trash.restoreOutcome(itemId);
+          if (!merged) return fail(`Não achei Resultado ${itemId} na Lixeira.`);
+          const where = merged.deliveryTitles.map((t) => `"${t}"`).join(", ");
+          return {
+            structuredContent: { kind: k, id: itemId, deliveryTitles: merged.deliveryTitles },
+            content: text(`Resultado #${itemId} restaurado: o texto entrou no Resultado da Entrega ${where}.`),
+          };
+        });
       return guarded(() =>
         portfolio.trash.restore(k, itemId)
           ? { structuredContent: { kind: k, id: itemId }, content: text(`${e.label} #${itemId} restaurad${e.g}.`) }

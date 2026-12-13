@@ -1,4 +1,4 @@
-// Ticket 502 · Menu de 3 pontinhos nas listas de Entregas, Feedbacks, Resultados e Cursos.
+// Ticket 502 · Menu de 3 pontinhos nas listas de Entregas, Feedbacks e Cursos (702: Resultado saiu).
 // Critérios 1 a 6: sem Editar/Apagar soltos, menu igual ao do PDI (401), nomes acessíveis, foco e 390 px.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { chooseByKeyboard, dots, type RecordKind } from "./records-menu.ts";
@@ -11,7 +11,6 @@ type Kind = { kind: RecordKind; hash: string; path: string; body: (t: string) =>
 const KINDS: Kind[] = [
   { kind: "Entrega", hash: "entregas", path: "/api/deliveries", body: (title) => ({ date: today, title }) },
   { kind: "Feedback", hash: "feedbacks", path: "/api/feedbacks", body: (said) => ({ date: today, said }) },
-  { kind: "Resultado", hash: "resultados", path: "/api/outcomes", body: (d) => ({ date: today, description: d }) },
   { kind: "Curso", hash: "cursos", path: "/api/courses", body: (name) => ({ name, status: "in_progress" }) },
 ];
 
@@ -187,18 +186,3 @@ for (const k of KINDS) {
     });
   });
 }
-
-test("Critério 2 · Excluir Entrega ligada a Resultado mantém o aviso de hoje", async ({ page, request, baseURL }) => {
-  const title = unique("Entrega ligada");
-  const { id } = await create(request, baseURL ?? "", KINDS[0] as Kind, title);
-  const res = await request.post("/api/outcomes", {
-    data: { date: today, description: unique("Resultado da ligada"), deliveryIds: [id] },
-    headers: { origin: baseURL ?? "" },
-  });
-  expect(res.status()).toBe(201);
-  await page.goto("/#entregas");
-  await chooseByKeyboard(page, "Entrega", title, "Excluir");
-  await expect(page.getByRole("alertdialog")).toContainText(
-    "Ela está ligada a 1 Resultado; ele continua, sem mostrar esta Entrega.",
-  );
-});

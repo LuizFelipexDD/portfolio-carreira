@@ -26,7 +26,7 @@ describe("604b · `data` ausente ou que não é objeto (Reviewer 604a, sugestão
     ["número", 7],
   ];
 
-  for (const kind of ["delivery", "outcome", "competency", "pdi_goal"]) {
+  for (const kind of ["delivery", "course", "competency", "pdi_goal"] /* 702: outcome saiu (agora é recusado) */) {
     it(`create_item ${kind}: erro em português que cita "data" e diz que é um objeto; nada é gravado`, async () => {
       for (const [label, value] of BAD) {
         const args: Record<string, unknown> = { kind };
@@ -38,7 +38,7 @@ describe("604b · `data` ausente ou que não é objeto (Reviewer 604a, sugestão
         expect(r.text, label).not.toMatch(ENGLISH);
       }
       expect(rig.portfolio.deliveries.list()).toHaveLength(0);
-      expect(rig.portfolio.outcomes.list()).toHaveLength(0);
+      expect(rig.portfolio.courses.list()).toHaveLength(0);
       expect(rig.portfolio.competencies.list()).toHaveLength(0);
       expect(rig.portfolio.pdi.get().blocks.flatMap((b) => b.goals)).toHaveLength(0);
     });
@@ -61,11 +61,11 @@ describe("604b · `data` ausente ou que não é objeto (Reviewer 604a, sugestão
 
 describe("604b · Erro que não é do core (Reviewer 604a, sugestão 4)", () => {
   it("falha inesperada vira erro curto em português, sem detalhe do banco, e a IA não fica sem resposta", async () => {
-    const boom = new Error("SQLITE_ERROR: no such table: outcome (C:\\segredo\\banco.db)");
+    const boom = new Error("SQLITE_ERROR: no such table: course (C:\\segredo\\banco.db)");
     const broken = {
       ...rig.portfolio,
-      outcomes: {
-        ...rig.portfolio.outcomes,
+      courses: {
+        ...rig.portfolio.courses,
         create: () => {
           throw boom;
         },
@@ -81,7 +81,7 @@ describe("604b · Erro que não é do core (Reviewer 604a, sugestão 4)", () => 
     const c = new Client({ name: "tester-604b", version: "0.0.0" });
     await c.connect(ct);
     try {
-      const r = await call(c, "create_item", { kind: "outcome", data: { date: "2026-12-01", description: "R" } });
+      const r = await call(c, "create_item", { kind: "course", data: { name: "R", status: "in_progress" } });
       expect(r.isError).toBe(true);
       expect(r.text.length).toBeGreaterThan(10);
       expect(r.text).toMatch(/não consegui|não foi possível|tente|erro/i);

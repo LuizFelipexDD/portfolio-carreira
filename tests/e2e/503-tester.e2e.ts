@@ -171,7 +171,7 @@ test.describe("503 Tester", () => {
     const h = { origin };
     const ent = unique("Entrega no escuro");
     const e = await request.post("/api/deliveries", { data: { date: dayIn(0), title: ent }, headers: h });
-    const entId = ((await e.json()) as { id: number }).id;
+    expect(e.status()).toBe(201);
     expect(
       (
         await request.post("/api/feedbacks", {
@@ -180,10 +180,6 @@ test.describe("503 Tester", () => {
         })
       ).status(),
     ).toBe(201);
-    await request.post("/api/outcomes", {
-      data: { date: dayIn(0), description: unique("Resultado escuro"), deliveryIds: [entId] },
-      headers: h,
-    });
     await request.post("/api/courses", { data: { name: unique("Curso escuro"), status: "in_progress" }, headers: h });
     const g = await request.post("/api/pdi/goals", {
       data: { term: "short", text: unique("Objetivo escuro") },
@@ -240,7 +236,7 @@ test.describe("503 Tester", () => {
       await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
     };
 
-    for (const s of ["painel", "entregas", "feedbacks", "resultados", "cursos", "lixeira"]) {
+    for (const s of ["painel", "entregas", "feedbacks", "cursos", "lixeira"]) {
       await page.goto(`/#${s}`);
       await expect.poll(() => theme(page)).toBe("dark");
       await shot(s);

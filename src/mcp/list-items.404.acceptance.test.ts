@@ -63,11 +63,10 @@ describe("404 · list_items lê tudo, só leitura", () => {
     expect(kind?.enum).toEqual(["delivery", "feedback", "course", "outcome", "competency", "appraisal", "pdi"]);
   });
 
-  it("Critério 6 · com um Portfolio em que toda escrita lança erro, os 5 tipos respondem", async () => {
+  it("Critério 6 · com um Portfolio em que toda escrita lança erro, os tipos de leitura respondem", async () => {
     portfolio.deliveries.create({ date: "2026-01-02", title: "E" });
     portfolio.feedbacks.create({ date: "2026-01-03", said: "F" });
     portfolio.courses.create({ name: "C", status: "in_progress" });
-    portfolio.outcomes.create({ date: "2026-01-04", description: "R" });
     const g = portfolio.pdi.goals.create({ term: "short", text: "Objetivo" });
     portfolio.pdi.actions.create({ goalId: g.id, title: "A", dueDate: "2999-01-01" });
 
@@ -83,7 +82,6 @@ describe("404 · list_items lê tudo, só leitura", () => {
         deliveries: guard(portfolio.deliveries, writes),
         feedbacks: guard(portfolio.feedbacks, writes),
         courses: guard(portfolio.courses, writes),
-        outcomes: guard(portfolio.outcomes, writes),
         trash: guard(portfolio.trash, writes),
         pdi: guard(
           {
@@ -97,7 +95,8 @@ describe("404 · list_items lê tudo, só leitura", () => {
       ["backup", ...writes],
     ) as Portfolio;
     const c = await connect(readOnly);
-    for (const kind of ["delivery", "feedback", "course", "outcome", "pdi"]) {
+    for (const kind of ["delivery", "feedback", "course", "pdi"]) {
+      // 702: outcome saiu (o Resultado mora na Entrega).
       const r = await call(c, { kind });
       expect(r.isError, `${kind}: ${r.text}`).toBe(false);
     }
@@ -120,6 +119,7 @@ describe("404 · list_items lê tudo, só leitura", () => {
       giver: "Ana",
       context: "one_on_one",
       type: "improvement",
+      title: null, // 701: Feedback sem título
       said: "Ótima demo",
     });
     expect(r.text).toContain("- #2 · 2026-11-03 · Ponto de melhoria · de Ana · 1:1 · Ótima demo");
@@ -139,24 +139,6 @@ describe("404 · list_items lê tudo, só leitura", () => {
     );
     expect(r.text).toContain("- #3 · Andando · não informado · Em andamento · não informado · Aprendi: Testes");
     expect(r.text).toContain("- #1 · Velho · não informado · Concluído em 2024-02-01 · 10 h · Aprendi: não informado");
-  });
-
-  it("Critério 3 e 5 · Resultados com Entregas ligadas fora da Lixeira", async () => {
-    const keep = portfolio.deliveries.create({ date: "2026-01-01", title: "Fica" });
-    const gone = portfolio.deliveries.create({ date: "2026-01-02", title: "Vai" });
-    portfolio.outcomes.create({ date: "2025-03-01", description: "Antes" });
-    portfolio.outcomes.create({
-      date: "2026-04-01",
-      description: "Menos erros",
-      metric: "-30%",
-      deliveryIds: [keep.id, gone.id],
-    });
-    portfolio.deliveries.remove(gone.id);
-    const r = await call(client, { kind: "outcome" });
-    expect(items(r).map((i) => i.description)).toEqual(["Menos erros", "Antes"]);
-    expect(items(r)[0]?.deliveries).toEqual([{ id: keep.id, date: "2026-01-01", title: "Fica" }]);
-    expect(r.text).toContain("- #2 · 2026-04-01 · Menos erros · Métrica: -30% · Entregas: Fica");
-    expect(r.text).not.toContain("Vai");
   });
 
   it("Critério 4 · PDI por prazo, com Objetivos e Ações (situação e atrasada)", async () => {
@@ -185,13 +167,12 @@ describe("404 · list_items lê tudo, só leitura", () => {
     portfolio.deliveries.remove(portfolio.deliveries.create({ date: "2026-01-01", title: "LIXO-E" }).id);
     portfolio.feedbacks.remove(portfolio.feedbacks.create({ date: "2026-01-01", said: "LIXO-F" }).id);
     portfolio.courses.remove(portfolio.courses.create({ name: "LIXO-C", status: "in_progress" }).id);
-    portfolio.outcomes.remove(portfolio.outcomes.create({ date: "2026-01-01", description: "LIXO-R" }).id);
     const g = portfolio.pdi.goals.create({ term: "long", text: "LIXO-O" });
     const keep = portfolio.pdi.goals.create({ term: "long", text: "Fica" });
     const a = portfolio.pdi.actions.create({ goalId: keep.id, title: "LIXO-A", dueDate: "2999-01-01" });
     portfolio.pdi.goals.remove(g.id);
     portfolio.pdi.actions.remove(a.id);
-    for (const kind of ["delivery", "feedback", "course", "outcome", "pdi"]) {
+    for (const kind of ["delivery", "feedback", "course", "pdi"]) {
       const r = await call(client, { kind });
       expect(r.text).not.toContain("LIXO");
       expect(JSON.stringify(r.data)).not.toContain("LIXO");

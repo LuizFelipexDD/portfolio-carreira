@@ -39,7 +39,7 @@ export const COURSE_UI: RecordKindUi = {
   dateOf: (item: RecordItem) => (typeof item.completedOn === "string" ? item.completedOn : null),
   groupOf: (item: RecordItem) => (item.status === "completed" ? "Concluídos" : "Em andamento"),
   noDate: "—",
-  attachment: { legend: "Certificado", label: "Certificado", extra: true },
+  attachment: { legend: "Certificado", label: "Certificado", extra: false },
   renderRow: (item: RecordItem) => {
     const meta = [item.institution ? String(item.institution) : null, item.hours ? `${item.hours} h` : null]
       .filter(Boolean)

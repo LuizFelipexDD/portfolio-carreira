@@ -33,7 +33,7 @@ test.describe("403 · Painel mês a mês e Feedbacks recentes", () => {
       await expect(monthButton(page, m).locator(".mn")).toHaveText(SHORT[m - 1] ?? "", { ignoreCase: true });
       await expect(monthButton(page, m).locator(".tot")).toHaveText(/^\d+ registros?$/);
       await expect(monthButton(page, m).locator(".bd")).toHaveText(
-        /^\d+ entregas? · \d+ resultados?\d+ feedbacks? · \d+ cursos?$/,
+        /^\d+ entregas? · \d+ feedbacks?\d+ cursos?$/, // 702: sem Resultados
       );
     }
     await expect(monthButton(page, month)).toHaveClass(/\bnow\b/);
@@ -78,7 +78,6 @@ test.describe("403 · Painel mês a mês e Feedbacks recentes", () => {
         ...m,
         total: 0,
         deliveries: 0,
-        outcomes: 0,
         feedbacks: 0,
         courses: 0,
         items: [],
@@ -186,7 +185,8 @@ test.describe("403 · Painel mês a mês e Feedbacks recentes", () => {
     await expect(items).toHaveCount(5);
     const mine = items.filter({ hasText: said });
     await expect(mine).toContainText("Ponto de melhoria");
-    await expect(mine).toContainText("30/12/2999 · Ana (gestora)");
+    await expect(mine).toContainText("de Ana (gestora)");
+    await expect(mine).toContainText("30/12/2999");
     await expect(section.getByRole("link", { name: "Ver todos os Feedbacks →" })).toHaveAttribute("href", "#feedbacks");
     // Fica acima do checklist.
     const fbBox = await section.boundingBox();

@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createDatabaseAtVersion, inspectDatabase } from "../testing/old-database.ts";
+import { createDatabaseAtVersion, inspectDatabase, legacyRows } from "../testing/old-database.ts";
 import { buildApp } from "./app.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
@@ -98,7 +98,7 @@ describe("602 · Migração do appraisal sobre um banco da versão 6", () => {
     expect(LATEST).toBeGreaterThanOrEqual(7);
     expect(after.tables).toContain("appraisal");
     expect(after.rows.appraisal).toEqual([]);
-    for (const [table, rows] of Object.entries(before.rows)) expect(after.rows[table], table).toEqual(rows);
+    for (const [table, rows] of Object.entries(before.rows)) expect(legacyRows(after.rows)[table], table).toEqual(rows);
     const db = new Database(dbFile, { readonly: true });
     try {
       expect(db.pragma("foreign_key_check")).toEqual([]);
@@ -125,7 +125,10 @@ describe("602 · Migração do appraisal sobre um banco da versão 6", () => {
       const titles = (await get("/api/deliveries")).map((d: { title: string }) => d.title);
       expect(titles).toContain("Entrega antiga");
       expect(titles).not.toContain("Entrega na Lixeira");
-      expect((await get("/api/outcomes"))[0]?.deliveries).toHaveLength(1);
+      // M7 (702): o Resultado antigo entrou na Entrega ligada; a tela e a API de Resultados saíram.
+      expect((await get("/api/deliveries")).find((d: { title: string }) => d.title === "Entrega antiga")?.result).toBe(
+        "Resultado antigo",
+      );
       expect(await get("/api/appraisals")).toEqual([]);
       expect((await get("/api/dashboard?year=2026")).lastAppraisal).toBeNull();
       const kinds = (await get("/api/trash")).map((i: { kind: string }) => i.kind);

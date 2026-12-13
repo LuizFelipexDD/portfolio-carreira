@@ -10,13 +10,20 @@ const DETAILS = [
   { name: "challenges", label: "Desafios" },
   { name: "howSolved", label: "Como resolvi" },
 ] as const;
-type DetailName = (typeof DETAILS)[number]["name"];
+/** Ticket 702 · O Resultado da Entrega, à vista (opcional): texto até 5000 letras e número ou métrica até 200. */
+const RESULT_FIELDS = [
+  { name: "result", label: "Resultado" },
+  { name: "resultMetric", label: "Número ou métrica" },
+] as const;
+type DetailName = (typeof DETAILS)[number]["name"] | (typeof RESULT_FIELDS)[number]["name"];
 type Details = Record<DetailName, string>;
 const detailsOf = (d: Delivery | null): Details => ({
   whatWasDone: d?.whatWasDone ?? "",
   valueDelivered: d?.valueDelivered ?? "",
   challenges: d?.challenges ?? "",
   howSolved: d?.howSolved ?? "",
+  result: d?.result ?? "",
+  resultMetric: d?.resultMetric ?? "",
 });
 
 type Props = {
@@ -69,7 +76,7 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
     setError("");
   }
 
-  const extraFilled = !!tags || Object.values(details).some((v) => v.trim() !== "");
+  const extraFilled = !!tags || DETAILS.some((f) => details[f.name].trim() !== "");
 
   async function save(event?: FormEvent) {
     event?.preventDefault();
@@ -93,6 +100,11 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
       } else if (err instanceof ApiError && err.fields.date) {
         setError(err.fields.date);
         dateRef.current?.focus();
+      } else if (err instanceof ApiError && RESULT_FIELDS.some((f) => err.fields[f.name])) {
+        const field = RESULT_FIELDS.find((f) => err.fields[f.name]) as (typeof RESULT_FIELDS)[number];
+        setFieldErrors({ [field.name]: err.fields[field.name] as string });
+        setError("Confira o que está marcado acima.");
+        document.getElementById(`e-${field.name}`)?.focus();
       } else if (err instanceof ApiError && extraError(err.fields)) {
         // Erro num campo de "Quer contar mais?": abre a seção e leva o foco ao campo.
         const [name, text] = extraError(err.fields) as [string, string];
@@ -162,6 +174,39 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
                 : "Já vem com a data de hoje. Com título e data você já pode salvar."}
             </div>
           </div>
+          {RESULT_FIELDS.map((f) => (
+            <div className="field" key={f.name}>
+              <p className="q">
+                <label htmlFor={`e-${f.name}`}>{f.label}</label>
+              </p>
+              {f.name === "result" ? (
+                <textarea
+                  id="e-result"
+                  rows={3}
+                  placeholder="Ex.: Cortou o tempo de deploy pela metade"
+                  value={details.result}
+                  aria-invalid={fieldErrors.result ? true : undefined}
+                  aria-describedby={fieldErrors.result ? "e-result-err" : undefined}
+                  onChange={(e) => setDetails((d) => ({ ...d, result: e.target.value }))}
+                />
+              ) : (
+                <input
+                  id="e-resultMetric"
+                  autoComplete="off"
+                  placeholder="Ex.: -50% ou 120 clientes"
+                  value={details.resultMetric}
+                  aria-invalid={fieldErrors.resultMetric ? true : undefined}
+                  aria-describedby={fieldErrors.resultMetric ? "e-resultMetric-err" : undefined}
+                  onChange={(e) => setDetails((d) => ({ ...d, resultMetric: e.target.value }))}
+                />
+              )}
+              {fieldErrors[f.name] ? (
+                <p className="field-err" id={`e-${f.name}-err`}>
+                  {fieldErrors[f.name]}
+                </p>
+              ) : null}
+            </div>
+          ))}
           <details ref={extraRef} className="extra" open={extraFilled || undefined}>
             <summary>Quer contar mais?</summary>
             {DETAILS.map((f) => (

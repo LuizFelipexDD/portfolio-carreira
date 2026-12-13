@@ -8,7 +8,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createDatabaseAtVersion, inspectDatabase, LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import {
+  createDatabaseAtVersion,
+  inspectDatabase,
+  LATEST_SCHEMA_VERSION,
+  legacyRows,
+} from "../testing/old-database.ts";
 import { buildApp } from "./app.ts";
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
@@ -60,7 +65,9 @@ describe("203 · Migração 0005 sobre um banco da versão 4", () => {
     expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: a 0006 segue a 0005 na mesma partida
     expect(after.tables).toEqual(expect.arrayContaining(["outcome", "outcome_delivery"]));
     for (const t of OLD_TABLES)
-      expect(t === "pdi_action" ? withoutGoalId(after.rows[t]) : after.rows[t], t).toEqual(before.rows[t]); // 302: sem goal_id
+      expect(t === "pdi_action" ? withoutGoalId(legacyRows(after.rows)[t]) : legacyRows(after.rows)[t], t).toEqual(
+        before.rows[t],
+      ); // 302: sem goal_id
 
     const copies = readdirSync(backupDir);
     expect(copies).toEqual(["2026-12-09_160000"]);

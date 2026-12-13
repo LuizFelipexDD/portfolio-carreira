@@ -1,6 +1,7 @@
 import type Database from "better-sqlite3";
 import { COMPETENCY_MESSAGES } from "./competency.ts";
 import { ConflictError } from "./errors.ts";
+import { type MergedOutcome, mergeOutcomes } from "./outcome-merge.ts";
 import { PDI_MESSAGES, type PdiTerm } from "./pdi.ts";
 
 /** Dias que um item fica na Lixeira antes de sair de vez (docs/PROJECT.md, ticket 101). */
@@ -43,7 +44,7 @@ export function createTrash(db: Database.Database) {
       ({ kind, table, title, term }) =>
         `SELECT '${kind}' AS kind, id, ${title} AS title, deleted_at, ${term} AS term FROM ${table} WHERE deleted_at IS NOT NULL${
           kind === "pdi_action" ? ` AND NOT EXISTS (${GOAL_IN_TRASH} AND g.deleted_at = pdi_action.deleted_at)` : ""
-        }`,
+        }${kind === "outcome" ? " AND merged_at IS NULL" : ""}`,
     ).join(" UNION ALL ")} ORDER BY deleted_at DESC, id DESC`,
   );
 
@@ -71,6 +72,12 @@ export function createTrash(db: Database.Database) {
     if (!goal) return false;
     restoreGoalActions.run(now, id, goal.deleted_at);
     return (restoreBy.get("pdi_goal")?.run(now, id).changes ?? 0) > 0;
+  });
+
+  // 702 (ADR 0011): o Resultado restaurado volta já fundido na Entrega dele, na mesma transação.
+  const restoreOutcome = db.transaction((id: number, now: Date): MergedOutcome | null => {
+    if ((restoreBy.get("outcome")?.run(now.toISOString(), id).changes ?? 0) === 0) return null;
+    return mergeOutcomes(db, now, [id])[0] ?? null;
   });
 
   const purgeAll = TRASHABLE.map(({ table }) =>
@@ -107,12 +114,18 @@ export function createTrash(db: Database.Database) {
     restore(kind: string, id: number): boolean {
       const statement = restoreBy.get(kind);
       if (!statement) return false;
+      if (kind === "outcome") return restoreOutcome(id, new Date()) !== null;
       const now = new Date().toISOString();
       if (kind === "pdi_goal") return restoreGoal(id, now);
       if (kind === "pdi_action" && actionGoalInTrash.get(id)) throw new ConflictError(PDI_MESSAGES.actionGoalInTrash);
       if (kind === "competency" && competencyNameTaken.get(id))
         throw new ConflictError(COMPETENCY_MESSAGES.restoreClash);
       return statement.run(now, id).changes > 0;
+    },
+
+    /** 702: restaura o Resultado e o funde na Entrega; devolve os títulos das Entregas, ou null se ele não estava lá. */
+    restoreOutcome(id: number): MergedOutcome | null {
+      return restoreOutcome(id, new Date());
     },
 
     /** Apaga de vez o que está na Lixeira há TRASH_RETENTION_DAYS dias ou mais. Devolve quantos saíram. */

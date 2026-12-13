@@ -45,8 +45,9 @@ const day = (n: number) =>
   `2026-${String(1 + Math.floor(n / 28)).padStart(2, "0")}-${String(1 + (n % 28)).padStart(2, "0")}`;
 
 describe("404 · Tester", () => {
-  it("lista vazia nos 4 tipos de lista: texto em português, 0 itens, sem corte", async () => {
-    for (const kind of ["delivery", "feedback", "course", "outcome"]) {
+  it("lista vazia nos 3 tipos de lista: texto em português, 0 itens, sem corte", async () => {
+    for (const kind of ["delivery", "feedback", "course"]) {
+      // 702: outcome saiu (o Resultado mora na Entrega).
       const r = await call({ kind });
       expect(r.isError).toBe(false);
       expect(r.text).toMatch(/^Nenhum/);
@@ -89,21 +90,21 @@ describe("404 · Tester", () => {
     expect(g.data.truncated).toBe(true);
   });
 
-  it("Lixeira e restaurar; Entrega ligada apagada some do Resultado e volta ao restaurar", async () => {
-    const d1 = portfolio.deliveries.create({ date: "2026-02-01", title: "Fica" });
+  it("Lixeira e restaurar: o item apagado some da lista e volta ao restaurar", async () => {
+    portfolio.deliveries.create({ date: "2026-02-01", title: "Fica" });
     const d2 = portfolio.deliveries.create({ date: "2026-02-02", title: "Vai pra Lixeira" });
-    portfolio.outcomes.create({ date: "2026-02-03", description: "R", deliveryIds: [d1.id, d2.id] });
     const f = portfolio.feedbacks.create({ date: "2026-02-04", said: "apagado" });
     portfolio.deliveries.remove(d2.id);
     portfolio.feedbacks.remove(f.id);
-    const out = items(await call({ kind: "outcome" }))[0]?.deliveries as { title: string }[];
-    expect(out.map((d) => d.title)).toEqual(["Fica"]);
     expect(items(await call({ kind: "feedback" }))).toHaveLength(0);
     expect((await call({ kind: "delivery" })).text).not.toContain("Vai pra Lixeira");
     portfolio.trash.restore("delivery", d2.id);
     portfolio.trash.restore("feedback", f.id);
-    const back = items(await call({ kind: "outcome" }))[0]?.deliveries as { title: string }[];
-    expect(back.map((d) => d.title).sort()).toEqual(["Fica", "Vai pra Lixeira"]);
+    expect(
+      items(await call({ kind: "delivery" }))
+        .map((d) => d.title)
+        .sort(),
+    ).toEqual(["Fica", "Vai pra Lixeira"]);
     expect(items(await call({ kind: "feedback" }))).toHaveLength(1);
   });
 
@@ -185,7 +186,7 @@ describe("404 · Tester", () => {
         "delete_item",
         "restore_item",
       ]); // 604a: + 4 de gravar
-      for (const kind of ["delivery", "feedback", "course", "outcome", "pdi"]) {
+      for (const kind of ["delivery", "feedback", "course", "pdi"]) {
         const r = await call({ kind }, real);
         expect(r.isError).toBe(false);
       }

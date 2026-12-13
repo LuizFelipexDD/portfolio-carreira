@@ -255,10 +255,10 @@ const MONTHS = [
 ];
 const KIND_LABEL: Record<MonthItemKind, string> = {
   delivery: "Entrega",
-  outcome: "Resultado",
   feedback: "Feedback",
   course: "Curso",
 };
+const FB_CONTEXT: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
 const FB_LABEL = { praise: "Elogio", improvement: "Ponto de melhoria" } as const;
 const MONTHS_STALE = "Não foi possível atualizar os meses. O que está na tela pode estar desatualizado.";
 
@@ -333,9 +333,9 @@ function MonthGrid({
                   <b>{m.total}</b> {m.total === 1 ? "registro" : "registros"}
                 </span>
                 <span className="bd">
-                  {plural(m.deliveries, "entrega", "entregas")} · {plural(m.outcomes, "resultado", "resultados")}
+                  {plural(m.deliveries, "entrega", "entregas")} · {plural(m.feedbacks, "feedback", "feedbacks")}
                   <br />
-                  {plural(m.feedbacks, "feedback", "feedbacks")} · {plural(m.courses, "curso", "cursos")}
+                  {plural(m.courses, "curso", "cursos")}
                 </span>
               </button>
             ))}
@@ -415,12 +415,12 @@ function RecentFeedbacks({ items }: { items: RecentFeedback[] | null | undefined
         <ul className="fb" aria-label="Feedbacks recentes">
           {items.map((f) => (
             <li key={f.id}>
-              <span className="meta">
-                <span className={f.type === "improvement" ? "tag tag-imp" : "tag"}>{FB_LABEL[f.type]}</span> ·{" "}
-                {isoNumericDate(f.date)}
-                {f.giver ? ` · ${f.giver}` : ""}
-              </span>
+              <span className={f.type === "improvement" ? "tag tag-imp" : "tag"}>{FB_LABEL[f.type]}</span>
+              {f.title ? <strong className="fb-title">{f.title}</strong> : null}
+              {f.context ? <span className="meta">{FB_CONTEXT[f.context]}</span> : null}
               <q>{excerpt(f.said, 140)}</q>
+              {f.giver ? <span className="meta">de {f.giver}</span> : null}
+              <span className="meta">{isoNumericDate(f.date)}</span>
             </li>
           ))}
         </ul>

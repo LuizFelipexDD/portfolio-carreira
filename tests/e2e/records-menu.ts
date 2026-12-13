@@ -2,8 +2,8 @@
 // Os testes antigos que clicavam em "Editar X" / "Apagar X" passam por aqui, conferindo o mesmo comportamento.
 import type { Page } from "@playwright/test";
 
-export type RecordKind = "Entrega" | "Feedback" | "Resultado" | "Curso";
-const ARTICLE: Record<RecordKind, string> = { Entrega: "da", Feedback: "do", Resultado: "do", Curso: "do" };
+export type RecordKind = "Entrega" | "Feedback" | "Curso"; // 702: Resultado saiu
+const ARTICLE: Record<RecordKind, string> = { Entrega: "da", Feedback: "do", Curso: "do" };
 
 /** Botão de 3 pontinhos da linha: "Opções da Entrega X", "Opções do Feedback X"… */
 export const dots = (page: Page, kind: RecordKind, title: string) =>

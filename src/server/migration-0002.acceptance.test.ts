@@ -7,7 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import { LATEST_SCHEMA_VERSION, legacyRows } from "../testing/old-database.ts";
+
+/** M7: compara as Entregas sem as colunas que a 0011 acrescenta (result e result_metric). */
+const legacy = (rows: unknown[]) => legacyRows({ delivery: rows }).delivery;
+
 import { createV1Database, inspect, V1_DELIVERIES } from "../testing/v1-database.ts";
 import { buildApp } from "./app.ts";
 
@@ -85,7 +89,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
     const after = inspect(dbFile);
     expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: a 0003 a 0006 seguem a 0002 na mesma partida
     expect(after.tables).toEqual(expect.arrayContaining(["delivery", "pdi", "pdi_action"]));
-    expect(after.deliveries).toEqual(V1_DELIVERIES);
+    expect(legacy(after.deliveries)).toEqual(V1_DELIVERIES);
 
     // Uma cópia só: a de antes da migração vale como a cópia da partida.
     expect(copies()).toEqual(["2026-12-09_130507"]);
@@ -107,7 +111,7 @@ describe("102 · Migração 0002 sobre um banco da versão 1", () => {
     expect(copies()).toEqual(["2026-12-09_130507", "2026-12-09_130607"]);
     const manifest = JSON.parse(readFileSync(join(backupDir, "2026-12-09_130607", "manifest.json"), "utf8"));
     expect(manifest.schemaVersion).toBe(LATEST_SCHEMA_VERSION); // versão mais nova
-    expect(inspect(dbFile).deliveries).toEqual(V1_DELIVERIES);
+    expect(legacy(inspect(dbFile).deliveries)).toEqual(V1_DELIVERIES);
   });
 
   it("Risco 2 · Quando a cópia de antes da migração falha, então o servidor sai sem migrar e o banco não muda", async () => {

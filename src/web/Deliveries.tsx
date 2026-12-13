@@ -33,6 +33,9 @@ export function Deliveries({ deliveries, error, onEdit, onDelete }: Props) {
                   {deliveryDate(d.date)}
                 </time>
                 <span className="entry-title">{d.title}</span>
+                {/* 702: o Resultado e o número ou métrica, só quando preenchidos. */}
+                {d.result ? <p className="entry-result">{d.result}</p> : null}
+                {d.resultMetric ? <p className="entry-result tag">{d.resultMetric}</p> : null}
                 <TagChips names={d.competencies} />
               </div>
               <CardMenu

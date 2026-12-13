@@ -221,9 +221,9 @@ export function KindDrawer({ ui, editing, switcher, onClose, onSaved }: Props) {
   return (
     <div className="drawer-root open">
       <div className="scrim" onClick={onClose} aria-hidden="true" />
-      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby={`${formId}-title`} onKeyDown={trapTab}>
+      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby={`${formId}-heading`} onKeyDown={trapTab}>
         <div className="dh">
-          <h2 id={`${formId}-title`}>
+          <h2 id={`${formId}-heading`}>
             {editing ? "Editar" : "Registrar"} {ui.singular}
           </h2>
           <button className="x" type="button" onClick={onClose} aria-label="Fechar">

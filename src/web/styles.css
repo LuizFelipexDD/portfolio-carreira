@@ -1427,8 +1427,12 @@ fieldset.field > legend.q {
   padding: var(--sp-10) 0;
   border-bottom: var(--bw) solid var(--line);
 }
-.recent-fb .fb .meta {
+.recent-fb .fb .meta,
+.recent-fb .fb .tag,
+.recent-fb .fb .fb-title {
   display: block;
+  width: fit-content;
+  overflow-wrap: anywhere;
 }
 .recent-fb .fb q {
   display: block;
@@ -1626,4 +1630,16 @@ fieldset.field > legend.q {
   display: inline-flex;
   align-items: center;
   min-height: var(--hit-md);
+}
+
+/* 702: Resultado no cartão da Entrega. Mantém as quebras de linha da fusão e não estoura no celular. */
+.entry-result {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.entry-result.tag {
+  width: fit-content;
+  max-width: 100%;
 }

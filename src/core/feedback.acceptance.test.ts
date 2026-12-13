@@ -221,6 +221,7 @@ describe("201 · R1 e R2 · Migrações", () => {
         "created_at",
         "updated_at",
         "deleted_at",
+        "title", // 701: título opcional (migração 0010)
       ]);
       expect(db.pragma("user_version", { simple: true })).toBeGreaterThanOrEqual(3);
     } finally {

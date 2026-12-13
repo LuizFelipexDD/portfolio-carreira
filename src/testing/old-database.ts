@@ -122,3 +122,26 @@ export function inspectDatabase(file: string) {
     db.close();
   }
 }
+
+/**
+ * M7 (701 e 702): colunas que as migrações 0010 e 0011 acrescentam e que o servidor preenche ao abrir
+ * (feedback.title, delivery.result, delivery.result_metric e outcome.merged_at). Os testes antigos de migração
+ * comparam o banco de antes com o de depois sem essas colunas; o resto da linha tem de ficar igual.
+ */
+const M7_COLUMNS: Record<string, string[]> = {
+  feedback: ["title"],
+  delivery: ["result", "result_metric"],
+  outcome: ["merged_at"],
+};
+export function legacyRows(rows: Record<string, unknown[]>): Record<string, unknown[]> {
+  return Object.fromEntries(
+    Object.entries(rows).map(([table, list]) => [
+      table,
+      (list as Record<string, unknown>[]).map((row) => {
+        const copy = { ...row };
+        for (const column of M7_COLUMNS[table] ?? []) delete copy[column];
+        return copy;
+      }),
+    ]),
+  );
+}

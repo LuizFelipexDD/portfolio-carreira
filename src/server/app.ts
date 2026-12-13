@@ -209,14 +209,7 @@ export async function buildApp({
   registerRecordRoutes(app, "competencies", portfolio.competencies, "Esta Competência não existe ou está na Lixeira.");
   registerRecordRoutes(app, "appraisals", portfolio.appraisals, "Esta Avaliação não existe ou está na Lixeira.");
   registerAttachmentRoutes(app, portfolio);
-  // Ticket 203: Resultados. A contagem por Entrega vem do core (confirmação de apagar a Entrega, critério 7).
-  app.get<{ Querystring: { deliveryId?: string } }>("/api/outcomes/count", async (request, reply) => {
-    const raw = request.query.deliveryId ?? "";
-    if (!/^\d{1,15}$/.test(raw) || Number(raw) === 0)
-      return reply.code(400).send({ code: "validation", fields: { deliveryId: "Escolha uma Entrega." } });
-    return { count: portfolio.outcomes.countByDelivery(Number(raw)) };
-  });
-  registerRecordRoutes(app, "outcomes", portfolio.outcomes, "Este Resultado não existe ou está na Lixeira.");
+  // 702 (ADR 0011): o Resultado agora mora na Entrega; /api/outcomes* deixou de existir (cai no 404).
 
   app.setNotFoundHandler((request, reply) => {
     if (request.url.startsWith("/api/"))
