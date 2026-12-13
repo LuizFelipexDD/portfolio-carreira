@@ -46,14 +46,14 @@ Com o sistema rodando (`docker compose up -d --build`), rode uma vez:
 claude mcp add --scope user --transport stdio portfolio -- docker exec -i portfolio-carreira node src/mcp/main.ts
 ```
 
-Depois é só pedir. O Claude Code lê os mesmos dados da tela com `list_items` (Entregas, Feedbacks, Cursos, Avaliações, Resultados, Competências e o PDI; o que está na Lixeira não aparece) e também grava, com as mesmas regras da tela. Perguntas e pedidos de exemplo:
+Depois é só pedir. O Claude Code lê os mesmos dados da tela com `list_items` (Entregas, Feedbacks, Cursos, Avaliações, Competências e o PDI; o que está na Lixeira não aparece) e também grava, com as mesmas regras da tela. Perguntas e pedidos de exemplo:
 
 - "O que preciso fazer esta semana?" (lê as Ações do PDI, com prazo e atrasadas)
 - "Quais Feedbacks recebi no trimestre?"
-- "Quais Resultados tive este ano?"
+- "Quais resultados tive nas Entregas deste ano?"
 
 - "Registra uma Entrega de hoje: publiquei o painel de vendas"
-- "Edita o Resultado 3: a métrica agora é 35%"
+- "Edita a Entrega 3: a métrica do resultado agora é 35%"
 - "Marca a Ação 'Ler o livro' do PDI como feita"
 - "Apaga o Feedback 12" (vai para a Lixeira)
 

@@ -1,3 +1,5 @@
+> **Não use este roteiro.** Ele foi substituído por `docs/roteiro-703.md` (Marco 7), que traz também o que está aqui.
+
 # Roteiro de atualização (ticket 605, Marco 6)
 
 Leva uns 20 minutos. O que chega:

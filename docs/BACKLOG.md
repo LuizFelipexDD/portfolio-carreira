@@ -2,6 +2,13 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
+## Marco 7 · Resultado na Entrega, ordem do Feedback, Certificado à vista (spec `docs/specs/M7.md`) · PRONTO NA MAIN (falta o sistema real)
+| Ticket | Título | Risco | Estado |
+|---|---|---|---|
+| 701 | Feedback com título e nova ordem; Certificado à vista | sim | feito (main) |
+| 702 | Resultado vira parte da Entrega | sim | feito (main) |
+| 703 | Atualizar o sistema real (`docs/roteiro-703.md`, substitui o 605) | sim | ensaio PASS; espera o "ok" do usuário |
+
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · PRONTO NA MAIN (falta o sistema real, 605)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
 |---|---|---|---|---|---|
@@ -13,12 +20,13 @@
 | 603b | Anexos na tela (Curso e Avaliação) | AFK | sim | 603a | feito (main) |
 | 604a | IA grava: ferramentas, cópia antes, Entrega, Feedback, Curso, Avaliação | AFK | sim | 601b, 602 | feito (main) |
 | 604b | IA grava: Resultado, Competência, PDI; lê anexos | AFK | sim | 604a, 603a | feito (main) |
-| 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | ensaio PASS; espera o "ok" do usuário |
+| 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | substituído pelo 703 |
 
 ## Brief pendente
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
 
 ## Sobras técnicas
+- (702) A frase de aviso ao restaurar um Resultado existe em duas cópias (tela e servidor).
 - Ver "Ideias futuras" (itens marcados M5, 401, 403/404, M2): achados não bloqueantes dos Reviewers e Testers.
 - (601a) A trava do Tab da gaveta não cobre select nem tabindex (a gaveta não tem nenhum hoje).
 - (602) Ordem das Avaliações repetida em 3 lugares; aviso de ciclo repetido não trata acentos compostos.

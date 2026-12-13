@@ -6,7 +6,7 @@
 | # | Função | Estado |
 |---|---|---|
 | 1 | Painel (contadores, mês a mês, Feedbacks recentes, checklist do PDI) | feito |
-| 2a | Entregas, Resultados, Feedbacks, Cursos: registrar, ver, editar, apagar | feito |
+| 2a | Entregas (com o resultado), Feedbacks, Cursos: registrar, ver, editar, apagar | feito |
 | 2b | PDI (Objetivos e Ações) | feito (sem histórico) |
 | 2c a 2e | Competências, Avaliações, anexos (Certificado e documento da Avaliação) | feito |
 | 2f | Entrega com todos os campos do Brief | feito |
@@ -15,7 +15,7 @@
 | 5 | Restaurar uma cópia de segurança | feito |
 | - | Histórico de PDIs | pendente (fora do M6) |
 
-- **Hoje:** Marco 6 (`docs/specs/M6.md`) pronto na main; ensaio 605 PASS em 2026-12-12. Falta o "ok" do usuário para rodar `docs/roteiro-605.md`.
+- **Hoje:** Marco 7 (`docs/specs/M7.md`) pronto na main; ensaio PASS em 2026-12-12 (saindo do 5 e do 6). Falta o "ok" do usuário para rodar `docs/roteiro-703.md`.
 - **Sistema real:** roda o Marco 5 (banco 6). Sem push.
 - **Depois:** ideias em `docs/produto/M6.md` (recomendadas: 4, 1, 5), após umas 2 semanas de uso real. Retro: `docs/retro/M6.md`. Abrir conversa nova para o próximo marco.
 - **Marcos 0 a 5:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
@@ -23,6 +23,9 @@
 - **Pendências do usuário (sem pressa):** Lixeira 30 dias (confirmar); cópia em HD externo; IA ler PDFs.
 - **Pendências do time:** `docs/BACKLOG.md`, "Sobras técnicas" e "Ideias futuras".
 - **Riscos de produto:** desinstalar o Docker ou "limpar dados" nele apaga o volume, mas as cópias em `backups\` sobrevivem. Apagar a pasta do projeto apaga as cópias.
+
+## Ciclo do Marco 7
+701 e 702 feitos (1 retrabalho). 703: ensaio PASS, falta o usuário. Retro: `docs/retro/M7.md`.
 
 ## Ciclos do Marco 6 (tickets 001 a 504: feitos)
 | Ticket | Retrabalhos | Estado |
@@ -33,4 +36,4 @@
 | 603a/603b | 0 | feito (main) |
 | 604a/604b | 0 (+1 ajuste pequeno no 604b) | feito (main) |
 | 606 | 1 | feito (main) |
-| 605 | 0 | ensaio PASS; espera o "ok" do usuário |
+| 605 | 0 | substituído pelo 703 |
