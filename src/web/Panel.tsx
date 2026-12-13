@@ -10,7 +10,7 @@ import {
   pdiApi,
   type RecentFeedback,
 } from "./api.ts";
-import { isoNumericDate } from "./format.ts";
+import { conversationLine, isoNumericDate } from "./format.ts";
 
 type Props = {
   dashboard: Dashboard | null;
@@ -259,6 +259,8 @@ const KIND_LABEL: Record<MonthItemKind, string> = {
   course: "Curso",
 };
 const FB_CONTEXT: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
+/** 704: "1:1 com Ana" numa linha só. */
+const line = (f: RecentFeedback) => conversationLine(f.context ? FB_CONTEXT[f.context] : undefined, f.giver);
 const FB_LABEL = { praise: "Elogio", improvement: "Ponto de melhoria" } as const;
 const MONTHS_STALE = "Não foi possível atualizar os meses. O que está na tela pode estar desatualizado.";
 
@@ -417,9 +419,8 @@ function RecentFeedbacks({ items }: { items: RecentFeedback[] | null | undefined
             <li key={f.id}>
               <span className={f.type === "improvement" ? "tag tag-imp" : "tag"}>{FB_LABEL[f.type]}</span>
               {f.title ? <strong className="fb-title">{f.title}</strong> : null}
-              {f.context ? <span className="meta">{FB_CONTEXT[f.context]}</span> : null}
+              {line(f) ? <span className="meta">{line(f)}</span> : null}
               <q>{excerpt(f.said, 140)}</q>
-              {f.giver ? <span className="meta">de {f.giver}</span> : null}
               <span className="meta">{isoNumericDate(f.date)}</span>
             </li>
           ))}

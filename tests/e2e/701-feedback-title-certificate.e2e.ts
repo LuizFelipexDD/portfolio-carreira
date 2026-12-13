@@ -1,6 +1,6 @@
 // Ticket 701 · Tela: Feedback com título e nova ordem; Certificado do Curso à vista. Escrito ANTES do código.
 // Contrato assumido (docs/specs/tests/701.md): campo "Título" (opcional, 120 letras) logo depois do tipo e sem "Quer contar mais?";
-// ordem na lista e no Painel: tipo, título, contexto, o que foi dito, Competências, "de <quem>", data (DOM e tela).
+// ordem na lista e no Painel: tipo, título, "<contexto> com <quem>" (704), o que foi dito, Competências, data (DOM e tela).
 // O banco do teste é compartilhado: nomes únicos. Capturas em .tmp/tester-701.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { orderProblems, textSpots, usesCssReorder } from "./feedback-order.ts";
@@ -48,7 +48,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     const item = row(page, said);
     await expect(item).toBeVisible();
     const spots = await textSpots(item);
-    expect(orderProblems(spots, ["Ponto de melhoria", title, "1:1", said, skill, "Ana Souza", DATE])).toEqual([]);
+    expect(orderProblems(spots, ["Ponto de melhoria", title, "1:1 com Ana Souza", said, skill, DATE])).toEqual([]);
     expect(await usesCssReorder(item), "a ordem tem de vir do DOM, não de CSS").toEqual([]);
     await page.screenshot({ path: `${SHOTS}/lista-com-titulo.png` });
   });
@@ -63,7 +63,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await openList(page);
     const item = row(page, said);
     await expect(item).toBeVisible();
-    expect(orderProblems(await textSpots(item), ["Elogio", "Informal", said, "Bruno Lima", DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(item), ["Elogio", "Informal com Bruno Lima", said, DATE])).toEqual([]);
     await expect(item).not.toContainText(/null|undefined|Título/);
     const empties = await item.evaluate((root) =>
       Array.from(root.querySelectorAll("*"))
@@ -99,7 +99,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await page.goto("/#painel");
     const item = page.getByRole("list", { name: "Feedbacks recentes" }).getByRole("listitem").filter({ hasText: said });
     await expect(item).toBeVisible();
-    expect(orderProblems(await textSpots(item), ["Elogio", title, "Avaliação", said, "Carla Dias", DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(item), ["Elogio", title, "Avaliação com Carla Dias", said, DATE])).toEqual([]);
     expect(await usesCssReorder(item)).toEqual([]);
     await page.screenshot({ path: `${SHOTS}/painel.png` });
   });
@@ -177,7 +177,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await openList(page);
     const item = row(page, said);
     await expect(item).toBeVisible();
-    expect(orderProblems(await textSpots(item), ["Elogio", title, "1:1", said, "Duda Reis", DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(item), ["Elogio", title, "1:1 com Duda Reis", said, DATE])).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await page.screenshot({ path: `${SHOTS}/celular.png` });
   });

@@ -1,10 +1,16 @@
 // Ticket 201 · Configuração de tela do Feedback (textos do protótipo M2 e SYSTEM.md seção 9).
 import type { RecordItem } from "./api.ts";
+import { conversationLine } from "./format.ts";
 import type { RecordKindUi } from "./records.ts";
 import { TagChips } from "./TagField.tsx";
 
 const TYPE_LABEL: Record<string, string> = { praise: "Elogio", improvement: "Ponto de melhoria" };
 const CONTEXT_LABEL: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
+const lineOf = (item: RecordItem) =>
+  conversationLine(
+    item.context ? CONTEXT_LABEL[String(item.context)] : undefined,
+    item.giver ? String(item.giver) : null,
+  );
 
 export const FEEDBACK_UI: RecordKindUi = {
   kind: "feedback",
@@ -45,16 +51,15 @@ export const FEEDBACK_UI: RecordKindUi = {
   ],
   titleOf: (item: RecordItem) => String(item.said ?? ""),
   dateOf: (item: RecordItem) => (typeof item.date === "string" ? item.date : null),
-  // 701: a ordem de leitura é a do HTML (tipo, título, conversa, dito, Competências, de quem); a data vem por último.
+  // 701: a ordem de leitura é a do HTML (tipo, título, conversa com a pessoa, dito, Competências; 704); a data vem por último.
   dateLast: true,
   renderRow: (item: RecordItem) => (
     <>
       <span className={item.type === "improvement" ? "tag tag-imp" : "tag"}>{TYPE_LABEL[String(item.type)]}</span>
       {item.title ? <span className="entry-title">{String(item.title)}</span> : null}
-      {item.context ? <span className="meta">{CONTEXT_LABEL[String(item.context)]}</span> : null}
+      {lineOf(item) ? <span className="meta">{lineOf(item)}</span> : null}
       <span className={item.title ? "quote" : "entry-title quote"}>“{String(item.said ?? "")}”</span>
       <TagChips names={item.competencies} />
-      {item.giver ? <span className="meta">de {String(item.giver)}</span> : null}
     </>
   ),
 };
