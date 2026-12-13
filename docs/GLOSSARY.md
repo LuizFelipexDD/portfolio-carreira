@@ -7,8 +7,8 @@ As palavras do usuário. Todos os agentes usam estes termos nas telas, nos teste
 | Portfólio de Carreira | O sistema inteiro: registro pessoal da carreira do usuário. | app, plataforma |
 | Painel | Tela inicial (dashboard) com a visão macro: contadores, resumo por mês, feedbacks recentes e checklist do PDI. | home, overview |
 | Entrega | Algo que o usuário entregou no trabalho (ex.: uma história), com valor, ferramentas, desafios e solução. | tarefa, task, item |
-| Resultado | Impacto medido (ex.: "reduzi o tempo de deploy em 40%"), ligado a uma ou mais entregas. | métrica, KPI |
-| Feedback | O que alguém (gestor, par, cliente) disse sobre o usuário, do tipo elogio ou ponto de melhoria. | comentário, avaliação |
+| Resultado | Impacto medido (ex.: "reduzi o tempo de deploy em 40%"), escrito dentro da própria Entrega (campos "Resultado" e "Número ou métrica"). | métrica, KPI |
+| Feedback | O que alguém (gestor, par, cliente) disse sobre o usuário, do tipo elogio ou ponto de melhoria, com título opcional. | comentário, avaliação |
 | Elogio | Feedback positivo. | feedback positivo |
 | Ponto de melhoria | Feedback que pede para melhorar algo. | crítica, feedback negativo |
 | 1:1 | Conversa individual do usuário com o gestor; um dos contextos de feedback. | one-on-one, reunião |

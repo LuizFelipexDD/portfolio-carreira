@@ -28,7 +28,7 @@ Só faça isto depois de me dizer "ok" no chat. O time já ensaiou com nomes tem
 5. **Conferir a cópia de antes.** Abra a pasta `C:\PortifolioCarreira\backups`. A pasta mais nova tem hora de depois da que você anotou (exemplo: `2026-12-12_093015` é 12/12 às 09:30:15). Abra o `manifest.json` dela com o Bloco de Notas: deve aparecer `"schemaVersion": 6` (se você vinha do Marco 5) ou `"schemaVersion": 9` (se vinha do Marco 6). Isso quer dizer que a cópia foi feita **antes** da mudança.
 6. **Abrir a tela.** No navegador, abra **http://localhost:3210** e aperte **Ctrl+F5** uma vez. No menu **não** existe mais "Resultados".
 7. **Resultados dentro das Entregas.** Abra **Entregas**. Escolha uma Entrega que tinha um Resultado ligado: o cartão mostra o texto do Resultado e o número embaixo do título. Se um Resultado não tinha Entrega, ele aparece como uma Entrega nova, com a data dele e o começo do texto como título.
-8. **Editar sem perder.** Nessa Entrega, use os 3 pontinhos → **Editar**. Confira **Resultado** e **Número ou métrica** (um número por linha). Clique em **Cancelar**, sem mudar nada.
+8. **Editar sem perder.** Nessa Entrega, use os 3 pontinhos → **Editar**. Confira **Resultado** e **Número ou métrica** (um número por linha). Feche no **×** do formulário, sem mudar nada.
 9. **Lixeira.** Abra a **Lixeira**. Um Resultado que você tinha apagado aparece como **Resultado**, com "Apagado em". Se quiser, clique em **Restaurar**: a tela diz em qual Entrega o texto entrou (e avisa se essa Entrega também está na Lixeira).
 10. **Feedback com título.** Abra **Feedbacks** → **Novo registro**. Logo depois do tipo há o campo **Título**. Crie um de teste com o título "Teste 703" e salve: na lista aparecem, nesta ordem, o tipo, o título, a conversa, de quem e a data.
 11. **Certificado.** Abra **Cursos** → **Novo registro** (ou edite um Curso). O campo **Certificado** já aparece no formulário. Se quiser, escolha um PDF e salve; na lista aparece o nome do arquivo e o botão **Abrir**.
@@ -52,7 +52,7 @@ git stash
 git switch --detach 1b27326
 docker compose up -d --build
 ```
-`git stash` guarda, sem apagar, mudanças em documentos do projeto; sem ele o passo seguinte é recusado. Isso volta para a versão do fim do Marco 6.
+`git stash` guarda, sem apagar, mudanças em documentos do projeto; sem ele o passo seguinte é recusado. Isso volta para a versão do fim do Marco 6, mesmo para quem vinha do Marco 5.
 **Na versão antiga, não crie nem edite Resultados.** Lá os Resultados antigos reaparecem por um tempo (alguns em dobro), e uma edição feita neles não volta para a Entrega quando você retornar. Ao voltar para o Marco 7, eles somem de novo.
 Para voltar à versão nova: `git switch main`, `git stash pop` (se aparecer "No stash entries found", está certo) e `docker compose up -d --build`.
 Se precisar dos dados de antes, a cópia do passo 5 pode ser restaurada (veja "Restaurar uma cópia" no README), com o PM acompanhando.

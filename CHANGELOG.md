@@ -2,6 +2,11 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-12 · Marco 7 · Resultado dentro da Entrega
+- A Entrega ganhou os campos "Resultado" e "Número ou métrica"; a tela Resultados saiu. Os Resultados antigos entram nas Entregas; nada é apagado.
+- O Feedback ganhou "Título" e passou a mostrar tipo, título, conversa, de quem e data.
+- O campo "Certificado" do Curso fica à vista. Ainda não está no seu computador (`docs/roteiro-703.md`).
+
 ## 2026-12-12 · Ticket 604b · A IA grava (tudo)
 - No Claude, a IA agora também registra, edita, apaga (vai para a Lixeira) e restaura Resultados, Competências, Objetivos e Ações do PDI. Ela vê o nome e o tipo dos anexos, não o conteúdo.
 - O prazo de um Objetivo não muda depois de criado: a IA avisa em vez de dizer que editou. Ainda não está no seu computador.

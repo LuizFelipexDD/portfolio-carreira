@@ -7,7 +7,7 @@
 
 ## Brief (1 página)
 - **Problema:** o usuário se considera desorganizado e perde o registro do que entrega, aprende e ouve de feedback. Na hora de um 1:1 ou de uma avaliação, as informações estão espalhadas ou esquecidas.
-- **Resultado esperado:** um portfólio de carreira pessoal, com um painel (dashboard) que mostra a visão macro, e seções para registrar Entregas, Resultados, Feedbacks, Cursos, Competências, Avaliações e o PDI. Uma IA (Claude Code e Claude Desktop) conversa com o portfólio via MCP: consulta tudo, gera insights e também registra, edita e apaga itens a pedido.
+- **Resultado esperado:** um portfólio de carreira pessoal, com um painel (dashboard) que mostra a visão macro, e seções para registrar Entregas (com o resultado), Feedbacks, Cursos, Competências, Avaliações e o PDI. Uma IA (Claude Code e Claude Desktop) conversa com o portfólio via MCP: consulta tudo, gera insights e também registra, edita e apaga itens a pedido.
 - **Quem usa e quando:** só o usuário, no próprio computador. Abre logo depois de algo acontecer (entrega, 1:1, curso) para registrar rápido, e antes de avaliações ou 1:1 para olhar o painel e pedir insights à IA.
 - **Como saberemos que deu certo:**
   1. Registrar uma entrega leva menos de 2 minutos.
@@ -18,9 +18,8 @@
 ## O que cada seção guarda
 | Seção | Campos | Obrigatórios |
 |---|---|---|
-| Entrega | data, título, o que foi feito, valor entregue, ferramentas e linguagens (etiquetas = competências técnicas), desafios e como resolveu | data, título |
-| Resultado | data, descrição do impacto, número ou métrica (opcional), entregas relacionadas (uma ou mais) | data, descrição |
-| Feedback | data, de quem veio (gestor, par, cliente...), contexto (1:1, avaliação, informal), o que foi dito, tipo (elogio ou ponto de melhoria), competências citadas | data, o que foi dito |
+| Entrega | data, título, o que foi feito, valor entregue, ferramentas e linguagens (etiquetas = competências técnicas), desafios e como resolveu, resultado, número ou métrica | data, título |
+| Feedback | título (opcional), data, de quem veio (gestor, par, cliente...), contexto (1:1, avaliação, informal), o que foi dito, tipo (elogio ou ponto de melhoria), competências citadas | data, o que foi dito |
 | Curso | nome, plataforma ou instituição, situação (em andamento ou concluído), data de conclusão, carga horária, o que aprendeu, ferramentas e frameworks (etiquetas), certificado anexo (PDF ou imagem) | nome, situação |
 | Competência | nome, tipo (técnica ou comportamental), nível atual (1 a 5), nível desejado (1 a 5); mostra as evidências (entregas, feedbacks, cursos que a citam) | nome, tipo |
 | Avaliação | ciclo (ex.: "Avaliação 2026-S1"), período, nota ou conceito final, pontos fortes, pontos a melhorar, resumo, documento oficial anexo (opcional) | ciclo |
@@ -31,7 +30,7 @@
 
 ## Funções essenciais do protótipo funcionando
 1. Painel como descrito acima.
-2. Registrar, ver, editar e apagar Entregas, Resultados, Feedbacks, Cursos (com anexo), Competências, Avaliações (com anexo) e o PDI.
+2. Registrar, ver, editar e apagar Entregas (com o resultado), Feedbacks, Cursos (com anexo), Competências, Avaliações (com anexo) e o PDI.
 3. Marcar ações do PDI como feitas direto no checklist do painel.
 4. Conexão MCP para Claude Code e Claude Desktop: ler tudo, criar, editar e apagar.
 
@@ -46,6 +45,7 @@
 | Data | Decisão | Motivo |
 |---|---|---|
 | 2026-12-12 | Marco 7 (usuário iniciou o plano): Resultado vira campo da Entrega (tela Resultados sai; nada é apagado, resultado sem Entrega vira Entrega); Feedback ganha Título opcional e a ordem tipo, título, conversa, de quem, data; Certificado à vista no Curso. | Pedido do usuário em 2026-12-12. Substitui o Resultado ligado a Entregas do Marco 2 e a seção Resultados do Brief. |
+| 2026-12-12 | Quem voltar à versão antiga e editar lá um Resultado já passado para a Entrega não vê essa edição no Marco 7 (o texto fica guardado no banco). | Caso raro, só ao voltar atrás; rodar a junção de novo arriscaria duplicar. O roteiro avisa. |
 | 2026-12-12 | Restaurar uma cópia nunca pede que o usuário mexa dentro do Docker nem apague nada à mão. | Uma restauração interrompida precisa ter saída para um usuário leigo. |
 | 2026-12-12 | Remover ou trocar um anexo só vale ao salvar e não vai para a Lixeira; o arquivo antigo fica mais 30 dias guardado. Cada cópia leva todos os anexos. As cópias feitas antes de a IA gravar ficam em `backups\ia\` (10 últimas). | Recomendação do Arquiteto; dá para voltar pela cópia (606). O usuário pode vetar. |
 | 2026-12-12 | Os campos "O que foi feito", "Valor entregue", "Desafios" e "Como resolvi" da Entrega aceitam até 5000 letras cada. | Sobra para um relato longo. |
