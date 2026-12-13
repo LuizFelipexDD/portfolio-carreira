@@ -1,5 +1,5 @@
 // Ticket 701 · Tela: Feedback com título e nova ordem; Certificado do Curso à vista. Escrito ANTES do código.
-// Contrato assumido (docs/specs/tests/701.md): campo "Título" (opcional, 120 letras) logo depois do tipo e sem "Quer contar mais?";
+// Contrato assumido (docs/specs/tests/701.md): campo "Título" (opcional, 120 letras) primeiro no formulário (705) e sem "Quer contar mais?";
 // ordem na lista e no Painel: tipo, título, "<contexto> com <quem>" (704), o que foi dito, Competências, data (DOM e tela).
 // O banco do teste é compartilhado: nomes únicos. Capturas em .tmp/tester-701.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
@@ -104,22 +104,31 @@ test.describe("701 · Feedback: título e ordem", () => {
     await page.screenshot({ path: `${SHOTS}/painel.png` });
   });
 
-  test("Critério 3 · O campo 'Título' está à vista, logo depois do tipo (Tab sai do 'Ponto de melhoria' direto nele)", async ({
+  test("705 · Formulário: Título, o que disseram, tipo e data, nesta ordem; abre no Título, Tab segue a tela e o erro foca o campo certo", async ({
     page,
   }) => {
     const drawer = await openNew(page);
     const titleField = drawer.getByLabel("Título", { exact: true });
     await expect(titleField).toBeVisible(); // sem abrir "Quer contar mais?"
-    await expect(drawer.getByText("Quer contar mais?", { exact: true })).toBeVisible();
-    const improvement = drawer.getByRole("button", { name: "Ponto de melhoria", exact: true });
-    const said = drawer.getByLabel("O que disseram?", { exact: true });
-    const [t, i, s] = await Promise.all([titleField.boundingBox(), improvement.boundingBox(), said.boundingBox()]);
-    expect((t?.y ?? 0) > (i?.y ?? 9999) - 1, "Título abaixo do tipo").toBe(true);
-    expect((t?.y ?? 0) > (s?.y ?? 9999), "Título depois de 'O que disseram?'").toBe(true);
-    await improvement.focus();
-    await page.keyboard.press("Tab");
     await expect(titleField).toBeFocused();
+    await expect(drawer.getByText("Quer contar mais?", { exact: true })).toBeVisible();
+    const said = drawer.getByLabel("O que disseram?", { exact: true });
+    const improvement = drawer.getByRole("button", { name: "Ponto de melhoria", exact: true });
+    const date = drawer.getByLabel("Quando?", { exact: true });
+    const [t, s, i, d] = await Promise.all([
+      titleField.boundingBox(),
+      said.boundingBox(),
+      improvement.boundingBox(),
+      date.boundingBox(),
+    ]);
+    expect((s?.y ?? 0) > (t?.y ?? 9999), "'O que disseram?' depois do Título").toBe(true);
+    expect((i?.y ?? 0) > (s?.y ?? 9999), "tipo depois de 'O que disseram?'").toBe(true);
+    expect((d?.y ?? 0) > (i?.y ?? 9999), "data depois do tipo").toBe(true);
+    await page.keyboard.press("Tab");
+    await expect(said).toBeFocused();
     await page.screenshot({ path: `${SHOTS}/formulario.png` });
+    await drawer.getByRole("button", { name: /^Salvar/ }).click();
+    await expect(said).toBeFocused();
   });
 
   test("Critério 3 · Criar com título (aparado), editar para outro e apagar: a lista acompanha cada passo", async ({

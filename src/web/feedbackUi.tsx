@@ -22,7 +22,8 @@ export const FEEDBACK_UI: RecordKindUi = {
   order: "da mais recente para a mais antiga",
   empty: "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro.",
   fields: [
-    { name: "date", kind: "date", label: "Quando?", required: true, defaultToday: true },
+    // 705: ordem pedida pelo usuário: Título, o que disseram, tipo e data; o resto depois.
+    { name: "title", kind: "text", label: "Título", placeholder: "Ex.: Retro do trimestre" },
     { name: "said", kind: "longtext", label: "O que disseram?", required: true, rows: 4 },
     {
       name: "type",
@@ -34,7 +35,7 @@ export const FEEDBACK_UI: RecordKindUi = {
         { value: "improvement", label: "Ponto de melhoria" },
       ],
     },
-    { name: "title", kind: "text", label: "Título", placeholder: "Ex.: Retro do trimestre" },
+    { name: "date", kind: "date", label: "Quando?", required: true, defaultToday: true },
     { name: "giver", kind: "text", label: "De quem?", extra: true, placeholder: "Ex.: minha gestora" },
     {
       name: "context",
