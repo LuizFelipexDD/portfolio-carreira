@@ -45,6 +45,7 @@
 | Data | Decisão | Motivo |
 |---|---|---|
 | 2026-12-12 | Marco 7 (usuário iniciou o plano): Resultado vira campo da Entrega (tela Resultados sai; nada é apagado, resultado sem Entrega vira Entrega); Feedback ganha Título opcional e a ordem tipo, título, conversa, de quem, data; Certificado à vista no Curso. | Pedido do usuário em 2026-12-12. Substitui o Resultado ligado a Entregas do Marco 2 e a seção Resultados do Brief. |
+| 2026-12-13 | Formulário de Feedback: Título, o que disseram, tipo e data primeiro; conversa, de quem e Competências continuam depois, em "Quer contar mais?". Na lista, "<conversa> com <pessoa>" vale para todas as conversas, inclusive "Informal com Bruno". | Pedidos do usuário em 2026-12-13; o resto da ordem é decisão do PM. O usuário pode vetar. |
 | 2026-12-12 | Quem voltar à versão antiga e editar lá um Resultado já passado para a Entrega não vê essa edição no Marco 7 (o texto fica guardado no banco). | Caso raro, só ao voltar atrás; rodar a junção de novo arriscaria duplicar. O roteiro avisa. |
 | 2026-12-12 | Restaurar uma cópia nunca pede que o usuário mexa dentro do Docker nem apague nada à mão. | Uma restauração interrompida precisa ter saída para um usuário leigo. |
 | 2026-12-12 | Remover ou trocar um anexo só vale ao salvar e não vai para a Lixeira; o arquivo antigo fica mais 30 dias guardado. Cada cópia leva todos os anexos. As cópias feitas antes de a IA gravar ficam em `backups\ia\` (10 últimas). | Recomendação do Arquiteto; dá para voltar pela cópia (606). O usuário pode vetar. |

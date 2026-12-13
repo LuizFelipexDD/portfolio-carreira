@@ -15,8 +15,8 @@
 | 5 | Restaurar uma cópia de segurança | feito |
 | - | Histórico de PDIs | pendente (fora do M6) |
 
-- **Hoje:** Marco 7 (`docs/specs/M7.md`) pronto na main; ensaio PASS em 2026-12-12 (saindo do 5 e do 6). Falta o "ok" do usuário para rodar `docs/roteiro-703.md`.
-- **Sistema real:** roda o Marco 5 (banco 6). Sem push.
+- **Hoje:** Marco 7 e os ajustes 704/705 do Feedback na main (Tester PASS em 2026-12-13). Falta o usuário atualizar e responder às 3 perguntas de `docs/roteiro-703.md`.
+- **Sistema real:** atualizado pelo usuário em 2026-12-13 para o Marco 7 (ainda sem 704/705; atualizar com `docker compose up -d --build`). Sem push.
 - **Depois:** ideias em `docs/produto/M6.md` (recomendadas: 4, 1, 5), após umas 2 semanas de uso real. Retro: `docs/retro/M6.md`. Abrir conversa nova para o próximo marco.
 - **Marcos 0 a 5:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).
 - **Regras e ambiente:** `docs/TEAM.md`; `docs/ARCHITECTURE.md`, "Ambiente do usuário".
