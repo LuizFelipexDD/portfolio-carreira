@@ -94,7 +94,7 @@ test.describe("701 · Feedback: título e ordem", () => {
       giver: "Carla Dias",
       context: "appraisal",
       type: "praise",
-      date: "2099-01-01",
+      date: "3000-01-01", // depois das datas 2999 do 403, no mesmo banco
     });
     await page.goto("/#painel");
     const item = page.getByRole("list", { name: "Feedbacks recentes" }).getByRole("listitem").filter({ hasText: said });
