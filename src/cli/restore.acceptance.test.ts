@@ -10,7 +10,12 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openPortfolio, openPortfolioForServer } from "../core/index.ts";
-import { createDatabaseAtVersion, inspectDatabase, LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import {
+  createDatabaseAtVersion,
+  inspectDatabase,
+  LATEST_SCHEMA_VERSION,
+  legacyRows,
+} from "../testing/old-database.ts";
 
 const CLI_RESTORE = fileURLToPath(new URL("./restore.ts", import.meta.url));
 const PROJECT_BACKUPS = fileURLToPath(new URL("../../backups", import.meta.url));
@@ -301,7 +306,7 @@ describe("606 · depois de restaurar o programa abre normalmente (critério 4)",
     const migrated = inspectDatabase(join(dataDir, "portfolio.db"));
     expect(migrated.userVersion).toBe(LATEST_SCHEMA_VERSION);
     for (const table of ["feedback", "course", "pdi"]) {
-      expect(migrated.rows[table]).toEqual(oldRows[table]);
+      expect(legacyRows(migrated.rows)[table]).toEqual(oldRows[table]); // M7: sem as colunas novas
     }
     const premig = JSON.parse(
       readFileSync(join(backupDir, preMigrationBackup?.name as string, "manifest.json"), "utf8"),

@@ -11,6 +11,9 @@ export type Delivery = {
   valueDelivered?: string | null;
   challenges?: string | null;
   howSolved?: string | null;
+  /** 702: o Resultado da Entrega e o número ou métrica (opcionais). */
+  result?: string | null;
+  resultMetric?: string | null;
   competencies?: string[];
 };
 /** Corpo de gravar uma Entrega (601b: os 4 campos e as etiquetas são opcionais). */
@@ -21,6 +24,8 @@ export type DeliveryInput = {
   valueDelivered?: string | null;
   challenges?: string | null;
   howSolved?: string | null;
+  result?: string | null;
+  resultMetric?: string | null;
   competencies?: string[];
 };
 /** pdi: contas de cada bloco e o checklist "O que fazer", prontos do core (ticket 103). */
@@ -35,12 +40,11 @@ export type Dashboard = {
   /** Ticket 602: a última Avaliação (ciclo e conceito), sem filtro de ano; null sem nenhuma. */
   lastAppraisal: { cycle: string; grade: string | null } | null;
 };
-export type MonthItemKind = "delivery" | "outcome" | "feedback" | "course";
+export type MonthItemKind = "delivery" | "feedback" | "course";
 export type MonthSummary = {
   month: number;
   total: number;
   deliveries: number;
-  outcomes: number;
   feedbacks: number;
   courses: number;
   items: { kind: MonthItemKind; id: number; date: string; text: string }[];
@@ -49,6 +53,8 @@ export type RecentFeedback = {
   id: number;
   date: string;
   type: "praise" | "improvement";
+  title: string | null;
+  context: "one_on_one" | "appraisal" | "informal" | null;
   giver: string | null;
   said: string;
 };
@@ -101,12 +107,9 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: "{}",
     }),
-  /** Ticket 203: Resultados ativos ligados à Entrega (confirmação de apagar). */
-  outcomeCount: (deliveryId: number) =>
-    request<{ count: number }>(`/api/outcomes/count?deliveryId=${deliveryId}`).then((r) => r.count),
   trash: () => request<TrashItem[]>("/api/trash"),
   restore: (item: Pick<TrashItem, "kind" | "id">) =>
-    request<null>(`/api/trash/${encodeURIComponent(item.kind)}/${item.id}/restore`, {
+    request<RestoredOutcome | null>(`/api/trash/${encodeURIComponent(item.kind)}/${item.id}/restore`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{}",
@@ -115,6 +118,8 @@ export const api = {
 
 /** Item da Lixeira (GET /api/trash). */
 /** term só vem no Objetivo e na Ação do PDI (o prazo, para a etiqueta). */
+/** 702: restaurar um Resultado devolve as Entregas que receberam o texto. */
+export type RestoredOutcome = { deliveries: { title: string; inTrash: boolean }[] };
 export type TrashItem = { kind: string; id: number; title: string; deletedAt: string; term?: string };
 
 // Tickets 102 e 302 · PDI. Progresso, atrasada e ordem já vêm prontos do core.

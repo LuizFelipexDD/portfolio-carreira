@@ -12,6 +12,7 @@ export type FeedbackType = (typeof FEEDBACK_TYPES)[number];
 
 const SAID_MAX = 5000;
 const GIVER_MAX = 200;
+const TITLE_MAX = 120;
 
 export const FEEDBACK_MESSAGES = {
   dateRequired: "Escolha a data do Feedback.",
@@ -21,6 +22,8 @@ export const FEEDBACK_MESSAGES = {
   giverInvalid: 'Escreva em "De quem?" só texto.',
   contextInvalid: "Escolha o contexto: 1:1, Avaliação ou Informal.",
   typeInvalid: "Escolha Elogio ou Ponto de melhoria.",
+  titleTooLong: `Use no máximo ${TITLE_MAX} caracteres no título.`,
+  titleInvalid: "Escreva o título só como texto.",
 } as const;
 
 /** Texto vazio ou só com espaços vira null. */
@@ -52,19 +55,38 @@ const FeedbackInput = z.object({
     .min(1, { error: FEEDBACK_MESSAGES.saidRequired })
     .refine((v) => visibleLength(v) <= SAID_MAX, { error: FEEDBACK_MESSAGES.saidTooLong }),
   type: z.enum(FEEDBACK_TYPES, { error: FEEDBACK_MESSAGES.typeInvalid }).default("praise"),
+  title: z.preprocess(
+    blankToNull,
+    z
+      .string({ error: FEEDBACK_MESSAGES.titleInvalid })
+      .trim()
+      .refine((v) => visibleLength(v) <= TITLE_MAX, { error: FEEDBACK_MESSAGES.titleTooLong })
+      .nullish()
+      .transform((v) => v ?? null),
+  ),
 });
 
-/** Feedback = { id, date, giver, context, said, type, createdAt, updatedAt } (docs/specs/tests/201.md). */
+/** Feedback = { id, date, giver, context, said, type, title, createdAt, updatedAt } (docs/specs/tests/201.md). */
 export type Feedback = RecordOf<typeof FeedbackInput> & { competencies: string[] };
 
 const asObject = (input: unknown): object =>
   typeof input === "object" && input !== null && !Array.isArray(input) ? input : {};
 
 /** Feedbacks com as etiquetas de Competência (ticket 601b). */
-export const createFeedbacks = (db: Database.Database) =>
-  withCompetencies(db, createFeedbackRecords(db), "feedback_competency", "feedback_id", (input) =>
+export function createFeedbacks(db: Database.Database) {
+  const records = withCompetencies(db, createFeedbackRecords(db), "feedback_competency", "feedback_id", (input) =>
     parse(FeedbackInput, asObject(input)),
   );
+  return {
+    ...records,
+    /** 701: editar sem mandar `title` mantém o título gravado; `null` ou vazio apaga. */
+    update(id: number, input: unknown) {
+      const data = asObject(input);
+      if ("title" in data) return records.update(id, input);
+      return records.update(id, { ...data, title: records.get(id)?.title ?? null });
+    },
+  };
+}
 
 const createFeedbackRecords = (db: Database.Database) =>
   defineRecordKind(db, {
@@ -75,6 +97,7 @@ const createFeedbackRecords = (db: Database.Database) =>
       ["context", "context"],
       ["said", "said"],
       ["type", "type"],
+      ["title", "title"],
     ],
     schema: FeedbackInput,
     orderBy: "date DESC, id DESC",

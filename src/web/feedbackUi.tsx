@@ -28,6 +28,7 @@ export const FEEDBACK_UI: RecordKindUi = {
         { value: "improvement", label: "Ponto de melhoria" },
       ],
     },
+    { name: "title", kind: "text", label: "Título", placeholder: "Ex.: Retro do trimestre" },
     { name: "giver", kind: "text", label: "De quem?", extra: true, placeholder: "Ex.: minha gestora" },
     {
       name: "context",
@@ -44,17 +45,16 @@ export const FEEDBACK_UI: RecordKindUi = {
   ],
   titleOf: (item: RecordItem) => String(item.said ?? ""),
   dateOf: (item: RecordItem) => (typeof item.date === "string" ? item.date : null),
-  renderRow: (item: RecordItem) => {
-    const meta = [item.giver ? `de ${item.giver}` : null, item.context ? CONTEXT_LABEL[String(item.context)] : null]
-      .filter(Boolean)
-      .join(" · ");
-    return (
-      <>
-        <span className={item.type === "improvement" ? "tag tag-imp" : "tag"}>{TYPE_LABEL[String(item.type)]}</span>
-        {meta ? <span className="meta">{meta}</span> : null}
-        <span className="entry-title quote">“{String(item.said ?? "")}”</span>
-        <TagChips names={item.competencies} />
-      </>
-    );
-  },
+  // 701: a ordem de leitura é a do HTML (tipo, título, conversa, dito, Competências, de quem); a data vem por último.
+  dateLast: true,
+  renderRow: (item: RecordItem) => (
+    <>
+      <span className={item.type === "improvement" ? "tag tag-imp" : "tag"}>{TYPE_LABEL[String(item.type)]}</span>
+      {item.title ? <span className="entry-title">{String(item.title)}</span> : null}
+      {item.context ? <span className="meta">{CONTEXT_LABEL[String(item.context)]}</span> : null}
+      <span className={item.title ? "quote" : "entry-title quote"}>“{String(item.said ?? "")}”</span>
+      <TagChips names={item.competencies} />
+      {item.giver ? <span className="meta">de {String(item.giver)}</span> : null}
+    </>
+  ),
 };

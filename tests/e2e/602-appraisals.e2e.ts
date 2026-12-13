@@ -42,12 +42,12 @@ test.describe("602 · Avaliações na tela", () => {
     await expect(page.getByText("Nenhuma Avaliação ainda. Use Novo registro para guardar a primeira.")).toBeVisible();
   });
 
-  test("Critério 5 · 'Novo registro' tem 6 tipos, Avaliação entre eles, e na tela Avaliações abre já nesse tipo", async ({
+  test("Critério 5 · 'Novo registro' tem 5 tipos (702: sem Resultado), Avaliação entre eles, e na tela Avaliações abre já nesse tipo", async ({
     page,
   }) => {
     await page.goto("/#avaliacoes");
     await page.getByRole("button", { name: "Novo registro", exact: true }).click();
-    for (const t of ["Entrega", "Feedback", "Resultado", "Curso", "Competência", "Avaliação"]) {
+    for (const t of ["Entrega", "Feedback", "Curso", "Competência", "Avaliação"]) {
       await expect(page.getByRole("dialog").getByRole("button", { name: t, exact: true })).toBeVisible();
     }
     await expect(page.getByRole("dialog").getByRole("button", { name: "Avaliação", exact: true })).toHaveAttribute(

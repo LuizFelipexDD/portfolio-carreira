@@ -1,5 +1,5 @@
 // Ticket 502 · Bordas do Tester: Excluir sem a seta (ArrowUp circular, Espaço, foco direto), Lixeira e Restaurar,
-// Entrega ligada a Resultado, falha da API ao salvar, um menu por vez entre telas e o PDI com seus menus.
+// falha da API ao salvar, um menu por vez entre telas e o PDI com seus menus.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { actionMenu, expandAction, goalMenu } from "./pdi-compat.ts";
 import { dots, type RecordKind } from "./records-menu.ts";
@@ -30,13 +30,6 @@ const KINDS: Kind[] = [
     path: "/api/feedbacks",
     trash: "feedbacks",
     body: (said) => ({ date: today, said }),
-  },
-  {
-    kind: "Resultado",
-    hash: "resultados",
-    path: "/api/outcomes",
-    trash: "outcomes",
-    body: (d) => ({ date: today, description: d }),
   },
   {
     kind: "Curso",
@@ -151,34 +144,6 @@ for (const k of KINDS) {
     });
   });
 }
-
-test("Critério 2 · Entrega ligada: Cancelar não apaga; Apagar mantém o Resultado e o aviso some da Entrega", async ({
-  page,
-  request,
-  baseURL,
-}) => {
-  const origin = baseURL ?? "";
-  const title = unique("Ligada T");
-  const outcome = unique("Res da ligada T");
-  const { id } = await create(request, origin, KINDS[0] as Kind, title);
-  const res = await request.post("/api/outcomes", {
-    data: { date: today, description: outcome, deliveryIds: [id] },
-    headers: { origin },
-  });
-  expect(res.status()).toBe(201);
-  await page.goto("/#entregas");
-  await dots(page, "Entrega", title).click();
-  await item(page, "Excluir").click();
-  await expect(confirmBox(page)).toContainText("Ela está ligada a 1 Resultado");
-  await confirmBox(page).getByRole("button", { name: "Cancelar", exact: true }).click();
-  await expect(dots(page, "Entrega", title)).toBeFocused();
-  await dots(page, "Entrega", title).click();
-  await item(page, "Excluir").click();
-  await confirmBox(page).getByRole("button", { name: "Apagar", exact: true }).click();
-  await expect(dots(page, "Entrega", title)).toHaveCount(0);
-  await page.goto("/#resultados");
-  await expect(dots(page, "Resultado", outcome)).toBeVisible();
-});
 
 test("Critério 3 · Tab sai do menu e fecha; trocar de tela não deixa menu aberto", async ({
   page,

@@ -6,7 +6,7 @@ import { type APIRequestContext, expect, type Page, test } from "@playwright/tes
 const Y = 2190;
 const EMPTY = 2191;
 const unique = (l: string) => `${l} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-type Month = { month: number; total: number; deliveries: number; outcomes: number; feedbacks: number; courses: number };
+type Month = { month: number; total: number; deliveries: number; feedbacks: number; courses: number };
 
 let origin = "";
 async function post(request: APIRequestContext, path: string, data: unknown) {
@@ -44,13 +44,12 @@ test.beforeEach(({ baseURL }) => {
 });
 
 test.describe("403 · Tester", () => {
-  test("4 tipos no mesmo mês, 1º e último dia, virada de ano, Curso em andamento; Lixeira e restaurar", async ({
+  test("3 tipos no mesmo mês (702: sem Resultado), 1º e último dia, virada de ano, Curso em andamento; Lixeira e restaurar", async ({
     request,
   }) => {
     const base = await months(request, Y);
     const d1 = await post(request, "/api/deliveries", { date: `${Y}-03-01`, title: unique("E 1º dia") });
     const d2 = await post(request, "/api/deliveries", { date: `${Y}-03-31`, title: unique("E último dia") });
-    const o = await post(request, "/api/outcomes", { date: `${Y}-03-15`, description: unique("R"), deliveryIds: [d1] });
     const f = await post(request, "/api/feedbacks", { date: `${Y}-03-31`, type: "praise", said: unique("F") });
     const c = await post(request, "/api/courses", {
       name: unique("C"),
@@ -65,10 +64,9 @@ test.describe("403 · Tester", () => {
     const mar = m[2];
     const b = base[2];
     expect(mar?.deliveries).toBe((b?.deliveries ?? 0) + 2);
-    expect(mar?.outcomes).toBe((b?.outcomes ?? 0) + 1);
     expect(mar?.feedbacks).toBe((b?.feedbacks ?? 0) + 1);
     expect(mar?.courses).toBe((b?.courses ?? 0) + 1);
-    expect(mar?.total).toBe((b?.total ?? 0) + 5);
+    expect(mar?.total).toBe((b?.total ?? 0) + 4);
     expect(m[1]?.total).toBe(base[1]?.total);
     expect(m[3]?.total).toBe(base[3]?.total);
     expect(m[11]?.total).toBe((base[11]?.total ?? 0) + 1);
@@ -80,13 +78,12 @@ test.describe("403 · Tester", () => {
     const trashed = (await months(request, Y))[2];
     expect(trashed?.feedbacks).toBe(b?.feedbacks);
     expect(trashed?.courses).toBe(b?.courses);
-    expect(trashed?.total).toBe((b?.total ?? 0) + 3);
+    expect(trashed?.total).toBe((b?.total ?? 0) + 2);
     await restore(request, "feedback", f);
     await restore(request, "course", c);
-    expect((await months(request, Y))[2]?.total).toBe((b?.total ?? 0) + 5);
+    expect((await months(request, Y))[2]?.total).toBe((b?.total ?? 0) + 4);
 
     for (const id of [d2, dec, jan]) await del(request, `/api/deliveries/${id}`);
-    await del(request, `/api/outcomes/${o}`);
     await del(request, `/api/deliveries/${d1}`);
     await del(request, `/api/feedbacks/${f}`);
     await del(request, `/api/courses/${c}`);

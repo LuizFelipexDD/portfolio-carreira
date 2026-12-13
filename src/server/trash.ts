@@ -35,6 +35,12 @@ export function registerTrashRoutes(app: FastifyInstance, portfolio: Portfolio) 
 
   app.post<TrashParams>("/api/trash/:kind/:id/restore", async (request, reply) => {
     const id = parseId(request.params.id);
+    // 702: o Resultado volta dentro da Entrega; a resposta diz qual, para a tela avisar.
+    if (request.params.kind === "outcome") {
+      const merged = id === null ? null : portfolio.trash.restoreOutcome(id);
+      if (!merged) return notFound(reply, NOT_IN_TRASH);
+      return reply.code(200).send({ deliveries: merged.deliveries });
+    }
     if (id === null || !portfolio.trash.restore(request.params.kind, id)) return notFound(reply, NOT_IN_TRASH);
     return reply.code(204).send();
   });

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createDatabaseAtVersion, inspectDatabase } from "../testing/old-database.ts";
+import { createDatabaseAtVersion, inspectDatabase, legacyRows } from "../testing/old-database.ts";
 import { buildApp } from "./app.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
@@ -122,7 +122,7 @@ describe("603a · Migração do attachment sobre um banco da versão 8", () => {
     expect(after.userVersion).toBeGreaterThanOrEqual(9);
     expect(after.tables).toContain("attachment");
     expect(after.rows.attachment).toEqual([]);
-    for (const [table, rows] of Object.entries(before.rows)) expect(after.rows[table], table).toEqual(rows);
+    for (const [table, rows] of Object.entries(before.rows)) expect(legacyRows(after.rows)[table], table).toEqual(rows);
     const copies = readdirSync(backupDir);
     expect(copies).toEqual(["2026-12-12_110000"]);
     const copy = join(backupDir, copies[0] as string);

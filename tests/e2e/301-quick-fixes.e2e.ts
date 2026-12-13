@@ -186,7 +186,6 @@ test.describe('301 · Botão "Novo registro"', () => {
   for (const [hash, plural, text] of [
     ["cursos", "courses", "Nenhum Curso ainda. Use Novo registro para guardar o primeiro."],
     ["feedbacks", "feedbacks", "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro."],
-    ["resultados", "outcomes", "Nenhum Resultado ainda. Use Novo registro para guardar o primeiro."],
   ] as const) {
     test(`Critério 5 · Lista vazia de ${hash} cita o nome novo do botão`, async ({ page }) => {
       await page.route(`**/api/${plural}`, (route) =>

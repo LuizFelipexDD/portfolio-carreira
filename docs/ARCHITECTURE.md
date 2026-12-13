@@ -63,7 +63,7 @@ Configuração em `.env` (copiar de `.env.example`): `APP_PORT=3210`, `TZ=Americ
 6. **Dados reais só no container.** Agentes do time nunca gravam no container `portfolio-carreira`, nunca criam `.mcp.json` no projeto e usam `./.data-dev/` ou banco em memória.
 7. **Sem internet na tela:** sem CDN, fontes externas ou análises de uso.
 8. Dependência nova ou serviço novo: só com ADR.
-9. **Tipos simples** (Feedback, Curso, Resultado) usam a base `src/core/records.ts` + rotas e tela genéricas; cada tipo novo entra com configuração e uma linha em `TRASHABLE`. Migração: um número por ticket, reservado no marco e integrado em ordem (M6: 601 = 0007, 602 = 0008, 603 = 0009; ADR 0008).
+9. **Tipos simples** (Feedback, Curso; Resultado até o M6, no M7 vira campo da Entrega, planejado, ADR 0011) usam a base `src/core/records.ts` + rotas e tela genéricas; cada tipo novo entra com configuração e uma linha em `TRASHABLE`. Migração: um número por ticket, reservado no marco e integrado em ordem (M6: 601 = 0007, 602 = 0008, 603 = 0009; ADR 0008; M7: 701 = 0010, 702 = 0011).
 10. **IA (MCP) só lê, por uma ferramenta:** `list_items` com `kind` = `delivery | feedback | course | outcome | pdi`, montada por uma tabela `kind → listar + formatar` em `src/mcp` sobre os `list`/`get` do core. Até 100 itens ou 30.000 caracteres, com `truncated` e `total`. Substitui, para leitura, a lista de ferramentas planejada no ADR 0004; ferramentas de escrita só em marco próprio (ticket 404). **Planejado no M6 (ADR 0010):** `create_item`, `update_item`, `delete_item` e `restore_item` por `kind`, com cópia própria em `backups/ia/` (1 por hora, 10 guardadas), sem apagar de verdade e sem anexos.
 
 ## Nomes no código
@@ -103,7 +103,7 @@ O código é em inglês (TEAM.md), mas cada nome corresponde a um termo do GLOSS
 - [0004 · MCP e conexão do Claude](adr/0004-mcp-e-conexao-claude.md): stdio via `docker exec`, mesmo core, escopo de usuário no Claude Code.
 - [0005 · Segurança local](adr/0005-seguranca-local.md): só 127.0.0.1, checagem de Host e Origin, sem login (anexos abrem `inline`, ADR 0009). [0006 · Qualidade e testes](adr/0006-qualidade-e-testes.md): Biome, tsc, Vitest, Playwright com Edge.
 - [0007 · Evolução do banco](adr/0007-evolucao-do-banco.md): migrações só aditivas, cópia obrigatória antes, só o servidor migra.
-- [0008 · Competências e Avaliações](adr/0008-competencias-e-avaliacoes.md) · [0009 · Anexos](adr/0009-anexos.md) · [0010 · IA grava](adr/0010-ia-grava.md): M6, planejados.
+- [0008 · Competências e Avaliações](adr/0008-competencias-e-avaliacoes.md) · [0009 · Anexos](adr/0009-anexos.md) · [0010 · IA grava](adr/0010-ia-grava.md): M6, planejados. [0011 · Resultado na Entrega](adr/0011-resultado-na-entrega.md): M7, planejado.
 
 ## Ambiente do usuário
 

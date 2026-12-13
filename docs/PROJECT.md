@@ -45,6 +45,7 @@
 ## Decisões delegadas e decisões do PM
 | Data | Decisão | Motivo |
 |---|---|---|
+| 2026-12-12 | Marco 7 (usuário iniciou o plano): Resultado vira campo da Entrega (tela Resultados sai; nada é apagado, resultado sem Entrega vira Entrega); Feedback ganha Título opcional e a ordem tipo, título, conversa, de quem, data; Certificado à vista no Curso. | Pedido do usuário em 2026-12-12. Substitui o Resultado ligado a Entregas do Marco 2 e a seção Resultados do Brief. |
 | 2026-12-12 | Restaurar uma cópia nunca pede que o usuário mexa dentro do Docker nem apague nada à mão. | Uma restauração interrompida precisa ter saída para um usuário leigo. |
 | 2026-12-12 | Remover ou trocar um anexo só vale ao salvar e não vai para a Lixeira; o arquivo antigo fica mais 30 dias guardado. Cada cópia leva todos os anexos. As cópias feitas antes de a IA gravar ficam em `backups\ia\` (10 últimas). | Recomendação do Arquiteto; dá para voltar pela cópia (606). O usuário pode vetar. |
 | 2026-12-12 | Os campos "O que foi feito", "Valor entregue", "Desafios" e "Como resolvi" da Entrega aceitam até 5000 letras cada. | Sobra para um relato longo. |

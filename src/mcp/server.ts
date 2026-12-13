@@ -5,14 +5,14 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { isValidationError, type Portfolio, parseYear } from "../core/index.ts";
-import { registerWriteTools, type WriteOptions } from "./writes.ts";
+import { OUTCOME_REFUSAL, registerWriteTools, type WriteOptions } from "./writes.ts";
 
 export const KINDS = ["delivery", "feedback", "course", "outcome", "competency", "appraisal", "pdi"] as const;
 type Kind = (typeof KINDS)[number];
 
 export const KIND_INVALID =
-  "Tipo inválido. Use um destes: delivery (Entregas), feedback (Feedbacks), course (Cursos), outcome (Resultados), competency (Competências), appraisal (Avaliações), pdi (PDI).";
-export const YEAR_NOT_ALLOWED = "O filtro de ano vale só para Entregas, Feedbacks e Resultados.";
+  "Tipo inválido. Use um destes: delivery (Entregas), feedback (Feedbacks), course (Cursos), competency (Competências), appraisal (Avaliações), pdi (PDI).";
+export const YEAR_NOT_ALLOWED = "O filtro de ano vale só para Entregas e Feedbacks.";
 export const MAX_ITEMS = 100;
 export const MAX_CHARS = 30_000;
 const NO_GOAL_TEXT = "Sem objetivo definido";
@@ -56,15 +56,18 @@ const attachmentText = (a: { name: string; mime: string } | undefined) =>
 const inYear = (year?: number) => (item: { date: string }) =>
   year === undefined || item.date.slice(0, 4) === String(year);
 
-const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
+const LIST_KINDS: Record<Exclude<Kind, "pdi" | "outcome">, ListKind> = {
   delivery: {
     plural: "Entregas",
     empty: (s) => `Nenhuma Entrega registrada${s}.`,
     header: (n, s) => (n === 1 ? `1 Entrega${s}:` : `${n} Entregas${s}, da mais recente para a mais antiga:`),
     yearFilter: true,
     list: (p, year) =>
-      p.deliveries.list(year === undefined ? {} : { year }).map(({ id, date, title }) => ({ id, date, title })),
-    line: (i: Any) => `- #${i.id} · ${i.date} · ${i.title}`,
+      p.deliveries
+        .list(year === undefined ? {} : { year })
+        .map(({ id, date, title, result, resultMetric }) => ({ id, date, title, result, metric: resultMetric })),
+    line: (i: Any) =>
+      `- #${i.id} · ${i.date} · ${i.title}${i.result ? ` · Resultado: ${i.result}` : ""}${i.metric ? ` · Métrica: ${i.metric}` : ""}`,
   },
   feedback: {
     plural: "Feedbacks",
@@ -75,9 +78,9 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
       p.feedbacks
         .list()
         .filter(inYear(year))
-        .map(({ id, date, giver, context, type, said }) => ({ id, date, giver, context, type, said })),
+        .map(({ id, date, type, title, giver, context, said }) => ({ id, date, type, title, giver, context, said })),
     line: (i: Any) =>
-      `- #${i.id} · ${i.date} · ${FEEDBACK_TYPE[i.type] ?? i.type} · de ${orNone(i.giver)} · ${
+      `- #${i.id} · ${i.date} · ${FEEDBACK_TYPE[i.type] ?? i.type}${i.title ? ` · ${i.title}` : ""} · de ${orNone(i.giver)} · ${
         i.context ? (FEEDBACK_CONTEXT[i.context] ?? i.context) : NONE
       } · ${i.said}`,
   },
@@ -103,27 +106,6 @@ const LIST_KINDS: Record<Exclude<Kind, "pdi">, ListKind> = {
       `- #${i.id} · ${i.name} · ${orNone(i.institution)} · ${
         i.status === "completed" ? `Concluído em ${orNone(i.completedOn)}` : "Em andamento"
       } · ${i.hours === null || i.hours === undefined ? NONE : `${i.hours} h`} · Aprendi: ${orNone(i.learned)}${attachmentText(i.attachment)}`,
-  },
-  outcome: {
-    plural: "Resultados",
-    empty: (s) => `Nenhum Resultado registrado${s}.`,
-    header: (n, s) => (n === 1 ? `1 Resultado${s}:` : `${n} Resultados${s}, do mais recente para o mais antigo:`),
-    yearFilter: true,
-    list: (p, year) =>
-      p.outcomes
-        .list()
-        .filter(inYear(year))
-        .map(({ id, date, description, metric, deliveries }) => ({
-          id,
-          date,
-          description,
-          metric,
-          deliveries: deliveries.map(({ id, date, title }) => ({ id, date, title })),
-        })),
-    line: (i: Any) =>
-      `- #${i.id} · ${i.date} · ${i.description} · Métrica: ${orNone(i.metric)} · Entregas: ${
-        i.deliveries.length === 0 ? "nenhuma" : i.deliveries.map((d: Any) => d.title).join("; ")
-      }`,
   },
   competency: {
     plural: "Competências",
@@ -229,21 +211,23 @@ export function createMcpServer({ portfolio, backupDir, now }: WriteOptions): Mc
     {
       title: "Listar itens do portfólio",
       description:
-        "Lê (só leitura) o Portfólio de Carreira do usuário. Tipos: 'delivery' (Entregas), 'feedback' (Feedbacks recebidos), 'course' (Cursos: em andamento primeiro), 'outcome' (Resultados, com as Entregas ligadas) 'competency' (Competências, com nível atual e meta), 'appraisal' (Avaliações) e 'pdi' (PDI por prazo, com Objetivos e Ações). Cada linha começa com #id, o número para editar, apagar ou restaurar. Listas vêm da mais recente para a mais antiga; itens na Lixeira não aparecem. 'year' filtra Entregas, Feedbacks e Resultados. Listas longas vêm cortadas (truncated: true, total).",
+        "Lê (só leitura) o Portfólio de Carreira do usuário. Tipos: 'delivery' (Entregas, com result e metric), 'feedback' (Feedbacks recebidos), 'course' (Cursos: em andamento primeiro), 'competency' (Competências, com nível atual e meta), 'appraisal' (Avaliações) e 'pdi' (PDI por prazo, com Objetivos e Ações). Cada linha começa com #id, o número para editar, apagar ou restaurar. Listas vêm da mais recente para a mais antiga; itens na Lixeira não aparecem. 'year' filtra Entregas e Feedbacks. Listas longas vêm cortadas (truncated: true, total).",
       inputSchema: {
         kind: z
           .enum(KINDS, { error: KIND_INVALID })
-          .describe("Tipo de item: delivery, feedback, course, outcome, competency, appraisal ou pdi."),
+          .describe("Tipo de item: delivery, feedback, course, competency, appraisal ou pdi."),
         year: z
           .number()
           .int()
           .optional()
-          .describe("Ano com 4 dígitos, por exemplo 2026. Vale para delivery, feedback e outcome."),
+          .describe("Ano com 4 dígitos, por exemplo 2026. Vale para delivery e feedback."),
       },
       annotations: { readOnlyHint: true },
     },
     async ({ kind, year }) => {
       if (!KINDS.includes(kind)) return errorResult(KIND_INVALID);
+      // 702 (ADR 0011): o Resultado mora na Entrega.
+      if (kind === "outcome") return errorResult(OUTCOME_REFUSAL);
       if (year !== undefined && !(kind !== "pdi" && LIST_KINDS[kind].yearFilter)) return errorResult(YEAR_NOT_ALLOWED);
       let checkedYear: number | undefined;
       try {

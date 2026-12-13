@@ -135,7 +135,7 @@ export function withCompetencies<T extends { id: number }, B extends Base<T>>(
   base: B,
   table: string,
   itemColumn: string,
-  validate: (input: unknown) => unknown,
+  validate: (input: unknown, id?: number) => unknown,
 ) {
   const links = createTagLinks(db, table, itemColumn);
   type Tagged = T & { competencies: string[] };
@@ -170,7 +170,7 @@ export function withCompetencies<T extends { id: number }, B extends Base<T>>(
     },
     update(id: number, input: unknown): Tagged | null {
       const [, tags] = validateAll<[unknown, string[] | undefined]>(
-        () => validate(input),
+        () => validate(input, id),
         () => parseTags(input),
       );
       const item = update(id, input, tags);

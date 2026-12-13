@@ -10,7 +10,13 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Database from "better-sqlite3";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createDatabaseAtVersion, inspectDatabase, LATEST_SCHEMA_VERSION, V5_PDI } from "../testing/old-database.ts";
+import {
+  createDatabaseAtVersion,
+  inspectDatabase,
+  LATEST_SCHEMA_VERSION,
+  legacyRows,
+  V5_PDI,
+} from "../testing/old-database.ts";
 import { buildApp } from "./app.ts";
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
@@ -92,7 +98,7 @@ describe("302 · Migração 0006 sobre um banco da versão 5 com PDI preenchido"
     const after = inspectDatabase(dbFile);
     expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION);
     expect(after.tables).toContain("pdi_goal");
-    for (const t of UNCHANGED) expect(after.rows[t], t).toEqual(before.rows[t]);
+    for (const t of UNCHANGED) expect(legacyRows(after.rows)[t], t).toEqual(before.rows[t]);
     expect(withoutGoalId(after.rows.pdi_action ?? [])).toEqual(before.rows.pdi_action);
 
     const goals = goalsOf(dbFile);

@@ -1,9 +1,9 @@
 // Ticket 403 · Conta do Painel "Seu ano, mês a mês" e "Feedbacks recentes". Uma conta só, no core: a tela só mostra.
 // Conta pela data de cada registro; Curso pela data de conclusão (Em andamento não entra). Lixeira não entra.
 import type Database from "better-sqlite3";
-import type { FeedbackType } from "./feedback.ts";
+import type { FeedbackContext, FeedbackType } from "./feedback.ts";
 
-export type MonthItemKind = "delivery" | "outcome" | "feedback" | "course";
+export type MonthItemKind = "delivery" | "feedback" | "course";
 
 /** Um registro do mês: tipo, texto curto (título, descrição, o que foi dito ou nome) e dia AAAA-MM-DD. */
 export type MonthItem = { kind: MonthItemKind; id: number; date: string; text: string };
@@ -13,22 +13,29 @@ export type MonthSummary = {
   month: number;
   total: number;
   deliveries: number;
-  outcomes: number;
   feedbacks: number;
   courses: number;
   /** Do mais recente ao mais antigo. */
   items: MonthItem[];
 };
 
-export type RecentFeedback = { id: number; date: string; type: FeedbackType; giver: string | null; said: string };
+export type RecentFeedback = {
+  id: number;
+  date: string;
+  type: FeedbackType;
+  /** 701: título opcional (null nos antigos) e contexto da conversa. */
+  title: string | null;
+  context: FeedbackContext | null;
+  giver: string | null;
+  said: string;
+};
 
 export const RECENT_FEEDBACKS_LIMIT = 5;
 
 type Row = { kind: MonthItemKind; id: number; date: string; text: string };
 
-const COUNT_KEY: Record<MonthItemKind, "deliveries" | "outcomes" | "feedbacks" | "courses"> = {
+const COUNT_KEY: Record<MonthItemKind, "deliveries" | "feedbacks" | "courses"> = {
   delivery: "deliveries",
-  outcome: "outcomes",
   feedback: "feedbacks",
   course: "courses",
 };
@@ -37,8 +44,6 @@ export function createPanel(db: Database.Database) {
   const yearItems = db.prepare<{ from: string; to: string }, Row>(
     `SELECT 'delivery' AS kind, id, date, title AS text FROM delivery
        WHERE deleted_at IS NULL AND date BETWEEN @from AND @to
-     UNION ALL SELECT 'outcome', id, date, description FROM outcome
-       WHERE deleted_at IS NULL AND date BETWEEN @from AND @to
      UNION ALL SELECT 'feedback', id, date, said FROM feedback
        WHERE deleted_at IS NULL AND date BETWEEN @from AND @to
      UNION ALL SELECT 'course', id, completed_on, name FROM course
@@ -46,7 +51,7 @@ export function createPanel(db: Database.Database) {
      ORDER BY date DESC, kind, id DESC`,
   );
   const recent = db.prepare<[number], RecentFeedback>(
-    `SELECT id, date, type, giver, said FROM feedback WHERE deleted_at IS NULL
+    `SELECT id, date, type, title, context, giver, said FROM feedback WHERE deleted_at IS NULL
      ORDER BY date DESC, id DESC LIMIT ?`,
   );
 
@@ -57,7 +62,6 @@ export function createPanel(db: Database.Database) {
         month: i + 1,
         total: 0,
         deliveries: 0,
-        outcomes: 0,
         feedbacks: 0,
         courses: 0,
         items: [],

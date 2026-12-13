@@ -24,21 +24,20 @@ describe("403 · Seu ano, mês a mês", () => {
   it("Critério 1 e 3 · sem registros, devolve os 12 meses de janeiro a dezembro, todos com 0", () => {
     const months = p.dashboard(2026).months;
     expect(months.map((m) => m.month)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    for (const m of months) expect(m).toMatchObject({ total: 0, deliveries: 0, outcomes: 0, feedbacks: 0, courses: 0 });
+    for (const m of months) expect(m).toMatchObject({ total: 0, deliveries: 0, feedbacks: 0, courses: 0 });
     for (const m of months) expect(m.items).toEqual([]);
   });
 
   it("Critério 2 · conta cada tipo pela data dele; Curso pela conclusão, e Em andamento não entra", () => {
     p.deliveries.create({ date: "2026-03-02", title: "Entrega A" });
     p.deliveries.create({ date: "2026-03-20", title: "Entrega B" });
-    p.outcomes.create({ date: "2026-03-05", description: "Resultado A" });
     p.feedbacks.create({ date: "2026-03-10", said: "Mandou bem", type: "praise" });
     p.courses.create({ name: "Curso feito", status: "completed", completedOn: "2026-03-15" });
     p.courses.create({ name: "Curso em andamento", status: "in_progress" });
     p.deliveries.create({ date: "2025-03-02", title: "Outro ano" });
     p.deliveries.create({ date: "2026-04-01", title: "Abril" });
 
-    expect(month(2026, 3)).toMatchObject({ total: 5, deliveries: 2, outcomes: 1, feedbacks: 1, courses: 1 });
+    expect(month(2026, 3)).toMatchObject({ total: 4, deliveries: 2, feedbacks: 1, courses: 1 });
     expect(month(2026, 4)).toMatchObject({ total: 1, deliveries: 1 });
     expect(month(2025, 3)).toMatchObject({ total: 1, deliveries: 1 });
     expect(month(2026, 2)?.total).toBe(0);

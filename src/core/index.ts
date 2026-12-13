@@ -9,10 +9,18 @@ import { createCourses } from "./course.ts";
 import { migrate, openDatabase, schemaStatus } from "./db.ts";
 import { MigrationBackupError, SchemaBehindError } from "./errors.ts";
 import { createFeedbacks } from "./feedback.ts";
-import { createOutcomes } from "./outcome.ts";
+import { mergeOutcomes } from "./outcome-merge.ts";
 import { createPanel, type MonthSummary, type RecentFeedback } from "./panel.ts";
 import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
-import { DeliveryDetails, DeliveryInput, parse, Year } from "./schemas.ts";
+import {
+  DeliveryInput,
+  deliveryDetails,
+  parse,
+  RESULT_MAX,
+  RESULT_METRIC_MAX,
+  visibleLength,
+  Year,
+} from "./schemas.ts";
 import { createTrash } from "./trash.ts";
 
 export { APPRAISAL_MESSAGES, type Appraisal, type LastAppraisal } from "./appraisal.ts";
@@ -51,7 +59,6 @@ export {
   type FeedbackContext,
   type FeedbackType,
 } from "./feedback.ts";
-export { type LinkedDelivery, OUTCOME_MESSAGES, type Outcome } from "./outcome.ts";
 export {
   type MonthItem,
   type MonthItemKind,
@@ -88,6 +95,9 @@ export type Delivery = {
   valueDelivered: string | null;
   challenges: string | null;
   howSolved: string | null;
+  /** 702: o Resultado da Entrega (texto e número ou métrica), ou null. */
+  result: string | null;
+  resultMetric: string | null;
   /** Nomes das Competências ligadas, em ordem alfabética (ticket 601b). */
   competencies: string[];
   createdAt: string;
@@ -120,12 +130,14 @@ type DeliveryRow = {
   value_delivered: string | null;
   challenges: string | null;
   how_solved: string | null;
+  result: string | null;
+  result_metric: string | null;
   created_at: string;
   updated_at: string;
 };
 
 const DELIVERY_COLUMNS =
-  "id, date, title, what_was_done, value_delivered, challenges, how_solved, created_at, updated_at";
+  "id, date, title, what_was_done, value_delivered, challenges, how_solved, result, result_metric, created_at, updated_at";
 
 const toDelivery = (row: DeliveryRow): Omit<Delivery, "competencies"> => ({
   id: row.id,
@@ -135,6 +147,8 @@ const toDelivery = (row: DeliveryRow): Omit<Delivery, "competencies"> => ({
   valueDelivered: row.value_delivered,
   challenges: row.challenges,
   howSolved: row.how_solved,
+  result: row.result,
+  resultMetric: row.result_metric,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -194,7 +208,11 @@ export async function openPortfolioForServer({
   let preMigrationBackup: BackupResult | null = null;
   try {
     const { current, pending } = schemaStatus(db);
-    if (pending && current >= 1) {
+    // 702 (ADR 0011): Resultado ainda não fundido num banco já migrado (volta ao M5) também pede a cópia antes.
+    const unmerged =
+      current >= 11 &&
+      db.prepare("SELECT 1 FROM outcome WHERE merged_at IS NULL AND deleted_at IS NULL LIMIT 1").get() !== undefined;
+    if ((pending && current >= 1) || unmerged) {
       if (backupDir === undefined) throw new MigrationBackupError(new Error("não há pasta de backups definida."));
       try {
         preMigrationBackup = await backupDatabase(db, backupDir, now, {
@@ -205,6 +223,7 @@ export async function openPortfolioForServer({
       }
     }
     migrate(db);
+    mergeOutcomes(db, now);
   } catch (error) {
     db.close();
     throw error;
@@ -214,8 +233,8 @@ export async function openPortfolioForServer({
 
 function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) {
   const insert = db.prepare<unknown[], DeliveryRow>(
-    `INSERT INTO delivery (date, title, what_was_done, value_delivered, challenges, how_solved, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${DELIVERY_COLUMNS}`,
+    `INSERT INTO delivery (date, title, what_was_done, value_delivered, challenges, how_solved, result, result_metric, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${DELIVERY_COLUMNS}`,
   );
   const listAll = db.prepare<[], DeliveryRow>(
     `SELECT ${DELIVERY_COLUMNS} FROM delivery
@@ -241,14 +260,25 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
        value_delivered = CASE WHEN ? THEN ? ELSE value_delivered END,
        challenges = CASE WHEN ? THEN ? ELSE challenges END,
        how_solved = CASE WHEN ? THEN ? ELSE how_solved END,
+       result = CASE WHEN ? THEN ? ELSE result END,
+       result_metric = CASE WHEN ? THEN ? ELSE result_metric END,
        updated_at = ? WHERE id = ? AND deleted_at IS NULL
      RETURNING ${DELIVERY_COLUMNS}`,
   );
-  const readDelivery = (input: unknown) => {
+  const storedResult = db.prepare<[number], { result: string | null; result_metric: string | null }>(
+    "SELECT result, result_metric FROM delivery WHERE id = ?",
+  );
+  /** 702: ao editar, o limite do Resultado é o maior entre o normal e o tamanho gravado (texto fundido longo não é cortado). */
+  const readDelivery = (input: unknown, id?: number) => {
     const data = asObject(input);
-    return { ...parse(DeliveryInput, data), ...parse(DeliveryDetails, data) };
+    const stored = id === undefined ? undefined : storedResult.get(id);
+    const limits = {
+      result: Math.max(RESULT_MAX, stored?.result ? visibleLength(stored.result) : 0),
+      resultMetric: Math.max(RESULT_METRIC_MAX, stored?.result_metric ? visibleLength(stored.result_metric) : 0),
+    };
+    return { ...parse(DeliveryInput, data), ...parse(deliveryDetails(limits), data) };
   };
-  const DETAIL_FIELDS = ["whatWasDone", "valueDelivered", "challenges", "howSolved"] as const;
+  const DETAIL_FIELDS = ["whatWasDone", "valueDelivered", "challenges", "howSolved", "result", "resultMetric"] as const;
 
   const deliveryRecords = {
     create(input: unknown) {
@@ -279,7 +309,7 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
 
     /** Edita título, data e o que vier dos campos opcionais. null se a Entrega não existe ou está na Lixeira (só leitura). */
     update(id: number, input: unknown) {
-      const d = readDelivery(input);
+      const d = readDelivery(input, id);
       const changes = DETAIL_FIELDS.flatMap((f) => [d[f] === undefined ? 0 : 1, d[f] ?? null]);
       const row = updateActive.get(d.date, d.title, ...changes, new Date().toISOString(), id);
       return row ? toDelivery(row) : null;
@@ -295,8 +325,6 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
   const attachments = createAttachments(db, dataDir);
   /** Cursos (ticket 202), na mesma base, com o resumo do anexo (603a). */
   const courses = withAttachments(createCourses(db), attachments, "course");
-  /** Resultados ligados a Entregas (ticket 203), na mesma base mais a ligação. */
-  const outcomes = createOutcomes(db);
   /** Conta do Painel mês a mês e Feedbacks recentes (ticket 403). */
   const panel = createPanel(db);
   /** Avaliações (ticket 602), na base comum de records.ts. */
@@ -306,7 +334,6 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
     deliveries,
     feedbacks,
     courses,
-    outcomes,
     /** Competências com evidências por ligação (ticket 601a). */
     competencies: createCompetencies(db),
     appraisals,

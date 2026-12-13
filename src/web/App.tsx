@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
+import { ApiError, api, type Dashboard, type Delivery, type RestoredOutcome, type TrashItem } from "./api.ts";
 import { CompetencyDetail } from "./CompetencyDetail.tsx";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { Deliveries } from "./Deliveries.tsx";
@@ -15,6 +15,8 @@ import { restoredText, useRecordKinds } from "./useRecordKinds.tsx";
 
 const VIEWS: Record<string, string> = {
   "#entregas": "entregas",
+  /** 702: o endereço antigo dos Resultados leva às Entregas, onde o Resultado mora agora. */
+  "#resultados": "entregas",
   "#lixeira": "lixeira",
   "#pdi": "pdi",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [`#${k.hash}`, k.hash])),
@@ -27,16 +29,16 @@ const REGISTER_KINDS = [
   { kind: "delivery", label: "Entrega" },
   ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
 ];
-/** Frase da confirmação de apagar a Entrega ligada a Resultados (SYSTEM.md seção 9); nada sem ligação. */
-const linkedNote = (n: number) =>
-  n === 0
-    ? undefined
-    : n === 1
-      ? "Ela está ligada a 1 Resultado; ele continua, sem mostrar esta Entrega."
-      : `Ela está ligada a ${n} Resultados; eles continuam, sem mostrar esta Entrega.`;
+
+/** 702: "Resultado restaurado na Entrega "X"." e o aviso quando a Entrega está na Lixeira. */
+function restoredOutcomeToast({ deliveries }: RestoredOutcome): string {
+  const names = deliveries.map((d) => `"${d.title}"${d.inTrash ? " (ela está na Lixeira)" : ""}`).join(", ");
+  return `Resultado restaurado na${deliveries.length === 1 ? "" : "s"} Entrega${deliveries.length === 1 ? "" : "s"} ${names}.`;
+}
 
 const RESTORED: Record<string, string> = {
   delivery: "Entrega restaurada.",
+  outcome: "Resultado restaurado.",
   pdi_action: "Ação restaurada.",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, restoredText(k)])),
 };
@@ -62,8 +64,6 @@ export function App() {
   // Ticket 101: editar, apagar e Lixeira.
   const [editing, setEditing] = useState<Delivery | null>(null);
   const [toDelete, setToDelete] = useState<Delivery | null>(null);
-  /** Ticket 203, critério 7: quantos Resultados ativos estão ligados à Entrega da confirmação (N vem do core). */
-  const [linkedOutcomes, setLinkedOutcomes] = useState(0);
   const deleteTarget = useRef<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [trashItems, setTrashItems] = useState<TrashItem[] | null>(null);
@@ -253,15 +253,8 @@ export function App() {
       removeEventListener("keydown", onKey, true);
       stopWaiting.current = null;
     };
-    // A confirmação abre já com a frase: o leitor de tela a lê junto. Sem a contagem (falha na API), abre sem ela.
-    api
-      .outcomeCount(delivery.id)
-      .catch(() => 0)
-      .then((count) => {
-        if (deleteTarget.current !== delivery.id) return;
-        setLinkedOutcomes(count);
-        setToDelete(delivery);
-      });
+    // 702: sem Resultados ligados, a confirmação abre na hora (não há mais contagem a esperar).
+    setToDelete(delivery);
   }
   async function confirmDelete() {
     const target = toDelete;
@@ -291,9 +284,9 @@ export function App() {
     const index = [...document.querySelectorAll("[data-rest]")].findIndex((el) => el.getAttribute("data-rest") === key);
     setRestoring(key);
     try {
-      await api.restore(item);
+      const restored = await api.restore(item);
       focusNext("trash", "[data-rest]", Math.max(index, 0), "h-lixeira");
-      showToast(RESTORED[item.kind] ?? "Item restaurado.");
+      showToast(restored?.deliveries ? restoredOutcomeToast(restored) : (RESTORED[item.kind] ?? "Item restaurado."));
     } catch (err) {
       showToast(messageOf(err));
     } finally {
@@ -466,7 +459,6 @@ export function App() {
       {kinds.modals}
       <ConfirmDelete
         target={toDelete ? { what: "a Entrega", title: toDelete.title } : null}
-        note={linkedNote(linkedOutcomes)}
         busy={deleting}
         onCancel={cancelDelete}
         onConfirm={confirmDelete}

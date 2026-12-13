@@ -38,6 +38,9 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 // 302: a 0006 acrescenta só a coluna goal_id em pdi_action; o resto da linha tem de ficar igual.
 const withoutGoalId = (rows: unknown) => (rows as Record<string, unknown>[]).map(({ goal_id: _g, ...r }) => r);
+// M7 (702): a 0011 acrescenta result e result_metric em delivery; o resto da linha tem de ficar igual.
+const withoutM7Columns = (rows: unknown) =>
+  (rows as Record<string, unknown>[]).map(({ result: _r, result_metric: _m, ...r }) => r);
 
 describe("201 · Migração 0003 sobre um banco da versão 2", () => {
   it("R1 · 0003-feedback.sql é só aditiva: nenhum ALTER, DROP ou RENAME, nem toca delivery, pdi ou pdi_action", () => {
@@ -57,7 +60,7 @@ describe("201 · Migração 0003 sobre um banco da versão 2", () => {
     const after = inspectV2(dbFile);
     expect(after.userVersion).toBe(LATEST_SCHEMA_VERSION); // 302: a 0004 a 0006 seguem a 0003 na mesma partida
     expect(after.tables).toContain("feedback");
-    expect(after.delivery).toEqual(before.delivery);
+    expect(withoutM7Columns(after.delivery)).toEqual(before.delivery); // M7: sem result e result_metric (0011)
     expect(after.pdi).toEqual(before.pdi);
     expect(withoutGoalId(after.pdi_action)).toEqual(before.pdi_action); // 302: sem a coluna nova goal_id
 

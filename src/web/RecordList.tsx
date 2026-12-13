@@ -63,14 +63,9 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
                 return (
                   <li key={item.id} className="entry">
                     <div className="entry-body">
-                      {date ? (
-                        <time className="meta" dateTime={date}>
-                          {dayMonth(date)}
-                        </time>
-                      ) : ui.noDate ? (
-                        <span className="meta">{ui.noDate}</span>
-                      ) : null}
+                      {ui.dateLast ? null : dayOf(date, ui.noDate)}
                       {ui.renderRow(item)}
+                      {ui.dateLast ? dayOf(date, ui.noDate) : null}
                     </div>
                     <CardMenu
                       label={`Opções ${ui.article === "a" ? "da" : "do"} ${ui.singular} ${title}`}
@@ -87,4 +82,15 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
       )}
     </section>
   );
+}
+
+/** Dia da linha (ou o texto de sem data). */
+function dayOf(date: string | null, noDate: string | undefined) {
+  if (date)
+    return (
+      <time className="meta" dateTime={date}>
+        {dayMonth(date)}
+      </time>
+    );
+  return noDate ? <span className="meta">{noDate}</span> : null;
 }
