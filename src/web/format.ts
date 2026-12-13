@@ -52,3 +52,10 @@ export function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${oneDecimal.format(bytes / 1024)} KB`;
   return `${oneDecimal.format(bytes / (1024 * 1024))} MB`;
 }
+
+/** 704: a linha da conversa do Feedback: "1:1 com Ana", só o contexto, "de Ana" ou nada. */
+export function conversationLine(context: string | undefined, giver: string | null | undefined): string | null {
+  if (context && giver) return `${context} com ${giver}`;
+  if (context) return context;
+  return giver ? `de ${giver}` : null;
+}
