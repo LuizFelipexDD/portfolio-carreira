@@ -109,7 +109,7 @@ export const api = {
     }),
   trash: () => request<TrashItem[]>("/api/trash"),
   restore: (item: Pick<TrashItem, "kind" | "id">) =>
-    request<null>(`/api/trash/${encodeURIComponent(item.kind)}/${item.id}/restore`, {
+    request<RestoredOutcome | null>(`/api/trash/${encodeURIComponent(item.kind)}/${item.id}/restore`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{}",
@@ -118,6 +118,8 @@ export const api = {
 
 /** Item da Lixeira (GET /api/trash). */
 /** term só vem no Objetivo e na Ação do PDI (o prazo, para a etiqueta). */
+/** 702: restaurar um Resultado devolve as Entregas que receberam o texto. */
+export type RestoredOutcome = { deliveries: { title: string; inTrash: boolean }[] };
 export type TrashItem = { kind: string; id: number; title: string; deletedAt: string; term?: string };
 
 // Tickets 102 e 302 · PDI. Progresso, atrasada e ordem já vêm prontos do core.

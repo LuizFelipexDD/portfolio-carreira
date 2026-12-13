@@ -75,8 +75,12 @@ export function createTrash(db: Database.Database) {
   });
 
   // 702 (ADR 0011): o Resultado restaurado volta já fundido na Entrega dele, na mesma transação.
+  // Só o que ainda não foi fundido: um Resultado fundido e depois apagado no M5 não está na Lixeira e fica como está.
+  const unmergedOutcomeBack = db.prepare<[string, number]>(
+    "UPDATE outcome SET deleted_at = NULL, updated_at = ? WHERE id = ? AND deleted_at IS NOT NULL AND merged_at IS NULL",
+  );
   const restoreOutcome = db.transaction((id: number, now: Date): MergedOutcome | null => {
-    if ((restoreBy.get("outcome")?.run(now.toISOString(), id).changes ?? 0) === 0) return null;
+    if (unmergedOutcomeBack.run(now.toISOString(), id).changes === 0) return null;
     return mergeOutcomes(db, now, [id])[0] ?? null;
   });
 

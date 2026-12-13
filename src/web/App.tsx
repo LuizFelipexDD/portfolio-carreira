@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, type Dashboard, type Delivery, type TrashItem } from "./api.ts";
+import { ApiError, api, type Dashboard, type Delivery, type RestoredOutcome, type TrashItem } from "./api.ts";
 import { CompetencyDetail } from "./CompetencyDetail.tsx";
 import { ConfirmDelete } from "./ConfirmDelete.tsx";
 import { Deliveries } from "./Deliveries.tsx";
@@ -30,8 +30,15 @@ const REGISTER_KINDS = [
   ...RECORD_KINDS.map((k) => ({ kind: k.kind, label: k.singular })),
 ];
 
+/** 702: "Resultado restaurado na Entrega "X"." e o aviso quando a Entrega está na Lixeira. */
+function restoredOutcomeToast({ deliveries }: RestoredOutcome): string {
+  const names = deliveries.map((d) => `"${d.title}"${d.inTrash ? " (ela está na Lixeira)" : ""}`).join(", ");
+  return `Resultado restaurado na${deliveries.length === 1 ? "" : "s"} Entrega${deliveries.length === 1 ? "" : "s"} ${names}.`;
+}
+
 const RESTORED: Record<string, string> = {
   delivery: "Entrega restaurada.",
+  outcome: "Resultado restaurado.",
   pdi_action: "Ação restaurada.",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, restoredText(k)])),
 };
@@ -277,9 +284,9 @@ export function App() {
     const index = [...document.querySelectorAll("[data-rest]")].findIndex((el) => el.getAttribute("data-rest") === key);
     setRestoring(key);
     try {
-      await api.restore(item);
+      const restored = await api.restore(item);
       focusNext("trash", "[data-rest]", Math.max(index, 0), "h-lixeira");
-      showToast(RESTORED[item.kind] ?? "Item restaurado.");
+      showToast(restored?.deliveries ? restoredOutcomeToast(restored) : (RESTORED[item.kind] ?? "Item restaurado."));
     } catch (err) {
       showToast(messageOf(err));
     } finally {

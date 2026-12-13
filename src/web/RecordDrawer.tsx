@@ -190,10 +190,10 @@ export function RecordDrawer({ open, onClose, onSaved, editing = null, switcher 
                   onChange={(e) => setDetails((d) => ({ ...d, result: e.target.value }))}
                 />
               ) : (
-                <input
+                <textarea
                   id="e-resultMetric"
-                  autoComplete="off"
-                  placeholder="Ex.: -50% ou 120 clientes"
+                  rows={2}
+                  placeholder="Ex.: -50% ou 120 clientes (um por linha)"
                   value={details.resultMetric}
                   aria-invalid={fieldErrors.resultMetric ? true : undefined}
                   aria-describedby={fieldErrors.resultMetric ? "e-resultMetric-err" : undefined}

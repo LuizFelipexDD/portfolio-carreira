@@ -26,7 +26,19 @@ type OutcomeRow = {
 };
 
 /** O que cada Resultado fundido virou: os títulos das Entregas que receberam o texto. */
-export type MergedOutcome = { outcomeId: number; deliveryTitles: string[] };
+export type MergedOutcome = {
+  outcomeId: number;
+  deliveryTitles: string[];
+  /** As mesmas Entregas, com a marca de quem está na Lixeira (para avisar na frase). */
+  deliveries: { title: string; inTrash: boolean }[];
+};
+
+/** Frase de restauração em português (tela e IA): para qual Entrega o texto foi, e se ela está na Lixeira. */
+export function restoredOutcomeText(merged: MergedOutcome): string {
+  const one = merged.deliveries.length === 1;
+  const names = merged.deliveries.map((d) => `"${d.title}"${d.inTrash ? " (ela está na Lixeira)" : ""}`).join(", ");
+  return `o texto entrou no Resultado da${one ? "" : "s"} Entrega${one ? "" : "s"} ${names}.`;
+}
 
 const append = (current: string | null, extra: string | null) =>
   extra === null ? current : current === null || current === "" ? extra : `${current}\n${extra}`;
@@ -43,9 +55,9 @@ export function mergeOutcomes(db: Database.Database, now: Date, ids?: number[]):
   );
   const links = db.prepare<
     [number],
-    { id: number; title: string; result: string | null; result_metric: string | null }
+    { id: number; title: string; result: string | null; result_metric: string | null; deleted_at: string | null }
   >(
-    `SELECT d.id, d.title, d.result, d.result_metric FROM outcome_delivery l
+    `SELECT d.id, d.title, d.result, d.result_metric, d.deleted_at FROM outcome_delivery l
      JOIN delivery d ON d.id = l.delivery_id WHERE l.outcome_id = ? ORDER BY d.id`,
   );
   const setResult = db.prepare<[string | null, string | null, number]>(
@@ -67,11 +79,15 @@ export function mergeOutcomes(db: Database.Database, now: Date, ids?: number[]):
         if (targets.length === 0) {
           const title = titleFromDescription(o.description);
           insert.run(o.date, title, o.description, o.metric, o.created_at, o.updated_at);
-          merged.push({ outcomeId: o.id, deliveryTitles: [title] });
+          merged.push({ outcomeId: o.id, deliveryTitles: [title], deliveries: [{ title, inTrash: false }] });
         } else {
           for (const d of targets)
             setResult.run(append(d.result, o.description), append(d.result_metric, o.metric), d.id);
-          merged.push({ outcomeId: o.id, deliveryTitles: targets.map((d) => d.title) });
+          merged.push({
+            outcomeId: o.id,
+            deliveryTitles: targets.map((d) => d.title),
+            deliveries: targets.map((d) => ({ title: d.title, inTrash: d.deleted_at !== null })),
+          });
         }
         mark.run(stamp, o.id);
       }

@@ -7,10 +7,11 @@ const KIND_LABEL: Record<string, string> = {
   delivery: "Entrega",
   pdi_goal: "Objetivo do PDI",
   pdi_action: "Ação do PDI",
+  outcome: "Resultado",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [k.kind, k.singular])),
 };
 /** Tipos de nome masculino (artigo "o"): "Apagado em" (o padrão é "Apagada em", de Entrega e Ação). */
-const MASCULINE = new Set(["pdi_goal", ...RECORD_KINDS.filter((k) => k.article === "o").map((k) => k.kind)]);
+const MASCULINE = new Set(["pdi_goal", "outcome", ...RECORD_KINDS.filter((k) => k.article === "o").map((k) => k.kind)]);
 const TERM_LABEL: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
 
 /** "Entrega" ou "Ação do PDI · Curto prazo" (docs/design/SYSTEM.md). */

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { isConflictError, isValidationError, type Portfolio } from "../core/index.ts";
+import { restoredOutcomeText } from "../core/outcome-merge.ts";
 
 export const WRITE_KINDS = [
   "delivery",
@@ -319,10 +320,14 @@ export function registerWriteTools(server: McpServer, { portfolio, backupDir, no
         return guarded(() => {
           const merged = portfolio.trash.restoreOutcome(itemId);
           if (!merged) return fail(`Não achei Resultado ${itemId} na Lixeira.`);
-          const where = merged.deliveryTitles.map((t) => `"${t}"`).join(", ");
           return {
-            structuredContent: { kind: k, id: itemId, deliveryTitles: merged.deliveryTitles },
-            content: text(`Resultado #${itemId} restaurado: o texto entrou no Resultado da Entrega ${where}.`),
+            structuredContent: {
+              kind: k,
+              id: itemId,
+              deliveryTitles: merged.deliveryTitles,
+              deliveries: merged.deliveries,
+            },
+            content: text(`Resultado #${itemId} restaurado: ${restoredOutcomeText(merged)}`),
           };
         });
       return guarded(() =>
