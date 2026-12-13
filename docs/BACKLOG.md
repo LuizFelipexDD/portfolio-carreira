@@ -8,6 +8,8 @@
 | 701 | Feedback com título e nova ordem; Certificado à vista | sim | feito (main) |
 | 702 | Resultado vira parte da Entrega | sim | feito (main) |
 | 703 | Atualizar o sistema real (`docs/roteiro-703.md`, substitui o 605) | sim | ensaio PASS; espera o "ok" do usuário |
+| 704 | Feedback: conversa e pessoa na mesma linha | não | feito (main); falta o usuário atualizar |
+| 705 | Feedback: nova ordem dos campos no formulário | não | feito (main); falta o usuário atualizar |
 
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · PRONTO NA MAIN (falta o sistema real, 605)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -26,6 +28,7 @@
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
 
 ## Sobras técnicas
+- (705) Um "De quem?" muito longo e sem espaços cria rolagem lateral no celular (já era assim).
 - (702) A frase de aviso ao restaurar um Resultado existe em duas cópias (tela e servidor).
 - Ver "Ideias futuras" (itens marcados M5, 401, 403/404, M2): achados não bloqueantes dos Reviewers e Testers.
 - (601a) A trava do Tab da gaveta não cobre select nem tabindex (a gaveta não tem nenhum hoje).

@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-13 · Feedback mais direto (704, 705)
+- A conversa e a pessoa ficam numa linha só, como "1:1 com Tschumi".
+- O formulário começa por Título, "O que disseram?", Elogio ou Ponto de melhoria e "Quando?". Ainda precisa de uma atualização no seu computador.
+
 ## 2026-12-12 · Marco 7 · Resultado dentro da Entrega
 - A Entrega ganhou os campos "Resultado" e "Número ou métrica"; a tela Resultados saiu. Os Resultados antigos entram nas Entregas; nada é apagado.
 - O Feedback ganhou "Título" e passou a mostrar tipo, título, conversa, de quem e data.
