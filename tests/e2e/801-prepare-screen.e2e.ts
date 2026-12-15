@@ -42,6 +42,18 @@ async function countMatches(g: Locator) {
 }
 
 test.describe("801 · Preparar 1:1", () => {
+  // Critério 8 em todos os testes: a tela só faz GET, também ao trocar o período, errar a data, falhar e tentar de novo.
+  let writes: string[] = [];
+  test.beforeEach(({ page }) => {
+    writes = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/api/") && r.method() !== "GET") writes.push(`${r.method()} ${r.url()}`);
+    });
+  });
+  test.afterEach(() => {
+    expect(writes, "a tela Preparar 1:1 não grava nada").toEqual([]);
+  });
+
   test("Critérios 1, 4 a 8 · padrão desde a última Avaliação, Entregas, Elogios e Pontos de melhoria, sem Lixeira e sem gravar", async ({
     page,
     request,
@@ -87,10 +99,6 @@ test.describe("801 · Preparar 1:1", () => {
     });
     await trash(request, base, `/api/feedbacks/${goneFeedback.id}`);
 
-    const writes: string[] = [];
-    page.on("request", (r) => {
-      if (r.url().includes("/api/") && r.method() !== "GET") writes.push(`${r.method()} ${r.url()}`);
-    });
     await page.goto("/#painel");
     await page.getByRole("link", { name: "Preparar 1:1", exact: true }).click();
     await expect(page).toHaveURL(/#preparar$/);
@@ -128,10 +136,8 @@ test.describe("801 · Preparar 1:1", () => {
     // Sem etiqueta de tipo: o grupo já diz qual é.
     await expect(p.getByText("Elogio", { exact: true })).toHaveCount(0);
 
-    // Critério 7: nada da Lixeira.
+    // Critério 7: nada da Lixeira. (Critério 8, nenhuma gravação: no afterEach.)
     await expect(page.getByText(gone)).toHaveCount(0);
-    // Critério 8: nenhuma gravação.
-    expect(writes).toEqual([]);
     await page.screenshot({ path: `${SHOTS}/default-1280.png`, fullPage: true });
   });
 
@@ -275,5 +281,72 @@ test.describe("801 · Preparar 1:1", () => {
     await page.getByRole("button", { name: "Tentar de novo", exact: true }).click();
     await expect(page.getByText("Não foi possível atualizar a lista.")).toHaveCount(0);
     await expect(phrase(page)).toHaveText(/, as datas que você escolheu\.$/);
+  });
+
+  // Defeitos abertos na validação do 801 (baixa). Falham hoje de propósito (test.fail): quem corrigir apaga a linha
+  // test.fail do defeito, e o teste passa a valer como regressão. Se um deles passar antes, o Playwright avisa.
+  test.describe("Defeitos abertos", () => {
+    test("D-01 · digitar o ano de 'De' pelo teclado não busca anos incompletos (0001, 0019, 0199)", async ({
+      page,
+    }) => {
+      test.fail(true, "D-01 aberto (801): ao corrigir, apague esta linha.");
+      await page.goto("/#preparar");
+      await expect(phrase(page)).toBeVisible();
+      await periodButton(page, "Datas").click();
+      const from = page.getByLabel("De", { exact: true });
+      await expect(from).not.toHaveValue("");
+      const asked: string[] = [];
+      page.on("request", (r) => {
+        if (r.url().includes("/api/prepare")) asked.push(decodeURIComponent(new URL(r.url()).search));
+      });
+      await from.focus();
+      await page.keyboard.type("01061999", { delay: 50 });
+      await expect(from).toHaveValue("1999-06-01");
+      await expect(phrase(page)).toHaveText(/^De 1 de junho de 1999 a .+, as datas que você escolheu\.$/);
+      // Cada ano incompleto vira período: pisca "Escolha uma data que exista." e o leitor de tela ouve "De 1 de junho de 199 a…".
+      expect(asked.filter((q) => /=0\d{3}-/.test(q))).toEqual([]);
+    });
+
+    test("D-02 · 'Uma Avaliação' desativada diz o porquê também quando a Avaliação só tem 'Até'", async ({ page }) => {
+      test.fail(true, "D-02 aberto (801): ao corrigir, apague esta linha.");
+      // O banco é compartilhado: a resposta real ganha uma lista em que nenhuma Avaliação tem "De" e "Até" juntos.
+      await page.route("**/api/prepare**", async (route) => {
+        const res = await route.fetch();
+        const body = await res.json();
+        await route.fulfill({
+          response: res,
+          json: {
+            ...body,
+            sinceAppraisalAvailable: true,
+            appraisals: [{ id: -1, cycle: "Só Até", from: null, to: "1999-03-31" }],
+          },
+        });
+      });
+      await page.goto("/#preparar");
+      const button = periodButton(page, "Uma Avaliação");
+      await expect(button).toHaveAttribute("aria-disabled", "true");
+      await expect(button).toHaveAccessibleDescription(/\S/, { timeout: 1000 });
+    });
+
+    test("D-03 · ao escolher 'Uma Avaliação', o próximo Tab é 'Qual Avaliação?' (docs/design/M8.md §5)", async ({
+      page,
+      request,
+      baseURL,
+    }) => {
+      test.fail(true, "D-03 aberto (801): ao corrigir, apague esta linha.");
+      const cycle = unique("Ciclo D-03");
+      await post(request, baseURL as string, "/api/appraisals", {
+        cycle,
+        periodStart: "1999-03-01",
+        periodEnd: "1999-03-31",
+      });
+      await page.goto("/#preparar");
+      const button = periodButton(page, "Uma Avaliação");
+      await button.click();
+      await expect(button).toBeFocused();
+      await page.keyboard.press("Tab");
+      const select = page.getByLabel("Qual Avaliação?", { exact: true });
+      expect(await select.evaluate((e) => e === document.activeElement)).toBe(true);
+    });
   });
 });
