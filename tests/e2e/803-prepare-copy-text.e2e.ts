@@ -150,4 +150,39 @@ test.describe("803 · Copiar como texto", () => {
     await expect(box).toHaveCount(0);
     expect(writes).toEqual([]);
   });
+
+  // Defeito aberto na validação do 803 (baixa). Falha hoje de propósito (test.fail): quem corrigir apaga a linha
+  // test.fail, e o teste passa a valer como regressão. Se passar antes, o Playwright avisa.
+  test.describe("Defeitos abertos", () => {
+    test("D-01 · recusada de novo, a cópia leva o foco de volta ao campo com o texto todo selecionado", async ({
+      page,
+      request,
+      baseURL,
+    }) => {
+      test.fail(true, "D-01 aberto (803): ao corrigir, apague esta linha.");
+      const day = "1993-07-10";
+      await send(request, baseURL as string, "post", "/api/deliveries", { date: day, title: unique("Entrega D-01") });
+      await page.addInitScript(() => {
+        navigator.clipboard.writeText = () => Promise.reject(new DOMException("negado", "NotAllowedError"));
+      });
+      const writes = watchWrites(page);
+      await page.goto("/#preparar");
+      await pickDates(page, day, day);
+      const button = copyButton(page);
+      await button.click();
+      const box = page.getByLabel("Texto para copiar", { exact: true });
+      await expect(box).toBeFocused();
+
+      // A pessoa volta ao botão pelo teclado (a seleção já tinha saído) e aperta de novo: o navegador recusa outra vez.
+      await box.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 0));
+      await page.keyboard.press("Shift+Tab");
+      await expect(button).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(box).toBeFocused();
+      const length = (await box.inputValue()).length;
+      const selected = await box.evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd]);
+      expect(selected).toEqual([0, length]);
+      expect(writes).toEqual([]);
+    });
+  });
 });

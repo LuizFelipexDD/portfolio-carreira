@@ -192,7 +192,10 @@ test.describe("802 · Preparar 1:1: Cursos concluídos e Ações feitas", () => 
       .locator(".prep-groups")
       .locator("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])");
     await expect(stops).toHaveText(["Abrir Cursos →"]);
+    // 803 (docs/design/M8.md §5): do seletor, o Tab passa por "Copiar como texto" e depois entra nos grupos.
     await period(page, "Datas").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Copiar como texto", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Abrir Cursos →", exact: true })).toBeFocused();
     await page.keyboard.press("Enter");
