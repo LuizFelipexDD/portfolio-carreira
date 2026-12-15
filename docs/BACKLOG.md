@@ -7,7 +7,8 @@
 |---|---|---|---|---|
 | 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | nada (spec `docs/design/M8.md`) | feito (main fbd471a; Tester PASS e Designer FIEL, 1 retrabalho) |
 | 802 | Cursos concluídos e Ações feitas no período | completa | 801 (tela) | feito (main 14b15e8; Reviewer APROVADO, Tester PASS, Designer sem Importantes, 0 retrabalhos) |
-| 803 | Copiar como texto | leve | 802 | a fazer |
+| 803 | Copiar como texto | leve | 802 | feito (main f9e7d14; Tester PASS, Designer sem Importantes, 0 retrabalhos) |
+| Ensaio | Atualizar o sistema real do M7 para o M8 (migração 0012) | completa | 803 | ensaio PASS (2026-12-15); espera o usuário (`docs/roteiro-M8.md`) |
 
 ## Marco 7 · Resultado na Entrega, ordem do Feedback, Certificado à vista (spec `docs/specs/M7.md`) · PRONTO NA MAIN (falta o sistema real)
 | Ticket | Título | Risco | Estado |
@@ -61,6 +62,12 @@
 - (802) Em 360 px, o link "Abrir Cursos →" quebra em duas linhas; pelo teclado, ao abrir Cursos, o foco vai para o início da página e não para o título.
 - (802) Comentário errado em `src/testing/old-database.ts:127` (done_on não é preenchido ao abrir).
 - (802) Limite conhecido: quem voltar ao programa antigo e desmarcar e marcar uma Ação lá fica com a data antiga da Ação feita.
+- (M8, Produto) A frase do período diz "desde a Avaliação Avaliação 2026-S1" quando o nome do ciclo já começa com "Avaliação".
+- (M8, Produto) O Painel conta 2 Cursos concluídos e o mês a mês soma 1 (Curso concluído sem data; ideia 1 resolve).
+- (M8, ensaio) Atualização a partir do Marco 5 ou 6 e a IA depois da atualização não foram ensaiadas.
+- (803) Se o navegador recusar a cópia duas vezes, a 2ª vez não leva o foco ao campo nem seleciona o texto (teste D-01 com test.fail).
+- (803) No texto copiado, pôr uma linha em branco antes de cada grupo, para ler melhor num e-mail (spec e teste do prepareText juntos).
+- (M8) Suíte de tela passa de 4 min: juntar testes repetidos do 502 e do 603b e apagar 802-fullstack-prepare-groups (proposta do Tester, ~15 testes).
 - (802) Os testes com cópia no migration-0012 e no restore-v11.802 passam de 5 s com a máquina carregada (1 em 7), como o 606: dar mais tempo só a eles.
 
 ## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · FECHADO

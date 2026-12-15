@@ -2,6 +2,9 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-15 · Marco 8 · "Copiar como texto" (803)
+- Na tela "Preparar 1:1", o botão "Copiar como texto" copia tudo o que a tela mostra, pronto para colar na pauta do 1:1 ou num e-mail. Se o navegador não deixar copiar, o texto aparece já selecionado para você copiar. Ainda precisa de uma atualização no seu computador.
+
 ## 2026-12-15 · Marco 8 · Cursos e Ações no "Preparar 1:1" (802)
 - A tela "Preparar 1:1" agora mostra também os Cursos concluídos e as Ações do PDI feitas no período.
 - O sistema passa a guardar o dia em que você marca uma Ação como feita. As Ações marcadas antes disso ficam sem data e aparecem contadas à parte ("ficaram de fora"); nada é apagado. Ainda precisa de uma atualização no seu computador.
