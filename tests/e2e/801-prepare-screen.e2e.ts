@@ -174,7 +174,7 @@ test.describe("801 · Preparar 1:1", () => {
     await expect(group(page, "Pontos de melhoria").getByText("Nenhum Ponto de melhoria neste período.")).toBeVisible();
     await expect(group(page, "Entregas").getByText(delivery)).toBeVisible();
     await expect(page.locator('[role="status"]').filter({ hasText: "De 1 de março" })).toHaveText(
-      "De 1 de março a 31 de março de 1999: 1 Entrega, 1 Elogio, 0 Pontos de melhoria.",
+      "De 1 de março a 31 de março de 1999: 1 Entrega, 1 Elogio, 0 Pontos de melhoria, 0 Cursos concluídos, 0 Ações feitas.",
     );
 
     // "Até" antes de "De": a mensagem do core aparece e a lista antiga fica.

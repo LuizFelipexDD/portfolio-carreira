@@ -28,15 +28,18 @@ const COMPLETE_DATE = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 const FB_CONTEXT: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const TERM_NAME: Record<string, string> = { short: "Curto prazo", medium: "Médio prazo", long: "Longo prazo" };
 
 /** O que o leitor de tela ouve ao trocar o período: as datas e as contas do core. */
 function announcement(data: Prepare): string {
-  const { deliveries, praises, improvements } = data.counts;
-  return `${data.period.range}: ${plural(deliveries, "Entrega", "Entregas")}, ${plural(praises, "Elogio", "Elogios")}, ${plural(
-    improvements,
-    "Ponto de melhoria",
-    "Pontos de melhoria",
-  )}.`;
+  const { deliveries, praises, improvements, courses, actions } = data.counts;
+  return `${data.period.range}: ${[
+    plural(deliveries, "Entrega", "Entregas"),
+    plural(praises, "Elogio", "Elogios"),
+    plural(improvements, "Ponto de melhoria", "Pontos de melhoria"),
+    plural(courses, "Curso concluído", "Cursos concluídos"),
+    plural(actions, "Ação feita", "Ações feitas"),
+  ].join(", ")}.`;
 }
 
 /** Linhas de "Número ou métrica", uma pílula cada. */
@@ -54,6 +57,7 @@ function Group({
   empty,
   className,
   children,
+  footer,
 }: {
   id: string;
   title: string;
@@ -61,6 +65,8 @@ function Group({
   empty: string;
   className?: string;
   children: ReactNode;
+  /** 802: a linha de quem ficou de fora por não ter data (aparece também com o grupo vazio). */
+  footer?: ReactNode;
 }) {
   return (
     <section className={className ? `prep-group ${className}` : "prep-group"} aria-labelledby={id}>
@@ -68,6 +74,7 @@ function Group({
         {title} · {count}
       </h2>
       {count === 0 ? <p className="none">{empty}</p> : <ul className="prep-list">{children}</ul>}
+      {footer}
     </section>
   );
 }
@@ -206,7 +213,7 @@ export function PrepareView() {
     setRetrying(false);
   }
 
-  const total = data ? data.counts.deliveries + data.counts.praises + data.counts.improvements : 0;
+  const total = data ? Object.values(data.counts).reduce((sum, n) => sum + n, 0) : 0;
   const dateErr = fieldError && (fieldError.field === "from" || fieldError.field === "to") ? fieldError : null;
   const appraisalErr = fieldError?.field === "appraisalId" ? fieldError : null;
 
@@ -388,6 +395,59 @@ export function PrepareView() {
             >
               {data.improvements.map((f) => (
                 <FeedbackItem key={f.id} f={f} />
+              ))}
+            </Group>
+            <Group
+              id="h-prep-cur"
+              title="Cursos concluídos"
+              count={data.counts.courses}
+              empty="Nenhum Curso concluído neste período."
+              footer={
+                data.coursesWithoutDate > 0 && (
+                  <p className="meta prep-out">
+                    {data.coursesWithoutDate === 1
+                      ? "1 Curso concluído sem data ficou de fora."
+                      : `${data.coursesWithoutDate} Cursos concluídos sem data ficaram de fora.`}{" "}
+                    <a className="prep-go" href="#cursos">
+                      Abrir Cursos →
+                    </a>
+                  </p>
+                )
+              }
+            >
+              {data.courses.map((c) => (
+                <li key={c.id} className="prep-item">
+                  <span className="prep-title">{c.name}</span>
+                  <span className="meta prep-line">
+                    {c.institution ? `${c.institution} · ` : ""}
+                    <time dateTime={c.completedOn}>{isoNumericDate(c.completedOn)}</time>
+                  </span>
+                </li>
+              ))}
+            </Group>
+            <Group
+              id="h-prep-acao"
+              title="Ações feitas"
+              count={data.counts.actions}
+              empty="Nenhuma Ação do PDI feita neste período."
+              footer={
+                data.actionsWithoutDate > 0 && (
+                  <p className="meta prep-out">
+                    {data.actionsWithoutDate === 1
+                      ? "1 Ação feita sem data ficou de fora."
+                      : `${data.actionsWithoutDate} Ações feitas sem data ficaram de fora.`}
+                  </p>
+                )
+              }
+            >
+              {data.actions.map((a) => (
+                <li key={a.id} className="prep-item">
+                  <span className="prep-title">{a.title}</span>
+                  <span className="meta prep-line">
+                    Objetivo: {a.goalText} · {TERM_NAME[a.term]} · feita em{" "}
+                    <time dateTime={a.doneOn}>{isoNumericDate(a.doneOn)}</time>
+                  </span>
+                </li>
               ))}
             </Group>
           </div>
