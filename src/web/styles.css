@@ -1812,6 +1812,57 @@ fieldset.field > legend.q {
   color: var(--acc-d);
   font-weight: var(--fw-semibold);
 }
+/* 803 · "Copiar como texto" (M8 §4): botão principal de 48 px à direita; os dois rótulos no mesmo lugar. */
+.prep-copy {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-14);
+}
+.prep-copy-btn {
+  display: inline-grid;
+  min-height: var(--hit-lg);
+  transition: transform var(--dur-fade) var(--ease-card);
+}
+.prep-copy-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.prep-copy-lbl {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-fade) var(--ease-card);
+}
+.prep-copy-lbl.off {
+  opacity: 0;
+}
+.prep-manual {
+  margin-top: var(--sp-14);
+}
+.prep-refused {
+  background: var(--err-w);
+  color: var(--err);
+  border-radius: var(--r-field);
+  padding: var(--sp-10) var(--sp-14);
+  margin: 0 0 var(--sp-10);
+  font-size: var(--fs-14);
+}
+.prep-manual textarea {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  border: var(--bw) solid var(--field-line);
+  background: var(--white);
+  border-radius: var(--r-field);
+  padding: var(--field-pad);
+  resize: vertical;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prep-copy-btn,
+  .prep-copy-lbl {
+    transition: none;
+  }
+  .prep-copy-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
 @media (max-width: 1000px) {
   .prep-groups {
     grid-template-columns: minmax(0, 1fr);
@@ -1842,6 +1893,9 @@ fieldset.field > legend.q {
     grid-template-columns: minmax(0, 1fr);
   }
   .prep-field select {
+    width: 100%;
+  }
+  .prep-copy-btn {
     width: 100%;
   }
 }

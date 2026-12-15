@@ -1,6 +1,6 @@
 // Ticket 801 · Tela "Preparar 1:1" (docs/design/M8.md): período e, dele, as Entregas e os Feedbacks.
 // Só lê. Período, frase e contas vêm do core (GET /api/prepare); a tela não faz conta de datas.
-// 802 (Cursos e Ações) e 803 (Copiar como texto) entram como mais grupos e mais um botão no cartão do período.
+// 802 trouxe Cursos e Ações; 803, o botão "Copiar como texto" no cartão do período (só a área de transferência).
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
@@ -11,6 +11,7 @@ import {
   prepareApi,
 } from "./api.ts";
 import { conversationLine, dayMonth, isoNumericDate } from "./format.ts";
+import { prepareText } from "./prepareText.ts";
 
 const PERIODS: { kind: PreparePeriod; label: string }[] = [
   { kind: "since-appraisal", label: "Desde a última Avaliação" },
@@ -25,6 +26,9 @@ const NONE_ENDED = "Nenhuma Avaliação terminou antes de hoje.";
 const NONE_DATED = "Nenhuma Avaliação tem as datas “De” e “Até”.";
 /** Data inteira (D-01): enquanto o ano é digitado, o campo nativo já entrega 0001, 0019, 0199. */
 const COMPLETE_DATE = /^[1-9]\d{3}-\d{2}-\d{2}$/;
+/** 803 (docs/design/M8.md §4). */
+const COPY_REFUSED = "O navegador não deixou copiar. O texto está abaixo, já selecionado: aperte Ctrl+C.";
+const COPIED_MS = 2000;
 const FB_CONTEXT: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -111,6 +115,11 @@ export function PrepareView() {
   /** Depois de "Tentar de novo" dar certo, o foco vai para o período marcado (o botão some). */
   const focusPressed = useRef(false);
   const lastQuery = useRef<PrepareQuery>({});
+  // 803: "✓ Copiado" por 2 s, o aviso ao leitor de tela e, se o navegador recusar, o texto para copiar à mão.
+  const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState<string | null>(null);
+  const copiedTimer = useRef<number | undefined>(undefined);
+  const manualRef = useRef<HTMLTextAreaElement>(null);
 
   /** Busca o período. Só a resposta mais nova vale; se falhar, o que está na tela fica. */
   const load = useCallback(async (query: PrepareQuery, announce: boolean): Promise<boolean> => {
@@ -121,6 +130,8 @@ export function PrepareView() {
       const next = await prepareApi.get(query);
       if (mine !== seq.current) return false;
       setData(next);
+      // O texto para copiar à mão era do período anterior.
+      setManual(null);
       setFailed(false);
       setFieldError(null);
       setChoice((c) => c ?? next.period.kind);
@@ -145,6 +156,36 @@ export function PrepareView() {
       seq.current++;
     };
   }, [load]);
+
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
+
+  // Cópia recusada: o foco vai para o campo com o texto, todo selecionado.
+  useEffect(() => {
+    if (manual === null) return;
+    manualRef.current?.focus();
+    manualRef.current?.select();
+  }, [manual]);
+
+  /** Copia o que a tela mostra. O foco fica no botão; apertar de novo copia de novo. Não grava nada no servidor. */
+  async function copy() {
+    if (!data) return;
+    const text = prepareText(data);
+    try {
+      if (!navigator.clipboard) throw new Error("sem área de transferência");
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setCopied(false);
+      setManual(text);
+      return;
+    }
+    setManual(null);
+    setCopied(true);
+    clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+    // Mesma região do aviso do período. Limpa antes, para o leitor de tela anunciar de novo a cada cópia.
+    setStatus("");
+    window.setTimeout(() => setStatus("Texto copiado."), 50);
+  }
 
   useEffect(() => {
     if (!focusPressed.current || failed || !data) return;
@@ -339,6 +380,28 @@ export function PrepareView() {
             )}
             <p className="prep-phrase">{data.period.label}</p>
             {total === 0 && <p className="none">Nada registrado neste período. Tente um período maior.</p>}
+            <div className="prep-copy">
+              <button type="button" className="save prep-copy-btn" disabled={busy} onClick={copy}>
+                {/* Os dois rótulos ocupam o mesmo lugar: a largura não muda ao trocar. */}
+                <span className={copied ? "prep-copy-lbl off" : "prep-copy-lbl"} aria-hidden={copied || undefined}>
+                  Copiar como texto
+                </span>
+                <span className={copied ? "prep-copy-lbl" : "prep-copy-lbl off"} aria-hidden={!copied || undefined}>
+                  <span aria-hidden="true">✓</span> Copiado
+                </span>
+              </button>
+            </div>
+            {manual !== null && (
+              <div className="prep-manual">
+                <p className="prep-refused" role="alert">
+                  {COPY_REFUSED}
+                </p>
+                <label className="prep-lbl" htmlFor="prep-manual">
+                  Texto para copiar
+                </label>
+                <textarea id="prep-manual" ref={manualRef} readOnly rows={12} value={manual} />
+              </div>
+            )}
             {failed && (
               <div className="banner" role="alert">
                 <span>{RELOAD_FAILED}</span>
