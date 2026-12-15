@@ -9,9 +9,6 @@ import { openPortfolioForServer } from "../core/index.ts";
 import { inspectDatabase } from "../testing/old-database.ts";
 import { columnsOf, createV11Database, readRows, V11_ACTIONS } from "../testing/v11-database.ts";
 
-// Momento 1 (802): o código ainda não existe; este arquivo falha pelo motivo certo. O FullStack tira estas 3 linhas ao entregar o código.
-expect.fail("802: teste escrito antes do código (momento 1), ainda sem a coluna done_on / a leitura do período");
-
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
 const FILE = "0012-pdi-action-done-on.sql";
 const NOW = new Date(2026, 11, 14, 10, 0, 0); // pasta 2026-12-14_100000

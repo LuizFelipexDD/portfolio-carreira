@@ -10,9 +10,6 @@ import { columnsOf, createV11Database, readRows } from "../testing/v11-database.
 import { openPortfolioForServer } from "./index.ts";
 import { RestoreError, restoreBackup } from "./restore.ts";
 
-// Momento 1 (802): o código ainda não existe; este arquivo falha pelo motivo certo. O FullStack tira estas 3 linhas ao entregar o código.
-expect.fail("802: teste escrito antes do código (momento 1), ainda sem a coluna done_on / a leitura do período");
-
 const NOW = new Date(2026, 11, 14, 15, 0, 0);
 let root: string;
 let dataDir: string;

@@ -10,9 +10,6 @@ import { migrate, openDatabase } from "./db.ts";
 import { createPdi, type PdiApi } from "./pdi.ts";
 import { createTrash } from "./trash.ts";
 
-// Momento 1 (802): o código ainda não existe; este arquivo falha pelo motivo certo. O FullStack tira estas 3 linhas ao entregar o código.
-expect.fail("802: teste escrito antes do código (momento 1), ainda sem a coluna done_on / a leitura do período");
-
 let root: string;
 let db: Database.Database;
 let pdi: PdiApi;

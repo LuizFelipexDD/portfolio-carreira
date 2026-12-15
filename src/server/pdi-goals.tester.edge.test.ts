@@ -57,7 +57,8 @@ it("302 Tester · v5 com 90 Ações (30 na Lixeira) migra para 6 com as linhas a
 
   const after = rows(file);
   expect(after.pdi).toEqual(oldPdi);
-  expect(after.actions.map(({ goal_id: _g, ...rest }) => rest)).toEqual(oldActions);
+  // 802: a 0012 acrescenta done_on (NULL nas linhas antigas); o resto da linha tem de ficar igual.
+  expect(after.actions.map(({ goal_id: _g, done_on: _d, ...rest }) => rest)).toEqual(oldActions);
   expect(after.actions.every((a) => typeof a.goal_id === "number")).toBe(true);
   for (const a of after.actions) {
     expect(after.goals.find((g) => g.id === a.goal_id)?.term).toBe(a.term);

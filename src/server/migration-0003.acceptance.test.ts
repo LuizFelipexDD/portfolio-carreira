@@ -37,7 +37,9 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 // 302: a 0006 acrescenta só a coluna goal_id em pdi_action; o resto da linha tem de ficar igual.
-const withoutGoalId = (rows: unknown) => (rows as Record<string, unknown>[]).map(({ goal_id: _g, ...r }) => r);
+// 802: a 0012 acrescenta done_on em pdi_action (NULL nas linhas antigas); o resto da linha tem de ficar igual.
+const withoutGoalId = (rows: unknown) =>
+  (rows as Record<string, unknown>[]).map(({ goal_id: _g, done_on: _d, ...r }) => r);
 // M7 (702): a 0011 acrescenta result e result_metric em delivery; o resto da linha tem de ficar igual.
 const withoutM7Columns = (rows: unknown) =>
   (rows as Record<string, unknown>[]).map(({ result: _r, result_metric: _m, ...r }) => r);

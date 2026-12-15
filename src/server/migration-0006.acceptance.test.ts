@@ -54,7 +54,8 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 const withoutGoalId = (rows: unknown[]) =>
   rows.map((r) => {
-    const { goal_id: _ignored, ...rest } = r as Record<string, unknown>;
+    // 802: a 0012 acrescenta done_on (NULL nas linhas antigas); o resto da linha tem de ficar igual.
+    const { goal_id: _ignored, done_on: _doneOn, ...rest } = r as Record<string, unknown>;
     return rest;
   });
 

@@ -10,10 +10,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openDatabase } from "./db.ts";
 import { openPortfolio, type Portfolio } from "./index.ts";
 
-// Momento 1 (802): o código ainda não existe; este arquivo falha pelo motivo certo. O FullStack tira estas 3 linhas ao entregar o código.
-if (!("prepare" in openPortfolio({ dataDir: join(mkdtempSync(join(tmpdir(), "portfolio-802-probe-")), "data") })))
-  expect.fail("802: teste escrito antes do código (momento 1), ainda sem a coluna done_on / a leitura do período");
-
 let root: string;
 let p: Portfolio;
 

@@ -4,6 +4,7 @@ import type Database from "better-sqlite3";
 import { APPRAISAL_MESSAGES } from "./appraisal.ts";
 import { ValidationError } from "./errors.ts";
 import type { FeedbackContext } from "./feedback.ts";
+import type { PdiTerm } from "./pdi.ts";
 import { isCalendarDate } from "./schemas.ts";
 
 export const PREPARE_PERIODS = ["since-appraisal", "last-3-months", "appraisal", "dates"] as const;
@@ -37,6 +38,12 @@ export type PrepareFeedback = {
   said: string;
 };
 
+/** 802 · Curso concluído no período (pela data de conclusão). */
+export type PrepareCourse = { id: number; name: string; institution: string | null; completedOn: string };
+
+/** 802 · Ação do PDI feita no período (pela data em que passou a Feita), com o texto e o prazo do Objetivo. */
+export type PrepareAction = { id: number; title: string; goalText: string; term: PdiTerm; doneOn: string };
+
 export type Prepare = {
   period: {
     kind: PreparePeriod;
@@ -56,7 +63,14 @@ export type Prepare = {
   deliveries: PrepareDelivery[];
   praises: PrepareFeedback[];
   improvements: PrepareFeedback[];
-  counts: { deliveries: number; praises: number; improvements: number };
+  /** 802: da mais recente para a mais antiga. */
+  courses: PrepareCourse[];
+  actions: PrepareAction[];
+  counts: { deliveries: number; praises: number; improvements: number; courses: number; actions: number };
+  /** 802: Cursos concluídos sem data de conclusão, fora da Lixeira, em qualquer período (ficam de fora da lista). */
+  coursesWithoutDate: number;
+  /** 802: Ações Feitas sem data (feitas antes da 0012), fora da Lixeira, em qualquer período. */
+  actionsWithoutDate: number;
 };
 
 /** O que vem da URL: ?period=&appraisalId=&from=&to= (tudo opcional; sem period, o padrão). */
@@ -64,6 +78,8 @@ export type PrepareQuery = { period?: unknown; appraisalId?: unknown; from?: unk
 
 type DeliveryRow = { id: number; date: string; title: string; result: string | null; result_metric: string | null };
 type FeedbackRow = PrepareFeedback & { type: "praise" | "improvement" };
+type CourseRow = { id: number; name: string; institution: string | null; completed_on: string };
+type ActionRow = { id: number; title: string; goal_text: string; term: PdiTerm; done_on: string };
 type AppraisalRow = { id: number; cycle: string; period_start: string | null; period_end: string | null };
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -126,6 +142,26 @@ export function createPrepare(db: Database.Database) {
     `SELECT id, date, type, title, context, giver, said FROM feedback
      WHERE deleted_at IS NULL AND date BETWEEN @from AND @to ORDER BY date DESC, id DESC`,
   );
+  // 802: Curso concluído pela data de conclusão; Ação pela data em que passou a Feita, exigindo status done
+  // (a versão antiga muda a situação sem limpar a data). Ação e Objetivo fora da Lixeira.
+  const courseRows = db.prepare<{ from: string; to: string }, CourseRow>(
+    `SELECT id, name, institution, completed_on FROM course
+     WHERE deleted_at IS NULL AND status = 'completed' AND completed_on BETWEEN @from AND @to
+     ORDER BY completed_on DESC, id DESC`,
+  );
+  const coursesWithoutDate = db.prepare<[], { n: number }>(
+    `SELECT count(*) AS n FROM course WHERE deleted_at IS NULL AND status = 'completed' AND completed_on IS NULL`,
+  );
+  const ACTIVE_ACTION = "a.deleted_at IS NULL AND g.deleted_at IS NULL AND a.status = 'done'";
+  const actionRows = db.prepare<{ from: string; to: string }, ActionRow>(
+    `SELECT a.id, a.title, g.text AS goal_text, a.term, a.done_on
+     FROM pdi_action a JOIN pdi_goal g ON g.id = a.goal_id
+     WHERE ${ACTIVE_ACTION} AND a.done_on BETWEEN @from AND @to ORDER BY a.done_on DESC, a.id DESC`,
+  );
+  const actionsWithoutDate = db.prepare<[], { n: number }>(
+    `SELECT count(*) AS n FROM pdi_action a JOIN pdi_goal g ON g.id = a.goal_id
+     WHERE ${ACTIVE_ACTION} AND a.done_on IS NULL`,
+  );
 
   return {
     /** O período pedido (ou o padrão) e as Entregas e os Feedbacks dele, fora da Lixeira. Lança ValidationError. */
@@ -138,7 +174,9 @@ export function createPrepare(db: Database.Database) {
         .filter((a): a is PrepareAppraisal & { to: string } => a.to !== null && a.to < today)
         .reduce<(PrepareAppraisal & { to: string }) | null>((best, a) => (best && best.to >= a.to ? best : a), null);
 
-      const requested = query.period ?? "since-appraisal";
+      // Sem period, mas com "De" ou "Até": as datas escolhidas (contrato do 802: prepare({ from, to })).
+      const requested =
+        query.period ?? (query.from !== undefined || query.to !== undefined ? "dates" : "since-appraisal");
       if (!(PREPARE_PERIODS as readonly unknown[]).includes(requested)) fail("period", PREPARE_MESSAGES.periodInvalid);
       // Sem Avaliação com "Até", o padrão vira os últimos 3 meses.
       const kind: PreparePeriod =
@@ -174,6 +212,20 @@ export function createPrepare(db: Database.Database) {
       const praises = feedbacks.filter((f) => f.type === "praise").map(strip);
       const improvements = feedbacks.filter((f) => f.type === "improvement").map(strip);
 
+      const courses = courseRows.all({ from, to }).map((c) => ({
+        id: c.id,
+        name: c.name,
+        institution: c.institution,
+        completedOn: c.completed_on,
+      }));
+      const actions = actionRows.all({ from, to }).map((a) => ({
+        id: a.id,
+        title: a.title,
+        goalText: a.goal_text,
+        term: a.term,
+        doneOn: a.done_on,
+      }));
+
       const range = periodRange(from, to);
       return {
         period: {
@@ -189,7 +241,17 @@ export function createPrepare(db: Database.Database) {
         deliveries,
         praises,
         improvements,
-        counts: { deliveries: deliveries.length, praises: praises.length, improvements: improvements.length },
+        courses,
+        actions,
+        counts: {
+          deliveries: deliveries.length,
+          praises: praises.length,
+          improvements: improvements.length,
+          courses: courses.length,
+          actions: actions.length,
+        },
+        coursesWithoutDate: coursesWithoutDate.get()?.n ?? 0,
+        actionsWithoutDate: actionsWithoutDate.get()?.n ?? 0,
       };
     },
   };

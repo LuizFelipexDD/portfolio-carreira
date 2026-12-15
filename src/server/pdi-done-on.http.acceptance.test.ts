@@ -8,9 +8,6 @@ import { localToday } from "../core/pdi.ts";
 import { readRows } from "../testing/v11-database.ts";
 import { buildApp } from "./app.ts";
 
-// Momento 1 (802): o código ainda não existe; este arquivo falha pelo motivo certo. O FullStack tira estas 3 linhas ao entregar o código.
-expect.fail("802: teste escrito antes do código (momento 1), ainda sem a coluna done_on / a leitura do período");
-
 const PORT = 3802;
 const headers = { host: `localhost:${PORT}`, origin: `http://localhost:${PORT}`, "content-type": "application/json" };
 type App = Awaited<ReturnType<typeof buildApp>>;

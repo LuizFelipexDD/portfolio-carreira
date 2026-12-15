@@ -7,9 +7,6 @@ import { localToday } from "../core/pdi.ts";
 import { call, makeRig, type Rig } from "../testing/mcp-writes.ts";
 import { readRows } from "../testing/v11-database.ts";
 
-// Momento 1 (802): o código ainda não existe; este arquivo falha pelo motivo certo. O FullStack tira estas 3 linhas ao entregar o código.
-expect.fail("802: teste escrito antes do código (momento 1), ainda sem a coluna done_on / a leitura do período");
-
 let rig: Rig;
 beforeEach(async () => {
   rig = await makeRig("802-ai");

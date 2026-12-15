@@ -124,14 +124,15 @@ export function inspectDatabase(file: string) {
 }
 
 /**
- * M7 (701 e 702): colunas que as migrações 0010 e 0011 acrescentam e que o servidor preenche ao abrir
- * (feedback.title, delivery.result, delivery.result_metric e outcome.merged_at). Os testes antigos de migração
+ * M7 (701 e 702) e M8 (802): colunas que as migrações 0010, 0011 e 0012 acrescentam e que o servidor preenche ao abrir
+ * (feedback.title, delivery.result, delivery.result_metric, outcome.merged_at e pdi_action.done_on). Os testes antigos de migração
  * comparam o banco de antes com o de depois sem essas colunas; o resto da linha tem de ficar igual.
  */
 const M7_COLUMNS: Record<string, string[]> = {
   feedback: ["title"],
   delivery: ["result", "result_metric"],
   outcome: ["merged_at"],
+  pdi_action: ["done_on"],
 };
 export function legacyRows(rows: Record<string, unknown[]>): Record<string, unknown[]> {
   return Object.fromEntries(

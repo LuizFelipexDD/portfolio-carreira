@@ -136,7 +136,7 @@ describe("801 · O que aparece no período", () => {
     );
     expect(r.praises[0]).not.toHaveProperty("type");
     expect(r.improvements).toEqual([]);
-    expect(r.counts).toEqual({ deliveries: 2, praises: 2, improvements: 0 });
+    expect(r.counts).toEqual({ deliveries: 2, praises: 2, improvements: 0, courses: 0, actions: 0 });
   });
 
   it("Critério 8 · ler não grava nada", () => {
