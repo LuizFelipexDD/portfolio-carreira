@@ -29,7 +29,7 @@ describe("801 · HTTP · /api/prepare", () => {
     const body = res.json();
     expect(body.period.kind).toBe("last-3-months");
     expect(body.period.label).toMatch(/^De .+, os últimos 3 meses\.$/);
-    expect(body.counts).toEqual({ deliveries: 0, praises: 0, improvements: 0 });
+    expect(body.counts).toEqual({ deliveries: 0, praises: 0, improvements: 0, courses: 0, actions: 0 });
   });
 
   it("'Até' antes de 'De' vira 400 com a mensagem no campo", async () => {

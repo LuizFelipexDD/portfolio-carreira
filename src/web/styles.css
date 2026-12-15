@@ -1803,6 +1803,15 @@ fieldset.field > legend.q {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+/* 802: quantos ficaram de fora por não ter data, e o link para a tela Cursos. */
+.prep-out {
+  margin: var(--sp-10) 0 0;
+  overflow-wrap: anywhere;
+}
+.prep-go {
+  color: var(--acc-d);
+  font-weight: var(--fw-semibold);
+}
 @media (max-width: 1000px) {
   .prep-groups {
     grid-template-columns: minmax(0, 1fr);

@@ -214,7 +214,13 @@ export type Prepare = {
   deliveries: { id: number; date: string; title: string; result: string | null; resultMetric: string | null }[];
   praises: PrepareFeedback[];
   improvements: PrepareFeedback[];
-  counts: { deliveries: number; praises: number; improvements: number };
+  /** 802: Cursos concluídos e Ações do PDI feitas no período, da mais recente para a mais antiga. */
+  courses: { id: number; name: string; institution: string | null; completedOn: string }[];
+  actions: { id: number; title: string; goalText: string; term: PdiTerm; doneOn: string }[];
+  counts: { deliveries: number; praises: number; improvements: number; courses: number; actions: number };
+  /** 802: concluídos ou feitos sem data, que ficam de fora da lista (conta do core). */
+  coursesWithoutDate: number;
+  actionsWithoutDate: number;
 };
 export const prepareApi = {
   get: (query: PrepareQuery = {}) => {

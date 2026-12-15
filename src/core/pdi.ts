@@ -37,6 +37,8 @@ export type PdiAction = {
   /** Competência ligada (ticket 601b); null sem ligação ou com a Competência na Lixeira. */
   competencyId: number | null;
   competencyName: string | null;
+  /** 802: dia (AAAA-MM-DD) em que passou a Feita, gravado só pelo core; null se não está Feita ou foi feita antes da 0012. */
+  doneOn: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -120,6 +122,7 @@ type ActionRow = {
   title: string;
   due_date: string | null;
   status: PdiStatus;
+  done_on: string | null;
   competency_id?: number | null;
   competency_name?: string | null;
   created_at: string;
@@ -127,7 +130,7 @@ type ActionRow = {
 };
 type GoalRow = { id: number; term: PdiTerm; text: string; created_at: string; updated_at: string };
 
-const ACTION_COLUMNS = "id, goal_id, term, title, due_date, status, created_at, updated_at";
+const ACTION_COLUMNS = "id, goal_id, term, title, due_date, status, done_on, created_at, updated_at";
 const GOAL_COLUMNS = "id, term, text, created_at, updated_at";
 
 /** Hoje em AAAA-MM-DD no fuso do processo (TZ). */
@@ -153,6 +156,7 @@ const toAction = (row: ActionRow, today: string): PdiAction => ({
   overdue: isOverdue(row, today),
   competencyId: row.competency_id ?? null,
   competencyName: row.competency_name ?? null,
+  doneOn: row.done_on ?? null,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -202,7 +206,7 @@ export function createPdi(db: Database.Database, options: { today?: () => string
 
   // Só as Ações ativas de Objetivos ativos. Ordem: prazo, sem prazo por último, depois id.
   const listActions = db.prepare<[number], ActionRow>(
-    `SELECT a.id, a.goal_id, a.term, a.title, a.due_date, a.status, a.created_at, a.updated_at,
+    `SELECT a.id, a.goal_id, a.term, a.title, a.due_date, a.status, a.done_on, a.created_at, a.updated_at,
        c.id AS competency_id, c.name AS competency_name
      FROM pdi_action a JOIN pdi_goal g ON g.id = a.goal_id
      LEFT JOIN pdi_action_competency l ON l.pdi_action_id = a.id
@@ -217,8 +221,8 @@ export function createPdi(db: Database.Database, options: { today?: () => string
     `INSERT INTO pdi_action (pdi_id, goal_id, term, title, due_date, status, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, 'todo', ?, ?) RETURNING ${ACTION_COLUMNS}`,
   );
-  const updateAction = db.prepare<[number, string, string | null, PdiStatus, string, number], ActionRow>(
-    `UPDATE pdi_action SET goal_id = ?, title = ?, due_date = ?, status = ?, updated_at = ?
+  const updateAction = db.prepare<[number, string, string | null, PdiStatus, string | null, string, number], ActionRow>(
+    `UPDATE pdi_action SET goal_id = ?, title = ?, due_date = ?, status = ?, done_on = ?, updated_at = ?
      WHERE id = ? AND deleted_at IS NULL RETURNING ${ACTION_COLUMNS}`,
   );
   const markActionDeleted = db.prepare<[string, string, number, number]>(
@@ -284,11 +288,16 @@ export function createPdi(db: Database.Database, options: { today?: () => string
       goalId = goal.id;
     }
     if (patch.competencyId !== undefined) setCompetency(id, patch.competencyId);
+    // 802, regra 3: passou a Feita → hoje do core; saiu de Feita → NULL; continuou Feita → a data fica (mesmo NULL).
+    // Ninguém manda a data: doneOn não está no ActionPatch (o zod descarta campos a mais).
+    const status = patch.status ?? row.status;
+    const doneOn = status !== "done" ? null : row.status === "done" ? row.done_on : today();
     const updated = updateAction.get(
       goalId,
       patch.title ?? row.title,
       patch.dueDate ?? row.due_date,
-      patch.status ?? row.status,
+      status,
+      doneOn,
       new Date().toISOString(),
       id,
     );
