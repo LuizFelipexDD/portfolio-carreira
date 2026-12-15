@@ -200,6 +200,12 @@ export async function buildApp({
     return { year: chosen, ...portfolio.dashboard(chosen) };
   });
 
+  // Ticket 801 · "Preparar 1:1": só leitura. Sem parâmetros, o período padrão; erro de período vira 400 por campo.
+  app.get<{ Querystring: { period?: string; appraisalId?: string; from?: string; to?: string } }>(
+    "/api/prepare",
+    async (request) => portfolio.prepare(request.query),
+  );
+
   // Ticket 101: editar, apagar para a Lixeira e restaurar.
   registerTrashRoutes(app, portfolio);
   registerPdiRoutes(app, portfolio);

@@ -7,6 +7,7 @@ import { greetingDate } from "./format.ts";
 import { KindSwitch, type RegisterKind } from "./KindDrawer.tsx";
 import { Panel } from "./Panel.tsx";
 import { PdiView } from "./Pdi.tsx";
+import { PrepareView } from "./Prepare.tsx";
 import { RecordDrawer } from "./RecordDrawer.tsx";
 import { RECORD_KINDS } from "./recordKinds.ts";
 import { ThemeMenu } from "./ThemeMenu.js";
@@ -19,6 +20,8 @@ const VIEWS: Record<string, string> = {
   "#resultados": "entregas",
   "#lixeira": "lixeira",
   "#pdi": "pdi",
+  /** 801: consulta, não tipo de registro. */
+  "#preparar": "preparar",
   ...Object.fromEntries(RECORD_KINDS.map((k) => [`#${k.hash}`, k.hash])),
 };
 /** 601a: o menu separa Registros de Crescimento. */
@@ -381,6 +384,9 @@ export function App() {
               <a href="#pdi" aria-current={view === "pdi" ? "page" : undefined}>
                 PDI
               </a>
+              <a href="#preparar" aria-current={view === "preparar" ? "page" : undefined}>
+                Preparar 1:1
+              </a>
             </div>
             <div className="g">
               <span className="gl">Registros</span>
@@ -417,6 +423,8 @@ export function App() {
         <main id="conteudo" tabIndex={-1}>
           {view === "pdi" ? (
             <PdiView onToast={showToast} onModalChange={setPdiModal} onChanged={load} />
+          ) : view === "preparar" ? (
+            <PrepareView />
           ) : view === "painel" ? (
             <Panel
               dashboard={dashboard}
