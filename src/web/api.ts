@@ -196,6 +196,35 @@ export const competencyApi = {
   get: (id: number) => request<CompetencyDetail>(`/api/competencies/${id}`),
 };
 
+// Ticket 801 · "Preparar 1:1" (GET /api/prepare, só leitura). Período, frase e contas vêm prontos do core.
+export type PreparePeriod = "since-appraisal" | "last-3-months" | "appraisal" | "dates";
+export type PrepareQuery = { period?: PreparePeriod; appraisalId?: number; from?: string; to?: string };
+export type PrepareFeedback = {
+  id: number;
+  date: string;
+  title: string | null;
+  context: FeedbackContext | null;
+  giver: string | null;
+  said: string;
+};
+export type Prepare = {
+  period: { kind: PreparePeriod; from: string; to: string; appraisalId: number | null; range: string; label: string };
+  sinceAppraisalAvailable: boolean;
+  appraisals: { id: number; cycle: string; from: string | null; to: string | null }[];
+  deliveries: { id: number; date: string; title: string; result: string | null; resultMetric: string | null }[];
+  praises: PrepareFeedback[];
+  improvements: PrepareFeedback[];
+  counts: { deliveries: number; praises: number; improvements: number };
+};
+export const prepareApi = {
+  get: (query: PrepareQuery = {}) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
+    const search = params.toString();
+    return request<Prepare>(search ? `/api/prepare?${search}` : "/api/prepare");
+  },
+};
+
 export const pdiApi = {
   get: () => request<Pdi>("/api/pdi"),
   createGoal: (input: { term: PdiTerm; text: string }) => write<PdiGoal>("POST", "/api/pdi/goals", input),

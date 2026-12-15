@@ -928,16 +928,30 @@ input {
   margin: var(--sp-8) 0 var(--sp-4);
 }
 /* M6 §1: com 5 ou mais tipos, o seletor vira grade de 3 colunas, botões de 44 px (cabe em 390 px). */
-.kind-switch .pdi-seg {
+/* 801: o seletor de período do "Preparar 1:1" usa a mesma grade (4 colunas; 2 no celular). */
+.kind-switch .pdi-seg,
+.pdi-seg.prep-seg {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-radius: var(--r-field);
 }
-.kind-switch .pdi-seg button {
+.kind-switch .pdi-seg button,
+.pdi-seg.prep-seg button {
   min-height: var(--hit-md);
   border-top: var(--bw) solid var(--field-line);
   border-left: var(--bw) solid var(--field-line);
   margin: calc(-1 * var(--bw)) 0 0 calc(-1 * var(--bw));
+}
+/* 801 (D-03): "Qual Avaliação?" mora dentro do grupo, logo depois do botão (é o próximo Tab). Por isso o grupo
+   não tem borda nem corta o conteúdo: cada botão tem a borda inteira e os cantos de fora são arredondados. */
+.pdi-seg.prep-seg {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  padding: var(--bw) 0 0 var(--bw);
+}
+.pdi-seg.prep-seg button {
+  border: var(--bw) solid var(--field-line);
 }
 /* 601a: níveis 1 a 5 da Competência, alvo de 44 px. */
 .pdi-seg.lvl button {
@@ -1642,4 +1656,183 @@ fieldset.field > legend.q {
 .entry-result.tag {
   width: fit-content;
   max-width: 100%;
+}
+
+/* 801 · Preparar 1:1 (docs/design/M8.md): cartão do período e grupos em cartões --paper. */
+.prep-card,
+.prep-group {
+  background: var(--paper);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--sp-18) var(--sp-22);
+  min-width: 0;
+}
+.prep-card {
+  margin-top: var(--sp-16);
+}
+.prep-label {
+  font-weight: var(--fw-semibold);
+  margin: 0 0 var(--sp-8);
+}
+/* Seletor do período: a grade do seletor de tipo do M6 (regra acima), com 4 colunas. */
+.pdi-seg.prep-seg {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pdi-seg.prep-seg button[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.prep-note {
+  margin: var(--sp-6) 0 0;
+}
+.prep-fields {
+  margin-top: var(--sp-14);
+}
+/* Cantos de fora do seletor (o grupo não tem borda; ver a regra do 801 junto do seletor do M6). */
+.pdi-seg.prep-seg button:nth-of-type(1) {
+  border-radius: var(--r-field) 0 0 var(--r-field);
+}
+.pdi-seg.prep-seg button:nth-of-type(4) {
+  border-radius: 0 var(--r-field) var(--r-field) 0;
+}
+/* "Qual Avaliação?" fica no grupo, depois do botão no HTML, mas aparece abaixo dos 4 botões. */
+.pdi-seg.prep-seg > .prep-fields {
+  grid-column: 1 / -1;
+  order: 1;
+}
+.prep-dates {
+  display: grid;
+  grid-template-columns: repeat(2, var(--date-w));
+  gap: var(--sp-12);
+}
+.prep-field {
+  min-width: 0;
+}
+.prep-lbl {
+  display: block;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  margin-bottom: var(--sp-4);
+}
+.prep-field select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  min-height: var(--hit-md);
+  border: var(--bw) solid var(--field-line);
+  background: var(--white);
+  border-radius: var(--r-field);
+  padding: var(--field-pad);
+}
+.prep-err {
+  min-height: 0;
+}
+.prep-phrase {
+  margin: var(--sp-14) 0 0;
+  overflow-wrap: anywhere;
+}
+/* Entregas na largura toda; os outros grupos em pares (Elogios | Pontos de melhoria, depois Cursos | Ações). */
+.prep-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-16);
+  margin-top: var(--sp-16);
+  align-items: start;
+}
+.prep-wide {
+  grid-column: 1 / -1;
+}
+.prep-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.prep-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-10) 0;
+  border-top: var(--bw) solid var(--line);
+  min-width: 0;
+}
+.prep-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.prep-title {
+  font-size: var(--fs-17);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+.prep-line {
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.prep-said {
+  font: italic var(--fs-16) / var(--lh-quote) var(--serif);
+  margin-top: var(--sp-4);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.prep-delivery {
+  flex-direction: row;
+  gap: var(--sp-14);
+}
+.prep-day {
+  flex: none;
+  font-family: var(--serif);
+  color: var(--muted);
+}
+.prep-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  flex: 1;
+  min-width: 0;
+}
+.prep-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.prep-metrics .metric {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .prep-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .prep-card,
+  .prep-group {
+    padding: var(--sp-14);
+  }
+  .pdi-seg.prep-seg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Grade 2×2: um canto arredondado em cada botão de fora. */
+  .pdi-seg.prep-seg button:nth-of-type(1) {
+    border-radius: var(--r-field) 0 0 0;
+  }
+  .pdi-seg.prep-seg button:nth-of-type(2) {
+    border-radius: 0 var(--r-field) 0 0;
+  }
+  .pdi-seg.prep-seg button:nth-of-type(3) {
+    border-radius: 0 0 0 var(--r-field);
+  }
+  .pdi-seg.prep-seg button:nth-of-type(4) {
+    border-radius: 0 0 var(--r-field) 0;
+  }
+  .prep-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prep-field select {
+    width: 100%;
+  }
 }

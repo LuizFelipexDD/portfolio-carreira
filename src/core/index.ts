@@ -12,6 +12,7 @@ import { createFeedbacks } from "./feedback.ts";
 import { mergeOutcomes } from "./outcome-merge.ts";
 import { createPanel, type MonthSummary, type RecentFeedback } from "./panel.ts";
 import { createPdi, localToday, type PdiSummary } from "./pdi.ts";
+import { createPrepare, type Prepare, type PrepareQuery } from "./prepare.ts";
 import {
   DeliveryInput,
   deliveryDetails,
@@ -80,6 +81,16 @@ export {
   type PdiTerm,
   type PdiTodo,
 } from "./pdi.ts";
+export {
+  PREPARE_MESSAGES,
+  PREPARE_PERIODS,
+  type Prepare,
+  type PrepareAppraisal,
+  type PrepareDelivery,
+  type PrepareFeedback,
+  type PreparePeriod,
+  type PrepareQuery,
+} from "./prepare.ts";
 export { MESSAGES } from "./schemas.ts";
 export { TRASH_RETENTION_DAYS, type TrashItem, type TrashKind } from "./trash.ts";
 
@@ -329,6 +340,8 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
   const panel = createPanel(db);
   /** Avaliações (ticket 602), na base comum de records.ts. */
   const appraisals = withAttachments(createAppraisals(db), attachments, "appraisal");
+  /** "Preparar 1:1" (ticket 801): só leitura. */
+  const preparer = createPrepare(db);
 
   return {
     deliveries,
@@ -358,6 +371,11 @@ function portfolioOn(db: Database.Database, dataDir: string, timeZone?: string) 
         recentFeedbacks: panel.recentFeedbacks(),
         lastAppraisal: appraisals.last(),
       };
+    },
+
+    /** Ticket 801 · O período pedido (ou o padrão) e o que aconteceu nele. today só nos testes. */
+    prepare(query: PrepareQuery = {}, today: string = localToday(timeZone)): Prepare {
+      return preparer.read(query, today);
     },
 
     /** Backup em backupDir/AAAA-MM-DD_HHMMSS/ (ADR 0003). Mantém os 30 mais recentes. */
