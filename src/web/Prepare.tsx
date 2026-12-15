@@ -1,7 +1,7 @@
 // Ticket 801 · Tela "Preparar 1:1" (docs/design/M8.md): período e, dele, as Entregas e os Feedbacks.
 // Só lê. Período, frase e contas vêm do core (GET /api/prepare); a tela não faz conta de datas.
 // 802 (Cursos e Ações) e 803 (Copiar como texto) entram como mais grupos e mais um botão no cartão do período.
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
   type Prepare,
@@ -19,7 +19,12 @@ const PERIODS: { kind: PreparePeriod; label: string }[] = [
   { kind: "dates", label: "Datas" },
 ];
 const RELOAD_FAILED = "Não foi possível atualizar a lista. O que está na tela continua valendo.";
+/** Motivos de uma opção desativada (801, D-02): cada botão desativado aponta para o seu. */
 const NO_APPRAISAL = "Você ainda não tem Avaliação com a data “Até”.";
+const NONE_ENDED = "Nenhuma Avaliação terminou antes de hoje.";
+const NONE_DATED = "Nenhuma Avaliação tem as datas “De” e “Até”.";
+/** Data inteira (D-01): enquanto o ano é digitado, o campo nativo já entrega 0001, 0019, 0199. */
+const COMPLETE_DATE = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 const FB_CONTEXT: Record<string, string> = { one_on_one: "1:1", appraisal: "Avaliação", informal: "Informal" };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -95,6 +100,9 @@ export function PrepareView() {
   const [to, setTo] = useState("");
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const seq = useRef(0);
+  const segRef = useRef<HTMLDivElement>(null);
+  /** Depois de "Tentar de novo" dar certo, o foco vai para o período marcado (o botão some). */
+  const focusPressed = useRef(false);
   const lastQuery = useRef<PrepareQuery>({});
 
   /** Busca o período. Só a resposta mais nova vale; se falhar, o que está na tela fica. */
@@ -131,10 +139,31 @@ export function PrepareView() {
     };
   }, [load]);
 
+  useEffect(() => {
+    if (!focusPressed.current || failed || !data) return;
+    focusPressed.current = false;
+    segRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+  }, [data, failed]);
+
   const dated = data?.appraisals.filter((a) => a.from && a.to) ?? [];
   const disabled = (kind: PreparePeriod) =>
     (kind === "since-appraisal" && !data?.sinceAppraisalAvailable) || (kind === "appraisal" && dated.length === 0);
   const active = choice ?? data?.period.kind;
+  // Sem nenhum "Até", uma linha só explica as duas opções (docs/design/M8.md §2); senão, cada uma tem o seu motivo.
+  // O core diz se há Avaliação terminada antes de hoje; a tela só olha quais datas estão preenchidas.
+  const anyEnd = data?.appraisals.some((a) => a.to) ?? false;
+  const reasons: { id: string; text: string; kinds: PreparePeriod[] }[] = !data
+    ? []
+    : !anyEnd
+      ? [{ id: "prep-no-ap", text: NO_APPRAISAL, kinds: ["since-appraisal", "appraisal"] }]
+      : [
+          ...(disabled("since-appraisal")
+            ? [{ id: "prep-no-end", text: NONE_ENDED, kinds: ["since-appraisal" as const] }]
+            : []),
+          ...(disabled("appraisal") ? [{ id: "prep-no-dates", text: NONE_DATED, kinds: ["appraisal" as const] }] : []),
+        ];
+  const reasonOf = (kind: PreparePeriod) =>
+    disabled(kind) ? reasons.find((r) => r.kinds.includes(kind))?.id : undefined;
 
   function pick(kind: PreparePeriod) {
     if (!data || kind === active || disabled(kind)) return;
@@ -165,19 +194,52 @@ export function PrepareView() {
     const next = { from, to, [field]: value };
     if (field === "from") setFrom(value);
     else setTo(value);
-    if (next.from && next.to) load({ period: "dates", from: next.from, to: next.to }, true);
+    if (COMPLETE_DATE.test(next.from) && COMPLETE_DATE.test(next.to))
+      load({ period: "dates", from: next.from, to: next.to }, true);
   }
 
   async function retry() {
     if (retrying) return;
     setRetrying(true);
-    await load(lastQuery.current, true);
+    focusPressed.current = true;
+    if (!(await load(lastQuery.current, true))) focusPressed.current = false;
     setRetrying(false);
   }
 
   const total = data ? data.counts.deliveries + data.counts.praises + data.counts.improvements : 0;
   const dateErr = fieldError && (fieldError.field === "from" || fieldError.field === "to") ? fieldError : null;
   const appraisalErr = fieldError?.field === "appraisalId" ? fieldError : null;
+
+  const appraisalField = (
+    <div className="prep-fields">
+      <div className="prep-field">
+        <label className="prep-lbl" htmlFor="prep-ap">
+          Qual Avaliação?
+        </label>
+        <select
+          id="prep-ap"
+          name="preparar_avaliacao"
+          value={appraisalId}
+          aria-invalid={appraisalErr ? true : undefined}
+          aria-describedby={appraisalErr ? "prep-ap-err" : undefined}
+          onChange={(e) => pickAppraisal(e.target.value)}
+        >
+          {(data?.appraisals ?? []).map((a) => (
+            <option key={a.id} value={String(a.id)} disabled={!a.from || !a.to}>
+              {a.from && a.to
+                ? `${a.cycle} · ${isoNumericDate(a.from)} a ${isoNumericDate(a.to)}`
+                : `${a.cycle} (sem datas)`}
+            </option>
+          ))}
+        </select>
+      </div>
+      {appraisalErr && (
+        <p className="err prep-err" id="prep-ap-err" role="alert">
+          {appraisalErr.message}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <section className="view on prep" aria-labelledby="h-preparar">
@@ -207,55 +269,28 @@ export function PrepareView() {
               Período
             </p>
             {/* biome-ignore lint/a11y/useSemanticElements: seletor de botões (como o seletor de tipo do M6), não um formulário. */}
-            <div className="pdi-seg prep-seg" role="group" aria-labelledby="prep-period-l">
+            <div ref={segRef} className="pdi-seg prep-seg" role="group" aria-labelledby="prep-period-l">
               {PERIODS.map((p) => (
-                <button
-                  key={p.kind}
-                  type="button"
-                  aria-pressed={active === p.kind}
-                  aria-disabled={disabled(p.kind) || undefined}
-                  aria-describedby={disabled(p.kind) && !data.sinceAppraisalAvailable ? "prep-no-ap" : undefined}
-                  onClick={() => pick(p.kind)}
-                >
-                  {p.label}
-                </button>
+                <Fragment key={p.kind}>
+                  <button
+                    type="button"
+                    aria-pressed={active === p.kind}
+                    aria-disabled={disabled(p.kind) || undefined}
+                    aria-describedby={reasonOf(p.kind)}
+                    onClick={() => pick(p.kind)}
+                  >
+                    {p.label}
+                  </button>
+                  {/* D-03: "Qual Avaliação?" vem logo depois do botão no HTML (é o próximo Tab); o CSS o mostra abaixo. */}
+                  {p.kind === "appraisal" && active === "appraisal" && appraisalField}
+                </Fragment>
               ))}
             </div>
-            {!data.sinceAppraisalAvailable && (
-              <p className="meta prep-note" id="prep-no-ap">
-                {NO_APPRAISAL}
+            {reasons.map((r) => (
+              <p key={r.id} className="meta prep-note" id={r.id}>
+                {r.text}
               </p>
-            )}
-            {active === "appraisal" && (
-              <div className="prep-fields">
-                <div className="prep-field">
-                  <label className="prep-lbl" htmlFor="prep-ap">
-                    Qual Avaliação?
-                  </label>
-                  <select
-                    id="prep-ap"
-                    name="preparar_avaliacao"
-                    value={appraisalId}
-                    aria-invalid={appraisalErr ? true : undefined}
-                    aria-describedby={appraisalErr ? "prep-ap-err" : undefined}
-                    onChange={(e) => pickAppraisal(e.target.value)}
-                  >
-                    {data.appraisals.map((a) => (
-                      <option key={a.id} value={String(a.id)} disabled={!a.from || !a.to}>
-                        {a.from && a.to
-                          ? `${a.cycle} · ${isoNumericDate(a.from)} a ${isoNumericDate(a.to)}`
-                          : `${a.cycle} (sem datas)`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {appraisalErr && (
-                  <p className="err prep-err" id="prep-ap-err">
-                    {appraisalErr.message}
-                  </p>
-                )}
-              </div>
-            )}
+            ))}
             {active === "dates" && (
               <div className="prep-fields">
                 <div className="prep-dates">
@@ -289,7 +324,7 @@ export function PrepareView() {
                   </div>
                 </div>
                 {dateErr && (
-                  <p className="err prep-err" id="prep-date-err">
+                  <p className="err prep-err" id="prep-date-err" role="alert">
                     {dateErr.message}
                   </p>
                 )}

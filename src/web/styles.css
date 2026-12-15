@@ -942,6 +942,17 @@ input {
   border-left: var(--bw) solid var(--field-line);
   margin: calc(-1 * var(--bw)) 0 0 calc(-1 * var(--bw));
 }
+/* 801 (D-03): "Qual Avaliação?" mora dentro do grupo, logo depois do botão (é o próximo Tab). Por isso o grupo
+   não tem borda nem corta o conteúdo: cada botão tem a borda inteira e os cantos de fora são arredondados. */
+.pdi-seg.prep-seg {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  padding: var(--bw) 0 0 var(--bw);
+}
+.pdi-seg.prep-seg button {
+  border: var(--bw) solid var(--field-line);
+}
 /* 601a: níveis 1 a 5 da Competência, alvo de 44 px. */
 .pdi-seg.lvl button {
   min-height: var(--hit-md);
@@ -1677,6 +1688,18 @@ fieldset.field > legend.q {
 .prep-fields {
   margin-top: var(--sp-14);
 }
+/* Cantos de fora do seletor (o grupo não tem borda; ver a regra do 801 junto do seletor do M6). */
+.pdi-seg.prep-seg button:nth-of-type(1) {
+  border-radius: var(--r-field) 0 0 var(--r-field);
+}
+.pdi-seg.prep-seg button:nth-of-type(4) {
+  border-radius: 0 var(--r-field) var(--r-field) 0;
+}
+/* "Qual Avaliação?" fica no grupo, depois do botão no HTML, mas aparece abaixo dos 4 botões. */
+.pdi-seg.prep-seg > .prep-fields {
+  grid-column: 1 / -1;
+  order: 1;
+}
 .prep-dates {
   display: grid;
   grid-template-columns: repeat(2, var(--date-w));
@@ -1792,6 +1815,19 @@ fieldset.field > legend.q {
   }
   .pdi-seg.prep-seg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Grade 2×2: um canto arredondado em cada botão de fora. */
+  .pdi-seg.prep-seg button:nth-of-type(1) {
+    border-radius: var(--r-field) 0 0 0;
+  }
+  .pdi-seg.prep-seg button:nth-of-type(2) {
+    border-radius: 0 var(--r-field) 0 0;
+  }
+  .pdi-seg.prep-seg button:nth-of-type(3) {
+    border-radius: 0 0 0 var(--r-field);
+  }
+  .pdi-seg.prep-seg button:nth-of-type(4) {
+    border-radius: 0 0 var(--r-field) 0;
   }
   .prep-dates {
     grid-template-columns: minmax(0, 1fr);

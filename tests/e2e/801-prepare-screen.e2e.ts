@@ -179,7 +179,8 @@ test.describe("801 · Preparar 1:1", () => {
 
     // "Até" antes de "De": a mensagem do core aparece e a lista antiga fica.
     await to.fill("1999-02-01");
-    await expect(page.getByText("A data “Até” vem antes da data “De”.")).toBeVisible();
+    // Retrabalho 1 (Designer 2): o erro é anunciado ao leitor de tela.
+    await expect(page.getByRole("alert").filter({ hasText: "A data “Até” vem antes da data “De”." })).toBeVisible();
     await expect(to).toHaveAttribute("aria-invalid", "true");
     await page.screenshot({ path: `${SHOTS}/dates-error.png` });
     await expect(group(page, "Entregas").getByText(delivery)).toBeVisible();
@@ -280,7 +281,32 @@ test.describe("801 · Preparar 1:1", () => {
     await page.unroute("**/api/prepare**");
     await page.getByRole("button", { name: "Tentar de novo", exact: true }).click();
     await expect(page.getByText("Não foi possível atualizar a lista.")).toHaveCount(0);
+    // Retrabalho 1 (Designer 1): o botão some e o foco vai para o período marcado.
+    await expect(periodButton(page, "Datas")).toBeFocused();
     await expect(phrase(page)).toHaveText(/, as datas que você escolheu\.$/);
+  });
+
+  test("Retrabalho 1 · a única Avaliação com 'Até' termina hoje: 'Desde a última Avaliação' diz por que está desativada", async ({
+    page,
+  }) => {
+    await page.route("**/api/prepare**", async (route) => {
+      const res = await route.fetch();
+      const body = await res.json();
+      await route.fulfill({
+        response: res,
+        json: {
+          ...body,
+          sinceAppraisalAvailable: false,
+          appraisals: [{ id: -1, cycle: "Em curso", from: "1999-01-01", to: today }],
+        },
+      });
+    });
+    await page.goto("/#preparar");
+    const since = periodButton(page, "Desde a última Avaliação");
+    await expect(since).toHaveAttribute("aria-disabled", "true");
+    await expect(since).toHaveAccessibleDescription("Nenhuma Avaliação terminou antes de hoje.");
+    await expect(page.getByText("Você ainda não tem Avaliação com a data “Até”.")).toHaveCount(0);
+    await expect(periodButton(page, "Uma Avaliação")).not.toHaveAttribute("aria-disabled", "true");
   });
 
   // Defeitos abertos na validação do 801 (baixa). Falham hoje de propósito (test.fail): quem corrigir apaga a linha
@@ -289,7 +315,6 @@ test.describe("801 · Preparar 1:1", () => {
     test("D-01 · digitar o ano de 'De' pelo teclado não busca anos incompletos (0001, 0019, 0199)", async ({
       page,
     }) => {
-      test.fail(true, "D-01 aberto (801): ao corrigir, apague esta linha.");
       await page.goto("/#preparar");
       await expect(phrase(page)).toBeVisible();
       await periodButton(page, "Datas").click();
@@ -308,7 +333,6 @@ test.describe("801 · Preparar 1:1", () => {
     });
 
     test("D-02 · 'Uma Avaliação' desativada diz o porquê também quando a Avaliação só tem 'Até'", async ({ page }) => {
-      test.fail(true, "D-02 aberto (801): ao corrigir, apague esta linha.");
       // O banco é compartilhado: a resposta real ganha uma lista em que nenhuma Avaliação tem "De" e "Até" juntos.
       await page.route("**/api/prepare**", async (route) => {
         const res = await route.fetch();
@@ -326,6 +350,7 @@ test.describe("801 · Preparar 1:1", () => {
       const button = periodButton(page, "Uma Avaliação");
       await expect(button).toHaveAttribute("aria-disabled", "true");
       await expect(button).toHaveAccessibleDescription(/\S/, { timeout: 1000 });
+      await expect(button).toHaveAccessibleDescription("Nenhuma Avaliação tem as datas “De” e “Até”.");
     });
 
     test("D-03 · ao escolher 'Uma Avaliação', o próximo Tab é 'Qual Avaliação?' (docs/design/M8.md §5)", async ({
@@ -333,7 +358,6 @@ test.describe("801 · Preparar 1:1", () => {
       request,
       baseURL,
     }) => {
-      test.fail(true, "D-03 aberto (801): ao corrigir, apague esta linha.");
       const cycle = unique("Ciclo D-03");
       await post(request, baseURL as string, "/api/appraisals", {
         cycle,
