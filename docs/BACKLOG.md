@@ -10,6 +10,7 @@
 | 703 | Atualizar o sistema real (`docs/roteiro-703.md`, substitui o 605) | sim | ensaio PASS; espera o "ok" do usuário |
 | 704 | Feedback: conversa e pessoa na mesma linha | não | feito (main); falta o usuário atualizar |
 | 705 | Feedback: nova ordem dos campos no formulário | não | feito (main); falta o usuário atualizar |
+| 706 | Feedback: card na ordem tipo, título, conversa, data | não | feito (main, Tester PASS 2026-12-14); falta o usuário atualizar |
 
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · PRONTO NA MAIN (falta o sistema real, 605)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -25,6 +26,7 @@
 | 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | substituído pelo 703 |
 
 ## Brief pendente
+- Preparar 1:1 ou Avaliação (ideia 6 do Produto, aprovada em 2026-12-14): Marco 8, spec `docs/specs/M8.md`, espera o "ok" da quebra.
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
 
 ## Sobras técnicas

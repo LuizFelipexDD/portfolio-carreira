@@ -14,8 +14,9 @@
 | 4 | MCP: ler tudo; criar, editar e apagar | feito |
 | 5 | Restaurar uma cópia de segurança | feito |
 | - | Histórico de PDIs | pendente (fora do M6) |
+| - | Preparar 1:1 ou Avaliação (ideia 6, aprovada em 2026-12-14) | falta (Marco 8, espera o "ok" da quebra) |
 
-- **Hoje:** Marco 7 e os ajustes 704/705 do Feedback na main (Tester PASS em 2026-12-13). Falta o usuário atualizar e responder às 3 perguntas de `docs/roteiro-703.md`.
+- **Hoje:** Marco 7 e os ajustes 704, 705 e 706 do Feedback na main (Tester PASS em 2026-12-13 e 2026-12-14). Marco 8 (Preparar 1:1 ou Avaliação, `docs/specs/M8.md`) espera o "ok" da quebra. Falta o usuário atualizar e responder às 3 perguntas de `docs/roteiro-703.md`.
 - **Sistema real:** atualizado pelo usuário em 2026-12-13 para o Marco 7 (ainda sem 704/705; atualizar com `docker compose up -d --build`). Sem push.
 - **Depois:** ideias em `docs/produto/M6.md` (recomendadas: 4, 1, 5), após umas 2 semanas de uso real. Retro: `docs/retro/M6.md`. Abrir conversa nova para o próximo marco.
 - **Marcos 0 a 5:** fechados (retros e handoffs em `docs/retro/` e `docs/handoff-M*.md`).

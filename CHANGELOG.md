@@ -2,6 +2,9 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-14 · Card de Feedback na ordem certa (706)
+- Na lista e no Painel, o card mostra: Elogio ou Ponto de melhoria, Título, a conversa ("1:1 com Tschumi") e a data; depois o que foi dito e as Competências. Ainda precisa de uma atualização no seu computador.
+
 ## 2026-12-13 · Feedback mais direto (704, 705)
 - A conversa e a pessoa ficam numa linha só, como "1:1 com Tschumi".
 - O formulário começa por Título, "O que disseram?", Elogio ou Ponto de melhoria e "Quando?". Ainda precisa de uma atualização no seu computador.
