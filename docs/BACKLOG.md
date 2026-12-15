@@ -5,8 +5,8 @@
 ## Marco 8 · Preparar 1:1 ou Avaliação (spec `docs/specs/M8.md`) · EM CONSTRUÇÃO
 | Ticket | Título | Trilha | Bloqueado por | Estado |
 |---|---|---|---|---|
-| 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | Designer | espera a spec de tela |
-| 802 | Cursos concluídos e Ações feitas no período | leve ou completa (Arquiteto) | 801 | a fazer |
+| 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | nada (spec `docs/design/M8.md`) | com o FullStack |
+| 802 | Cursos concluídos e Ações feitas no período | completa | 801 (tela) | Tester escreve os testes antes |
 | 803 | Copiar como texto | leve | 802 | a fazer |
 
 ## Marco 7 · Resultado na Entrega, ordem do Feedback, Certificado à vista (spec `docs/specs/M7.md`) · PRONTO NA MAIN (falta o sistema real)
@@ -18,7 +18,7 @@
 | 704 | Feedback: conversa e pessoa na mesma linha | não | feito (main); falta o usuário atualizar |
 | 705 | Feedback: nova ordem dos campos no formulário | não | feito (main); falta o usuário atualizar |
 | 706 | Feedback: card na ordem tipo, título, conversa, data | não | feito (main, Tester PASS 2026-12-14); falta o usuário atualizar |
-| 707 | Feedback: linha da conversa abaixo do título | não | com o FullStack |
+| 707 | Feedback: linha da conversa abaixo do título | não | já era assim desde o 706; só teste novo (main) |
 
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · PRONTO NA MAIN (falta o sistema real, 605)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
