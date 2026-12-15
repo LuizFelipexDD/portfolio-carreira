@@ -2,6 +2,9 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-14 · Marco 8 · Tela "Preparar 1:1" (801)
+- Nova tela no menu, "Preparar 1:1": escolha o período (desde a última Avaliação, últimos 3 meses, uma Avaliação ou datas) e veja as Entregas com o Resultado e os Feedbacks separados em Elogios e Pontos de melhoria. A tela só mostra, não muda nada. Cursos, Ações do PDI e "Copiar como texto" vêm nos próximos tickets. Ainda precisa de uma atualização no seu computador.
+
 ## 2026-12-14 · Card de Feedback na ordem certa (706)
 - Na lista e no Painel, o card mostra: Elogio ou Ponto de melhoria, Título, a conversa ("1:1 com Tschumi") e a data; depois o que foi dito e as Competências. Ainda precisa de uma atualização no seu computador.
 

@@ -5,8 +5,8 @@
 ## Marco 8 · Preparar 1:1 ou Avaliação (spec `docs/specs/M8.md`) · EM CONSTRUÇÃO
 | Ticket | Título | Trilha | Bloqueado por | Estado |
 |---|---|---|---|---|
-| 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | nada (spec `docs/design/M8.md`) | com o FullStack |
-| 802 | Cursos concluídos e Ações feitas no período | completa | 801 (tela) | Tester escreve os testes antes |
+| 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | nada (spec `docs/design/M8.md`) | feito (main fbd471a; Tester PASS e Designer FIEL, 1 retrabalho) |
+| 802 | Cursos concluídos e Ações feitas no período | completa | 801 (tela) | testes de dados prontos (3deebf9); com o FullStack |
 | 803 | Copiar como texto | leve | 802 | a fazer |
 
 ## Marco 7 · Resultado na Entrega, ordem do Feedback, Certificado à vista (spec `docs/specs/M7.md`) · PRONTO NA MAIN (falta o sistema real)
@@ -55,6 +55,9 @@
 - (604b) Comentário repetido em `src/mcp/writes.ts:159`.
 - (M6) A Lixeira vazia ainda diz "uma Entrega ou uma Ação do PDI"; hoje todo tipo vai para lá (ideia 2 do Produto).
 - (603b) Tester propõe juntar testes de tela repetidos (teclado, 390 px, 21 MB, "Abrir").
+- (801) Quando a busca do período falha, o botão novo fica marcado, mas a frase e a lista ainda são do período anterior.
+- (801) Na lista de Entregas, a coluna do dia muda de largura e desalinha os títulos (largura fixa e algarismos de mesma largura).
+- (801) A tela Preparar 1:1 não busca de novo ao voltar o foco para a janela, ao contrário do Painel.
 
 ## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
