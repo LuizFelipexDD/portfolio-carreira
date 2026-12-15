@@ -2,6 +2,13 @@
 
 > Mantido pelo PM. Só o marco atual tem tickets; as ideias futuras ficam numa linha cada. Os Marcos 0 e 1 foram fechados em 2026-12-09 e o Marco 2 em 2026-12-10.
 
+## Marco 8 · Preparar 1:1 ou Avaliação (spec `docs/specs/M8.md`) · EM CONSTRUÇÃO
+| Ticket | Título | Trilha | Bloqueado por | Estado |
+|---|---|---|---|---|
+| 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | Designer | espera a spec de tela |
+| 802 | Cursos concluídos e Ações feitas no período | leve ou completa (Arquiteto) | 801 | a fazer |
+| 803 | Copiar como texto | leve | 802 | a fazer |
+
 ## Marco 7 · Resultado na Entrega, ordem do Feedback, Certificado à vista (spec `docs/specs/M7.md`) · PRONTO NA MAIN (falta o sistema real)
 | Ticket | Título | Risco | Estado |
 |---|---|---|---|
@@ -11,6 +18,7 @@
 | 704 | Feedback: conversa e pessoa na mesma linha | não | feito (main); falta o usuário atualizar |
 | 705 | Feedback: nova ordem dos campos no formulário | não | feito (main); falta o usuário atualizar |
 | 706 | Feedback: card na ordem tipo, título, conversa, data | não | feito (main, Tester PASS 2026-12-14); falta o usuário atualizar |
+| 707 | Feedback: linha da conversa abaixo do título | não | com o FullStack |
 
 ## Marco 6 · Terminar o Brief e a IA que grava (spec `docs/specs/M6.md`) · PRONTO NA MAIN (falta o sistema real, 605)
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |
@@ -26,7 +34,7 @@
 | 605 | Atualizar o sistema real | HITL | sim | 601 a 604, 606 | substituído pelo 703 |
 
 ## Brief pendente
-- Preparar 1:1 ou Avaliação (ideia 6 do Produto, aprovada em 2026-12-14): Marco 8, spec `docs/specs/M8.md`, espera o "ok" da quebra.
+- Preparar 1:1 ou Avaliação (ideia 6 do Produto, aprovada em 2026-12-14): Marco 8 em construção.
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
 
 ## Sobras técnicas

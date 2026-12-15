@@ -21,6 +21,7 @@ As palavras do usuário. Todos os agentes usam estes termos nas telas, nos teste
 | PDI | Plano de Desenvolvimento Individual: objetivos e ações em curto, médio e longo prazo. | roadmap, plano de carreira |
 | Curto prazo / Médio prazo / Longo prazo | Blocos do PDI: até 6 meses / 6 a 18 meses / mais de 18 meses. | fases, etapas |
 | Ação do PDI | Passo concreto de um bloco do PDI, com prazo, situação e competência ligada. Aparece no checklist do painel. | tarefa, to-do |
+| Preparar 1:1 | Tela que junta tudo de um período (Entregas, Feedbacks, Cursos concluídos, Ações feitas) para levar a um 1:1 ou a uma Avaliação, e copiar como texto. | relatório, resumo |
 | Lixeira | Onde ficam os itens apagados por 30 dias, podendo ser restaurados. | arquivo morto |
 | IA | O Claude (Claude Code ou Claude Desktop) conectado ao portfólio via MCP. | bot, LLM |
 | MCP | A "tomada" que deixa a IA ler e mexer nos dados do portfólio. | API, integração |
