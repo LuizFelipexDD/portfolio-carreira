@@ -6,7 +6,7 @@
 | Ticket | Título | Trilha | Bloqueado por | Estado |
 |---|---|---|---|---|
 | 801 | Tela Preparar 1:1: período, Entregas e Feedbacks | leve | nada (spec `docs/design/M8.md`) | feito (main fbd471a; Tester PASS e Designer FIEL, 1 retrabalho) |
-| 802 | Cursos concluídos e Ações feitas no período | completa | 801 (tela) | testes de dados prontos (3deebf9); com o FullStack |
+| 802 | Cursos concluídos e Ações feitas no período | completa | 801 (tela) | feito (main 14b15e8; Reviewer APROVADO, Tester PASS, Designer sem Importantes, 0 retrabalhos) |
 | 803 | Copiar como texto | leve | 802 | a fazer |
 
 ## Marco 7 · Resultado na Entrega, ordem do Feedback, Certificado à vista (spec `docs/specs/M7.md`) · PRONTO NA MAIN (falta o sistema real)
@@ -58,6 +58,10 @@
 - (801) Quando a busca do período falha, o botão novo fica marcado, mas a frase e a lista ainda são do período anterior.
 - (801) Na lista de Entregas, a coluna do dia muda de largura e desalinha os títulos (largura fixa e algarismos de mesma largura).
 - (801) A tela Preparar 1:1 não busca de novo ao voltar o foco para a janela, ao contrário do Painel.
+- (802) Em 360 px, o link "Abrir Cursos →" quebra em duas linhas; pelo teclado, ao abrir Cursos, o foco vai para o início da página e não para o título.
+- (802) Comentário errado em `src/testing/old-database.ts:127` (done_on não é preenchido ao abrir).
+- (802) Limite conhecido: quem voltar ao programa antigo e desmarcar e marcar uma Ação lá fica com a data antiga da Ação feita.
+- (802) Os testes com cópia no migration-0012 e no restore-v11.802 passam de 5 s com a máquina carregada (1 em 7), como o 606: dar mais tempo só a eles.
 
 ## Marco 5 · Acabamento: cartões, menus e tema escuro (spec `docs/specs/M5.md`) · FECHADO
 | Ticket | Título | Rótulo | Risco | Bloqueado por | Estado |

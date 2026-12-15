@@ -2,6 +2,10 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-15 · Marco 8 · Cursos e Ações no "Preparar 1:1" (802)
+- A tela "Preparar 1:1" agora mostra também os Cursos concluídos e as Ações do PDI feitas no período.
+- O sistema passa a guardar o dia em que você marca uma Ação como feita. As Ações marcadas antes disso ficam sem data e aparecem contadas à parte ("ficaram de fora"); nada é apagado. Ainda precisa de uma atualização no seu computador.
+
 ## 2026-12-14 · Marco 8 · Tela "Preparar 1:1" (801)
 - Nova tela no menu, "Preparar 1:1": escolha o período (desde a última Avaliação, últimos 3 meses, uma Avaliação ou datas) e veja as Entregas com o Resultado e os Feedbacks separados em Elogios e Pontos de melhoria. A tela só mostra, não muda nada. Cursos, Ações do PDI e "Copiar como texto" vêm nos próximos tickets. Ainda precisa de uma atualização no seu computador.
 
