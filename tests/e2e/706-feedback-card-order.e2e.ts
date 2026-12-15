@@ -43,3 +43,31 @@ test("Critério 3 · Sem a linha da conversa, a data vem logo depois do título,
   expect(orderProblems(await textSpots(recent), ["Ponto de melhoria", title, DATE, said])).toEqual([]);
   expect(await usesCssReorder(recent)).toEqual([]);
 });
+
+test("Critério 3 · Sem título e sem conversa, a data vem logo depois do tipo; só a pessoa ('de ...') fica antes da data", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const bare = unique("Sem nada 706");
+  const onlyWho = unique("So pessoa 706");
+  const who = unique("Zeca");
+  const skill = unique("Foco");
+  await seed(request, baseURL as string, { said: bare, type: "praise", competencies: [skill], date: "3002-01-03" });
+  await seed(request, baseURL as string, { said: onlyWho, type: "praise", giver: who, date: "3002-01-02" });
+
+  await page.goto("/#feedbacks");
+  const item = listRow(page, bare);
+  await expect(item).toBeVisible();
+  expect(orderProblems(await textSpots(item), ["Elogio", DATE, bare, skill])).toEqual([]);
+  expect((await textSpots(item)).map((s) => s.text).slice(0, 2)).toEqual(["Elogio", expect.stringMatching(DATE)]);
+  const withWho = listRow(page, onlyWho);
+  expect(orderProblems(await textSpots(withWho), ["Elogio", `de ${who}`, DATE, onlyWho])).toEqual([]);
+
+  await page.goto("/#painel");
+  const recent = panelRow(page, bare);
+  await expect(recent).toBeVisible();
+  expect(orderProblems(await textSpots(recent), ["Elogio", DATE, bare])).toEqual([]);
+  expect((await textSpots(recent)).map((s) => s.text).slice(0, 2)).toEqual(["Elogio", expect.stringMatching(DATE)]);
+  expect(orderProblems(await textSpots(panelRow(page, onlyWho)), ["Elogio", `de ${who}`, DATE, onlyWho])).toEqual([]);
+});
