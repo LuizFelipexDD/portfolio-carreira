@@ -1,6 +1,6 @@
 // Ticket 701 · Tela: Feedback com título e nova ordem; Certificado do Curso à vista. Escrito ANTES do código.
 // Contrato assumido (docs/specs/tests/701.md): campo "Título" (opcional, 120 letras) primeiro no formulário (705) e sem "Quer contar mais?";
-// ordem na lista e no Painel: tipo, título, "<contexto> com <quem>" (704), o que foi dito, Competências, data (DOM e tela).
+// ordem na lista e no Painel: tipo, título, "<contexto> com <quem>" (704), data, o que foi dito, Competências (706; DOM e tela).
 // O banco do teste é compartilhado: nomes únicos. Capturas em .tmp/tester-701.
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { orderProblems, textSpots, usesCssReorder } from "./feedback-order.ts";
@@ -28,7 +28,7 @@ async function openNew(page: Page) {
 }
 
 test.describe("701 · Feedback: título e ordem", () => {
-  test("Critério 1 · Com título a lista mostra: tipo, título, contexto, o que foi dito, Competência, de quem e data, nesta ordem (DOM e tela)", async ({
+  test("Critério 1 · Com título a lista mostra: tipo, título, conversa, data, o que foi dito e Competência, nesta ordem (706) (DOM e tela)", async ({
     page,
     request,
     baseURL,
@@ -48,7 +48,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     const item = row(page, said);
     await expect(item).toBeVisible();
     const spots = await textSpots(item);
-    expect(orderProblems(spots, ["Ponto de melhoria", title, "1:1 com Ana Souza", said, skill, DATE])).toEqual([]);
+    expect(orderProblems(spots, ["Ponto de melhoria", title, "1:1 com Ana Souza", DATE, said, skill])).toEqual([]);
     expect(await usesCssReorder(item), "a ordem tem de vir do DOM, não de CSS").toEqual([]);
     await page.screenshot({ path: `${SHOTS}/lista-com-titulo.png` });
   });
@@ -63,7 +63,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await openList(page);
     const item = row(page, said);
     await expect(item).toBeVisible();
-    expect(orderProblems(await textSpots(item), ["Elogio", "Informal com Bruno Lima", said, DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(item), ["Elogio", "Informal com Bruno Lima", DATE, said])).toEqual([]);
     await expect(item).not.toContainText(/null|undefined|Título/);
     const empties = await item.evaluate((root) =>
       Array.from(root.querySelectorAll("*"))
@@ -99,7 +99,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await page.goto("/#painel");
     const item = page.getByRole("list", { name: "Feedbacks recentes" }).getByRole("listitem").filter({ hasText: said });
     await expect(item).toBeVisible();
-    expect(orderProblems(await textSpots(item), ["Elogio", title, "Avaliação com Carla Dias", said, DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(item), ["Elogio", title, "Avaliação com Carla Dias", DATE, said])).toEqual([]);
     expect(await usesCssReorder(item)).toEqual([]);
     await page.screenshot({ path: `${SHOTS}/painel.png` });
   });
@@ -157,7 +157,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await dialog(page).getByRole("button", { name: "Salvar alterações", exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
     await expect(row(page, said)).not.toContainText(next);
-    expect(orderProblems(await textSpots(row(page, said)), ["Elogio", said, DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(row(page, said)), ["Elogio", DATE, said])).toEqual([]);
   });
 
   test("Critério 3 · 121 letras no título: o Feedback não é salvo e aparece o aviso de 120 em português", async ({
@@ -186,7 +186,7 @@ test.describe("701 · Feedback: título e ordem", () => {
     await openList(page);
     const item = row(page, said);
     await expect(item).toBeVisible();
-    expect(orderProblems(await textSpots(item), ["Elogio", title, "1:1 com Duda Reis", said, DATE])).toEqual([]);
+    expect(orderProblems(await textSpots(item), ["Elogio", title, "1:1 com Duda Reis", DATE, said])).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     await page.screenshot({ path: `${SHOTS}/celular.png` });
   });

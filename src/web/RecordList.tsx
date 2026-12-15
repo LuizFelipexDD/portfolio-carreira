@@ -63,9 +63,14 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
                 return (
                   <li key={item.id} className="entry">
                     <div className="entry-body">
-                      {ui.dateLast ? null : dayOf(date, ui.noDate)}
-                      {ui.renderRow(item)}
-                      {ui.dateLast ? dayOf(date, ui.noDate) : null}
+                      {ui.dateInRow ? (
+                        ui.renderRow(item, dayOf(date, ui.noDate))
+                      ) : (
+                        <>
+                          {dayOf(date, ui.noDate)}
+                          {ui.renderRow(item)}
+                        </>
+                      )}
                     </div>
                     <CardMenu
                       label={`Opções ${ui.article === "a" ? "da" : "do"} ${ui.singular} ${title}`}

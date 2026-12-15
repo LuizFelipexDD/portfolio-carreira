@@ -420,8 +420,8 @@ function RecentFeedbacks({ items }: { items: RecentFeedback[] | null | undefined
               <span className={f.type === "improvement" ? "tag tag-imp" : "tag"}>{FB_LABEL[f.type]}</span>
               {f.title ? <strong className="fb-title">{f.title}</strong> : null}
               {line(f) ? <span className="meta">{line(f)}</span> : null}
-              <q>{excerpt(f.said, 140)}</q>
               <span className="meta">{isoNumericDate(f.date)}</span>
+              <q>{excerpt(f.said, 140)}</q>
             </li>
           ))}
         </ul>

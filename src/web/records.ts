@@ -59,10 +59,10 @@ export type RecordKindUi = {
   groupOf?: (item: RecordItem) => string;
   /** Texto do dia quando dateOf dá null (ex.: "—"); sem ele, a linha fica sem dia. */
   noDate?: string;
-  /** 701: o dia vai no fim da linha, depois de renderRow (padrão: no começo). */
-  dateLast?: boolean;
-  /** Conteúdo da linha da lista (ao lado do dia). */
-  renderRow: (item: RecordItem) => ReactNode;
+  /** 706: o próprio renderRow põe o dia (recebido em `day`) onde a ordem do tipo pede (padrão: dia no começo). */
+  dateInRow?: boolean;
+  /** Conteúdo da linha da lista (ao lado do dia, ou com ele dentro, se dateInRow). */
+  renderRow: (item: RecordItem, day?: ReactNode) => ReactNode;
   /** "Nenhum Feedback ainda. Use Novo registro para guardar o primeiro." */
   empty: string;
   /** "da mais recente para a mais antiga" */
