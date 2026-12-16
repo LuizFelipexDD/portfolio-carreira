@@ -95,7 +95,7 @@ header {
   cursor: pointer;
   min-height: var(--hit-rec);
   touch-action: manipulation;
-  transition: background var(--dur) var(--ease);
+  transition: background-color var(--dur-fade) var(--ease-card);
 }
 .rec .disc {
   width: 32px;
@@ -133,8 +133,8 @@ nav .g {
 }
 nav .gl {
   font-size: var(--fs-12);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-caps);
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--muted);
   margin-right: var(--sp-6);
 }
@@ -254,7 +254,7 @@ h2 {
   background: var(--paper);
   z-index: var(--z-drawer);
   transform: translateX(100%);
-  transition: transform var(--dur) var(--ease);
+  transition: transform var(--dur) var(--ease-card);
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-drawer);
@@ -307,7 +307,8 @@ h2 {
   color: var(--acc-d);
   font: var(--fw-semibold) var(--fs-13) var(--sans);
 }
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
   width: 100%;
@@ -554,10 +555,10 @@ input {
 }
 .pdi-when {
   font-size: var(--fs-12);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-caps);
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--acc-d);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
 }
 .pdi-obj {
   display: flex;
@@ -729,7 +730,7 @@ input {
   margin-bottom: 0;
 }
 .pdi-empty {
-  border: var(--sp-2) dashed var(--line-hover);
+  border: var(--bw) dashed var(--line-hover);
   border-radius: var(--r-card-sm);
   padding: var(--sp-18);
   color: var(--muted);
@@ -794,7 +795,7 @@ input {
   display: inline-block;
   max-width: 100%;
   font-size: var(--fs-12);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-regular);
   background: var(--track);
   color: var(--ink);
   border-radius: var(--r-pill);
@@ -919,7 +920,7 @@ input {
 .drawer-root:not(.open) .drawer {
   visibility: hidden;
   transition:
-    transform var(--dur) var(--ease),
+    transform var(--dur) var(--ease-card),
     visibility 0s linear var(--dur);
 }
 .kind-switch {
@@ -1013,7 +1014,7 @@ fieldset.field > legend.q {
 .month-h {
   font-size: var(--fs-14);
   color: var(--muted);
-  text-transform: capitalize;
+  text-transform: none;
   margin: var(--sp-20) 0 0;
 }
 /* Grupos próprios (ex.: Cursos "Em andamento"): o texto já vem escrito como deve aparecer. */
@@ -1379,8 +1380,8 @@ fieldset.field > legend.q {
 .months .mn {
   font-size: var(--fs-12);
   font-weight: var(--fw-semibold);
-  letter-spacing: var(--ls-caps-month);
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: capitalize;
   color: var(--muted);
 }
 .months .m.now .mn::after {
@@ -1770,7 +1771,7 @@ fieldset.field > legend.q {
   overflow-wrap: anywhere;
 }
 .prep-said {
-  font: italic var(--fs-16) / var(--lh-quote) var(--serif);
+  font: var(--fs-16) / var(--lh-quote) var(--sans);
   margin-top: var(--sp-4);
   overflow-wrap: anywhere;
   white-space: pre-line;
@@ -1898,4 +1899,66 @@ fieldset.field > legend.q {
   .prep-copy-btn {
     width: 100%;
   }
+}
+
+/* Polimento (docs/design/polimento.md) */
+/* 1: campo de texto longo com o estilo dos outros campos */
+textarea {
+  resize: vertical;
+}
+/* 2: algarismos alinhados na serifa (o atalho font: zera o valor herdado, por isso seletor por seletor) */
+.title,
+h1,
+h2,
+.kpi .n,
+.entry-title,
+.q,
+.pdi-goal,
+.metric,
+.yr strong,
+.months .tot b,
+.ap-cycle,
+.prep-day {
+  font-variant-numeric: lining-nums;
+}
+/* 3: dias do Preparar 1:1 com a mesma largura */
+.prep-day {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* 4: "Dezembro de 2026" */
+.month-h::first-letter {
+  text-transform: uppercase;
+}
+/* 5: 3 pontinhos desenhados, do tamanho dos outros ícones */
+.menu-dots {
+  display: block;
+  margin: 0 auto;
+  width: var(--chev-icon);
+  height: var(--chev-icon);
+  fill: currentColor;
+}
+/* 11: um só ritmo de hover */
+nav a,
+.save,
+.lnk,
+.ghost,
+.danger,
+.pdi-btn,
+.pdi-add,
+.pdi-icon-btn,
+.x,
+.chip-x,
+.months .m,
+.year .yr button,
+.pdi-menu-list [role="menuitem"],
+.pdi-menu-list [role="menuitemradio"] {
+  transition:
+    background-color var(--dur-fade) var(--ease-card),
+    border-color var(--dur-fade) var(--ease-card),
+    color var(--dur-fade) var(--ease-card);
+}
+.prep-copy-btn {
+  transition:
+    transform var(--dur-fade) var(--ease-card),
+    background-color var(--dur-fade) var(--ease-card);
 }

@@ -366,7 +366,7 @@ export function App() {
           <div className="top">
             <div>
               <p className="title">Portfólio de Carreira</p>
-              <p className="greet">{greetingDate()} · aconteceu algo hoje? Registre agora.</p>
+              <p className="greet">{greetingDate()}</p>
             </div>
             <ThemeMenu />
             <button ref={recButton} className="rec" type="button" aria-haspopup="dialog" onClick={openRegister}>

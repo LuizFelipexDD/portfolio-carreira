@@ -86,7 +86,13 @@ export function CardMenu({ label, data, onEdit, onDelete, icon, className, items
         {...data}
         onClick={() => setOpen((v) => !v)}
       >
-        {icon ?? <span aria-hidden="true">⋯</span>}
+        {icon ?? (
+          <svg className="menu-dots" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <circle cx="4" cy="10" r="2" />
+            <circle cx="10" cy="10" r="2" />
+            <circle cx="16" cy="10" r="2" />
+          </svg>
+        )}
       </button>
       {open && (
         <div ref={list} className="pdi-menu-list" role="menu" id={id} aria-label={label} onKeyDown={onKey}>

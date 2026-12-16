@@ -51,7 +51,7 @@ export function RecordList({ ui, items, error, onRetry, onEdit, onDelete }: Prop
       ) : items === null ? (
         <p className="meta">Carregando…</p>
       ) : items.length === 0 ? (
-        <p className="empty">{ui.empty}</p>
+        <p className="empty empty-box">{ui.empty}</p>
       ) : (
         groups.map((group) => (
           <div key={group.month} className="month">
