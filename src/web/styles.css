@@ -1957,3 +1957,8 @@ nav a,
     border-color var(--dur-fade) var(--ease-card),
     color var(--dur-fade) var(--ease-card);
 }
+.prep-copy-btn {
+  transition:
+    transform var(--dur-fade) var(--ease-card),
+    background-color var(--dur-fade) var(--ease-card);
+}
