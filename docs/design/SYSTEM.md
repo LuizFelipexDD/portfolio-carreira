@@ -77,7 +77,7 @@ Só fontes do sistema, sem fonte baixada da internet.
 | Campo de título no registro | 19px |
 | Texto | 16px |
 | Secundário (meta) | 13px |
-| Rótulo em caixa alta (grupo da navegação, prazo do PDI, mês) | 12–13px, maiúsculas, espaçamento 0,06–0,07em |
+| Rótulo (grupo da navegação, prazo do PDI, mês) | 12px, só a primeira letra maiúscula ("Registros", "Curto prazo · até 6 meses", "Jan"), sem espaçamento extra (polimento, 2026-12-16) |
 
 Feedback citado: itálico serifado 16px, entre aspas curvas.
 
