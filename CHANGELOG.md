@@ -2,6 +2,9 @@
 
 O que foi entregue, em linguagem do usuário. Mantido pelo PM.
 
+## 2026-12-16 · Acabamento visual (13 detalhes)
+- Sem mudar cores, fontes, layout ou funções: os campos de texto longo do "Novo registro" agora têm o mesmo estilo dos outros; os números ficam alinhados; as datas do "Preparar 1:1" formam uma coluna reta; "Dezembro de 2026" com "de" minúsculo; ícone desenhado nos 3 pontinhos; listas vazias com caixa tracejada; rótulos sem maiúsculas espaçadas ("Registros", "Curto prazo · até 6 meses"); pesos, tracejados e o ritmo do passar do mouse iguais em todo o sistema; a fala do Feedback sem itálico no "Preparar 1:1"; e o topo mostra só a data, sem o "aconteceu algo hoje? Registre agora.". Ainda precisa de uma atualização no seu computador.
+
 ## 2026-12-15 · Marco 8 · "Copiar como texto" (803)
 - Na tela "Preparar 1:1", o botão "Copiar como texto" copia tudo o que a tela mostra, pronto para colar na pauta do 1:1 ou num e-mail. Se o navegador não deixar copiar, o texto aparece já selecionado para você copiar. Ainda precisa de uma atualização no seu computador.
 

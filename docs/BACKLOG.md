@@ -39,6 +39,10 @@
 - Histórico de PDIs antigos (o Brief diz "antigos no histórico"). Fora do M6, por decisão do PM; o usuário pode puxar para dentro.
 
 ## Sobras técnicas
+- (polimento) 18 avisos `noDescendingSpecificity` do Biome no bloco Polimento de `src/web/styles.css` (nenhum anula um item; conferido pelo Tester).
+- (polimento) `docs/design/SYSTEM.md`: linha 82 ainda diz "Feedback citado: itálico serifado" (o item 12 tirou o itálico); seções 4, 5, 9 e 13 ainda dão "REGISTROS" e "CURTO PRAZO" como exemplo.
+- (polimento) Se os rótulos "Registros" e "Crescimento" do menu parecerem fracos em 12 px, subir para `--fs-13` (sugestão do Designer).
+- (polimento) Sugestões 2 a 9 de `docs/design/polimento.md`, não aprovadas em 2026-12-16 (selos de Elogio e Ponto de melhoria, erro logo abaixo do campo, menu no celular, entre outras).
 - (705) Um "De quem?" muito longo e sem espaços cria rolagem lateral no celular (já era assim).
 - (702) A frase de aviso ao restaurar um Resultado existe em duas cópias (tela e servidor).
 - Ver "Ideias futuras" (itens marcados M5, 401, 403/404, M2): achados não bloqueantes dos Reviewers e Testers.
