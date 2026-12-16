@@ -23,7 +23,7 @@ export function Deliveries({ deliveries, error, onEdit, onDelete }: Props) {
       ) : deliveries === null ? (
         <p className="meta">Carregando as Entregas…</p>
       ) : deliveries.length === 0 ? (
-        <p className="empty">Nenhuma Entrega ainda. Use Novo registro para guardar a primeira.</p>
+        <p className="empty empty-box">Nenhuma Entrega ainda. Use Novo registro para guardar a primeira.</p>
       ) : (
         <ul className="entries" aria-label="Entregas">
           {deliveries.map((d) => (
