@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openPortfolioForServer } from "../core/index.ts";
 import { inspectDatabase } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { columnsOf, createV11Database, readRows, V11_ACTIONS } from "../testing/v11-database.ts";
+
+setSlowIoTimeout();
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
 const FILE = "0012-pdi-action-done-on.sql";
@@ -21,7 +24,7 @@ beforeEach(() => {
   dataDir = join(root, "data");
   backupDir = join(root, "backups");
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const open = async (now = NOW) => {
   const { portfolio, preMigrationBackup } = await openPortfolioForServer({ dataDir, backupDir, now });
@@ -99,7 +102,7 @@ describe("802 · Regra 1: a cópia antes falha, nada muda", () => {
     const before = inspectDatabase(file);
     // backupDir apontando para um arquivo comum: não dá para criar pasta dentro.
     const blocker = join(root, "nao-e-pasta");
-    rmSync(blocker, { recursive: true, force: true });
+    rmSync(blocker, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     writeFileSync(blocker, "arquivo comum, não pasta");
     let failed = false;
     try {

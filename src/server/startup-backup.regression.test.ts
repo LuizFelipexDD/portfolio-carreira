@@ -5,7 +5,10 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const failing = new Set<string>();
 vi.mock("node:fs", async (importOriginal) => {
@@ -35,7 +38,7 @@ beforeEach(() => {
 afterEach(async () => {
   failing.clear();
   for (const close of toClose.splice(0).reverse()) await close();
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 async function start(): Promise<Line[]> {

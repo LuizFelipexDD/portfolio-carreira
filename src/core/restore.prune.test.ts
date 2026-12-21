@@ -5,14 +5,17 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabaseAtVersion } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { BACKUPS_KEPT, backupDatabase } from "./backup.ts";
 import { openPortfolio } from "./index.ts";
+
+setSlowIoTimeout();
 
 let root: string;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "portfolio-606-prune-"));
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe("606 · limpeza de cópias e pastas de sobra", () => {
   it("backupDatabase poda as cópias antigas (passando de 30) mas mantém sobra-restaurar_ e anexos-antes-de-restaurar_", async () => {

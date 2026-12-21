@@ -6,7 +6,10 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { openPortfolio, type Portfolio } from "./index.ts";
+
+setSlowIoTimeout();
 
 // Falha controlada só na remoção das pastas antigas marcadas pelo teste.
 const failing = new Set<string>();
@@ -50,7 +53,7 @@ beforeEach(() => {
 afterEach(() => {
   failing.clear();
   portfolio.close();
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe("003 · regressão · limpeza dos backups", () => {

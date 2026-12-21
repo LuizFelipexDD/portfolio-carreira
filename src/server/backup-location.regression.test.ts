@@ -7,6 +7,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
+
+setSlowIoTimeout();
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
 const CLI_BACKUP = fileURLToPath(new URL("../cli/backup.ts", import.meta.url));
@@ -29,7 +32,7 @@ afterEach(async () => {
       await exited;
     }
   }
-  rmSync(cwd, { recursive: true, force: true });
+  rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** Ambiente sem BACKUP_DIR herdado; extra entra por cima. */

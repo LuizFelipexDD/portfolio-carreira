@@ -6,9 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { inspectDatabase, LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { columnsOf, createV11Database, readRows } from "../testing/v11-database.ts";
 import { openPortfolioForServer } from "./index.ts";
 import { RestoreError, restoreBackup } from "./restore.ts";
+
+setSlowIoTimeout();
 
 const NOW = new Date(2026, 11, 14, 15, 0, 0);
 let root: string;
@@ -23,7 +26,7 @@ beforeEach(() => {
   copyDir = join(root, "copia-v11");
   mkdirSync(backupDir, { recursive: true });
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 /** Banco atual já no M8 (abre uma versão 11 pelo servidor: cópia antes e migra para a 12). */
 async function currentOnM8() {

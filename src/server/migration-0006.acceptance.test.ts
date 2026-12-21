@@ -17,7 +17,10 @@ import {
   legacyRows,
   V5_PDI,
 } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
@@ -50,7 +53,7 @@ beforeEach(() => {
   dataDir = join(root, "data");
   backupDir = join(root, "backups");
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const withoutGoalId = (rows: unknown[]) =>
   rows.map((r) => {

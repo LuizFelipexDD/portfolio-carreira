@@ -8,8 +8,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { createV2Database, inspectV2 } from "../testing/v2-database.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
 const MIGRATION_0003 = fileURLToPath(new URL("../core/migrations/0003-feedback.sql", import.meta.url));
@@ -34,7 +37,7 @@ beforeEach(() => {
   backupDir = join(root, "backups");
   dbFile = createV2Database(dataDir);
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 // 302: a 0006 acrescenta só a coluna goal_id em pdi_action; o resto da linha tem de ficar igual.
 // 802: a 0012 acrescenta done_on em pdi_action (NULL nas linhas antigas); o resto da linha tem de ficar igual.

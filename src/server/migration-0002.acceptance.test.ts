@@ -8,6 +8,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { LATEST_SCHEMA_VERSION, legacyRows } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
+
+setSlowIoTimeout();
 
 /** M7: compara as Entregas sem as colunas que a 0011 acrescenta (result e result_metric). */
 const legacy = (rows: unknown[]) => legacyRows({ delivery: rows }).delivery;
@@ -52,7 +55,7 @@ afterEach(async () => {
       await exited;
     }
   }
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** Roda um processo com DATA_DIR na pasta do teste. Se não sair em 8 s, devolve code "running" e o encerra. */

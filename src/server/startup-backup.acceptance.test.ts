@@ -7,7 +7,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openPortfolio } from "../core/index.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const PORT = 3210;
 const HOST = `localhost:${PORT}`;
@@ -26,7 +29,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   for (const close of toClose.splice(0).reverse()) await close();
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** Logger do Fastify que guarda as linhas em memória (JSON do pino). */

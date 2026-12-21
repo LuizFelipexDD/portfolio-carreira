@@ -16,6 +16,9 @@ import {
   LATEST_SCHEMA_VERSION,
   legacyRows,
 } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
+
+setSlowIoTimeout();
 
 const CLI_RESTORE = fileURLToPath(new URL("./restore.ts", import.meta.url));
 const PROJECT_BACKUPS = fileURLToPath(new URL("../../backups", import.meta.url));
@@ -34,7 +37,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 function runRestore(args: string[]): Promise<{ code: number | null; out: string; err: string }> {

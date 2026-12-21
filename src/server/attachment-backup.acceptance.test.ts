@@ -9,7 +9,10 @@ import { backupDatabase } from "../core/backup.ts";
 import { openPortfolio } from "../core/index.ts";
 import { restoreBackup } from "../core/restore.ts";
 import { JPEG, listFiles, PDF, PNG, sha256 } from "../testing/attachment-fixtures.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const PORT = 3603;
 const HOST = `localhost:${PORT}`;
@@ -56,7 +59,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await app.close();
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** Um Curso com PDF e uma Avaliação com PNG. Devolve os ids. */

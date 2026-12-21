@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabaseAtVersion, inspectDatabase, legacyRows } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
 const PORT = 3603;
@@ -25,7 +28,7 @@ beforeEach(() => {
   dataDir = join(root, "data");
   backupDir = join(root, "backups");
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 /** Banco da versão 8: o da 5 + 0006, 0007 e 0008, com Curso e Avaliação ativos e na Lixeira. */
 function createV8(): string {

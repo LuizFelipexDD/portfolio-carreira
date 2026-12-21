@@ -5,8 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabaseAtVersion, inspectDatabase, LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { openPortfolio } from "./index.ts";
 import { restoreBackup } from "./restore.ts";
+
+setSlowIoTimeout();
 
 let root: string;
 let dataDir: string;
@@ -27,7 +30,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** Cópia válida (banco da versão 4 migrado, diferente do atual) montada na pasta indicada. */
@@ -42,7 +45,7 @@ function makeCopy(dir: string, createdAt = "2026-12-01T10:00:00.000Z"): void {
     join(dir, "manifest.json"),
     JSON.stringify({ createdAt, schemaVersion: LATEST_SCHEMA_VERSION, counts: {} }),
   );
-  rmSync(src, { recursive: true, force: true });
+  rmSync(src, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }
 
 describe("606 · D-01 sobra de .restore-old sem saída", () => {

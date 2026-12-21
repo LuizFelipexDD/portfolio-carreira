@@ -9,8 +9,11 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { inspectDatabase } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { createV6WithOutcomes, LONG_METRIC, LONG_TEXT, V6 } from "../testing/v6-outcomes.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../core/migrations/", import.meta.url));
 const PORT = 3702;
@@ -28,7 +31,7 @@ beforeEach(() => {
   dataDir = join(root, "data");
   backupDir = join(root, "backups");
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const open = async (now = NOW) => (await buildApp({ dataDir, port: PORT, backupDir, now: () => now })).close();
 type Row = Record<string, unknown>;

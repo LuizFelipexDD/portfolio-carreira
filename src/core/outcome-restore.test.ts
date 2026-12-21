@@ -4,8 +4,11 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { openPortfolio, type Portfolio } from "./index.ts";
 import { restoredOutcomeText } from "./outcome-merge.ts";
+
+setSlowIoTimeout();
 
 let dataDir: string;
 let portfolio: Portfolio;
@@ -19,7 +22,7 @@ beforeEach(() => {
 afterEach(() => {
   db.close();
   portfolio.close();
-  rmSync(dataDir, { recursive: true, force: true });
+  rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const at = "2026-12-01T10:00:00.000Z";

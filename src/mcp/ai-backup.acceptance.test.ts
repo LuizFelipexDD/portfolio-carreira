@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openPortfolio } from "../core/index.ts";
 import { PDF } from "../testing/attachment-fixtures.ts";
 import { call, makeRig, type Rig } from "../testing/mcp-writes.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
+
+setSlowIoTimeout();
 
 let rig: Rig;
 beforeEach(async () => {

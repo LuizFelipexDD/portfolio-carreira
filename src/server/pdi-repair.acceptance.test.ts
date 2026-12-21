@@ -9,7 +9,10 @@ import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { migrate, openDatabase } from "../core/db.ts";
 import { LATEST_SCHEMA_VERSION } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const PORT = 3264;
 const NO_GOAL = "Sem objetivo definido";
@@ -27,7 +30,7 @@ beforeEach(() => {
   expect(db.pragma("user_version", { simple: true })).toBe(LATEST_SCHEMA_VERSION);
   db.close();
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 function sql<T>(fn: (db: Database.Database) => T): T {
   const db = new Database(join(dataDir, "portfolio.db"));

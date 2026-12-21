@@ -14,7 +14,10 @@ import {
   LATEST_SCHEMA_VERSION,
   legacyRows,
 } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const SERVER_MAIN = fileURLToPath(new URL("./main.ts", import.meta.url));
 const MIGRATION = fileURLToPath(new URL("../core/migrations/0005-outcome.sql", import.meta.url));
@@ -39,7 +42,7 @@ beforeEach(() => {
   dataDir = join(root, "data");
   backupDir = join(root, "backups");
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 // 302: a 0006 acrescenta só a coluna goal_id em pdi_action; o resto da linha tem de ficar igual.
 const withoutGoalId = (rows: unknown) => (rows as Record<string, unknown>[]).map(({ goal_id: _g, ...r }) => r);

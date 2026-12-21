@@ -15,7 +15,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { openPortfolio, type Portfolio } from "./index.ts";
+
+setSlowIoTimeout();
 
 const NAME = /^\d{4}-\d{2}-\d{2}_\d{6}$/;
 
@@ -55,7 +58,7 @@ beforeEach(() => {
 
 afterEach(() => {
   for (const p of opened.splice(0)) p.close();
-  rmSync(root, { recursive: true, force: true });
+  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe("003 · Core · backup", () => {

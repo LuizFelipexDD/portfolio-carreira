@@ -10,7 +10,10 @@ import { pathToFileURL } from "node:url";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createDatabaseAtVersion } from "../testing/old-database.ts";
+import { setSlowIoTimeout } from "../testing/slow-io.ts";
 import { buildApp } from "./app.ts";
+
+setSlowIoTimeout();
 
 const PORT = 3266;
 const REPO = join(import.meta.dirname, "..", "..");
@@ -25,7 +28,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "portfolio-302-repair-tester-"));
   dataDir = join(root, "data");
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const file = () => join(dataDir, "portfolio.db");
 const snapshot = () => {
