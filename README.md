@@ -70,8 +70,6 @@ Ferramentas: `list_items` (lê Entregas, Feedbacks, Cursos, Competências, Avali
 
 Antes de gravar, a IA diz o que vai gravar; antes de apagar, pede confirmação. Antes de cada gravação o sistema faz uma cópia de segurança própria da IA (no máximo uma por hora, guarda 10). Anexos só pela tela; a IA vê apenas o nome e o tipo deles. Listas longas vêm cortadas nas 100 mais recentes, e a IA avisa e pode filtrar por ano.
 
-Para o Claude Desktop, a configuração equivalente está em [docs/adr/0004-mcp-e-conexao-claude.md](docs/adr/0004-mcp-e-conexao-claude.md).
-
 ## Desenvolver
 
 Precisa do Node 24. Os testes de tela usam o Microsoft Edge.
@@ -111,11 +109,9 @@ src/
   testing/   bancos de versões antigas para testar atualizações
 tests/e2e/   testes de tela (Playwright)
 scripts/     ensaio de atualização no Docker
-docs/        projeto, arquitetura, decisões (adr/), design, especificações e histórico do time
+docs/design/tokens.css   cores, fontes e medidas da tela
 Dockerfile · compose.yaml · .env.example
 ```
-
-Para entender as escolhas técnicas, comece por [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/PROJECT.md](docs/PROJECT.md).
 
 ## Licença
 

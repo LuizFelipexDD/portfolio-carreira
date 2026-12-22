@@ -15,3 +15,9 @@ test-results/
 playwright-report/
 .tmp/
 CHANGELOG.md
+
+# Documentos internos do time ficam só no disco; o build precisa só dos tokens.
+docs/*
+!docs/design/
+docs/design/*
+!docs/design/tokens.css
