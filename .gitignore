@@ -21,3 +21,6 @@ docs/*
 !docs/design/
 docs/design/*
 !docs/design/tokens.css
+
+# Vídeo original, grande demais para o git.
+video/
